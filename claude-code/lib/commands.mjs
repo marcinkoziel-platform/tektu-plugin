@@ -1,13 +1,13 @@
-import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as HARNESS_IDS, T as isPlainRecord, U as CatalogItemIdSchema, n as nodeReaches, V as CLI_PROXY_NODE_FLOOR, W as thisCli, X as rootDirectory, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as SyncReportReplySchema, a9 as SourceReadToolResponseSchema, aa as PLUGIN_BUILD_HEADER, ab as VariableNameSchema, ac as isHarnessId, ad as refusedVariableName, ae as SyncPlanVariableSchema, af as PrerequisiteProbeSchema, ag as SCOPE_RANK, ah as SOURCE_READ_LIMITS, ai as importerManifests, aj as importerEntries, ak as importerSkillFiles, al as isMoved, am as withHome, h as harnessHome, an as readPluginBuild, ao as PLUGIN_BUILD_FILE, ap as machineHealth, t as tektuFolderOf, aq as CLI_VERSION, a as spokenNode, ar as syncedFolders, as as HARNESS_CHOICE, at as HOME_VARIABLES, au as skillsFolders, av as SKILL_TEXT, aw as isProgram, ax as SkillFilesSchema, ay as isLeftBehind, az as SKILL_FILE_LIMITS, aA as pathIn, aB as mayBeSecret, aC as showInBrowser, aD as machineReadFailureSentence, aE as COMMAND_PLACEHOLDER, aF as MACHINE_SKILL_LIMIT, aG as offerOf, b as hasStartHook, L as LocalServer, aH as startedAs, c as answerHook } from "./shared.mjs";
+import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as HARNESS_IDS, T as isPlainRecord, U as CatalogItemIdSchema, n as nodeReaches, V as CLI_PROXY_NODE_FLOOR, W as thisCli, X as rootDirectory, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as SOURCE_READ_LIMITS, aj as importerManifests, ak as importerEntries, al as importerSkillFiles, am as isMoved, an as withHome, h as harnessHome, ao as readPluginBuild, ap as PLUGIN_BUILD_FILE, aq as machineHealth, t as tektuFolderOf, ar as CLI_VERSION, a as spokenNode, as as syncedFolders, at as HARNESS_CHOICE, au as HOME_VARIABLES, av as skillsFolders, aw as SKILL_TEXT, ax as isProgram, ay as SkillFilesSchema, az as isLeftBehind, aA as SKILL_FILE_LIMITS, aB as pathIn, aC as mayBeSecret, aD as showInBrowser, aE as machineReadFailureSentence, aF as COMMAND_PLACEHOLDER, aG as MACHINE_SKILL_LIMIT, aH as offerOf, b as hasStartHook, L as LocalServer, aI as startedAs, c as answerHook } from "./shared.mjs";
 import { constants, homedir, hostname } from "node:os";
 import { relative, isAbsolute, join, resolve, dirname, delimiter, parse, basename } from "node:path";
 import { spawnSync, execFile, spawn } from "node:child_process";
 import { randomBytes, createHash, randomUUID } from "node:crypto";
-import { appendFile, mkdir, writeFile, rm, rename, link, readFile, mkdtemp, stat, open, symlink, access, constants as constants$2, readlink, rmdir, lstat, realpath, readdir, unlink } from "node:fs/promises";
+import { appendFile, mkdir, writeFile, rm, rename, link, readFile, mkdtemp, stat, open, symlink, access, constants as constants$2, readlink, lstat, rmdir, realpath, readdir, unlink } from "node:fs/promises";
 import { promisify, parseArgs } from "node:util";
 import { existsSync, accessSync, constants as constants$1, readFileSync } from "node:fs";
 import { setTimeout as setTimeout$1 } from "node:timers/promises";
-import "node:readline";
+import { emitKeypressEvents } from "node:readline";
 const _checks = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   endsWith: _endsWith,
@@ -1539,7 +1539,8 @@ const PLAN_ACCEPTS = [
   "check-names",
   "tools",
   "tool-stops",
-  "folder-files"
+  "folder-files",
+  "edits"
 ];
 const SERVER_TIMEOUT_MS = 7500;
 const FILES_TIMEOUT_MS = 3e4;
@@ -1741,6 +1742,14 @@ class TektuApiClient {
       throw new UnreadableReply("answer", { cause: parsed.error });
     return parsed.data;
   }
+  /** The items of the active Profile, after one was turned on or off (`POST /api/cli/items`). */
+  async items(accessToken, call) {
+    const raw = await this.#postJson("/api/cli/items", accessToken, call, this.defaultTimeoutMs);
+    const parsed = MachineItemsReplySchema.safeParse(raw);
+    if (!parsed.success)
+      throw new UnreadableReply("answer", { cause: parsed.error });
+    return parsed.data;
+  }
   /** Submit what a sync run left on the machine (`POST /api/cli/sync/report`). */
   async syncReport(accessToken, request, timeoutMs = this.defaultTimeoutMs) {
     const raw = await this.#postJson("/api/cli/sync/report", accessToken, request, timeoutMs);
@@ -1908,10 +1917,10 @@ function promptHidden(name, terminal) {
   });
 }
 async function readValue(input) {
-  let read = "";
+  let read2 = "";
   for await (const chunk of input)
-    read += chunk.toString();
-  return read.replace(/\r?\n$/u, "");
+    read2 += chunk.toString();
+  return read2.replace(/\r?\n$/u, "");
 }
 function valueProblem(value) {
   if (value === "")
@@ -2377,7 +2386,7 @@ class GitSourceReader {
     });
     if (ran.code !== 0)
       throw new ReadFailed("read_failed");
-    const read = /* @__PURE__ */ new Map();
+    const read2 = /* @__PURE__ */ new Map();
     let at = 0;
     const out = ran.stdout;
     while (at < out.length) {
@@ -2385,13 +2394,13 @@ class GitSourceReader {
       const [oid, kind, size] = out.subarray(at, end).toString("utf8").split(" ");
       at = end + 1;
       if (kind === "missing" || size === void 0) {
-        read.set(oid, void 0);
+        read2.set(oid, void 0);
         continue;
       }
-      read.set(oid, out.subarray(at, at + Number(size)));
+      read2.set(oid, out.subarray(at, at + Number(size)));
       at += Number(size) + 1;
     }
-    return read;
+    return read2;
   }
   async #catalogFiles(git, repository, env, timeoutMs) {
     const listed2 = await this.#run(git, ["-C", repository, "ls-tree", "-r", "-z", "--full-tree", "HEAD"], { env, timeoutMs });
@@ -2411,9 +2420,9 @@ class GitSourceReader {
       if (paths2.some((path) => missing.has(oidOf.get(path)))) {
         throw new ReadFailed("read_too_large");
       }
-      const read = await this.#blobs(git, repository, paths2.map((path) => oidOf.get(path)), env, timeoutMs);
+      const read2 = await this.#blobs(git, repository, paths2.map((path) => oidOf.get(path)), env, timeoutMs);
       return paths2.map((path) => {
-        const bytes = read.get(oidOf.get(path));
+        const bytes = read2.get(oidOf.get(path));
         if (bytes === void 0)
           throw new ReadFailed("read_too_large");
         return [path, bytes];
@@ -3309,6 +3318,7 @@ const FLAGS = {
   help: { type: "boolean", short: "h" },
   version: { type: "boolean" }
 };
+const NO_COMMAND = "no command was given.";
 const misunderstood = (problem) => ({ kind: "misunderstood", problem });
 const isCommand = (word) => COMMANDS.includes(word);
 const isFlag = (name) => Object.hasOwn(FLAGS, name);
@@ -3322,30 +3332,33 @@ class UsageParser {
   }
   /** Parse CLI arguments into a typed invocation or a plain-language refusal. */
   parse(argv) {
-    const read = this.#tokenize(argv);
-    if ("kind" in read)
-      return read;
-    const { words, given } = read;
+    const read2 = this.#tokenize(argv);
+    if ("kind" in read2)
+      return read2;
+    const { words, given } = read2;
     const [command, extra] = words;
     if (given.has("help") || command === "help")
       return { kind: "help" };
     if (given.has("version"))
       return { kind: "version" };
-    if (command === void 0)
-      return misunderstood("no command was given.");
-    if (!isCommand(command))
+    if (command !== void 0 && !isCommand(command)) {
       return misunderstood(`did not understand \`${command}\`.`);
+    }
     const text = (flag) => {
       const value = given.get(flag);
       return typeof value === "string" ? { [flag]: value } : {};
     };
     if (command === "env")
-      return this.#envInvocation(read, text("server"));
+      return this.#envInvocation(read2, text("server"));
     if (given.get("harness") === true)
       return misunderstood("`--harness` needs a value.");
     const target = { ...text("server"), ...text("harness") };
+    if (command === void 0) {
+      const forCommand = [...given.keys()].some((flag) => !Object.hasOwn(target, flag));
+      return forCommand ? misunderstood(NO_COMMAND) : { kind: "list", ...target };
+    }
     if (command === "run")
-      return this.#runInvocation(read, target);
+      return this.#runInvocation(read2, target);
     if (command === "check" || command === "call") {
       return this.#itemInvocation(command, words, target);
     }
@@ -3384,7 +3397,10 @@ class UsageParser {
       "in the folders your harness reads. A Tektu plugin installs this CLI and runs it when a chat",
       "starts.",
       "",
-      `Usage: ${command} <command> [flags]`,
+      `Usage: ${command} [<command>] [flags]`,
+      "",
+      "With no command, in a terminal, it lists what you have, to turn on and off: the items of your",
+      "active Profile or, without an account, your own skills in every harness on this machine.",
       "",
       "Commands:",
       "  sync                  Bring every harness on this machine up to date with your active",
@@ -3646,437 +3662,6 @@ class FolderFiles {
     throw new ServerUnreachable("the files of your skills did not arrive in time");
   }
 }
-const NOTHING = { kind: "nothing" };
-function underRoot(rootDir, path) {
-  const segments = path.split("/");
-  if (path === "" || path.startsWith("/") || path.includes("\\") || segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
-    throw new Error(`refusing a path that could leave its folder: ${path}`);
-  }
-  const absolute = resolve(rootDir, ...segments);
-  if (relative(rootDir, absolute).startsWith("..")) {
-    throw new Error(`refusing a path that leaves its folder: ${path}`);
-  }
-  return absolute;
-}
-async function lookAt(rootDir, path) {
-  const file = underRoot(rootDir, path);
-  const segments = path.split("/");
-  try {
-    for (let depth = 1; depth < segments.length; depth += 1) {
-      const folder = await lstat(join(rootDir, ...segments.slice(0, depth)));
-      if (folder.isSymbolicLink())
-        return { kind: "link" };
-      if (!folder.isDirectory())
-        return { kind: "other" };
-    }
-    const found = await lstat(file);
-    if (found.isSymbolicLink())
-      return { kind: "link" };
-    if (!found.isFile())
-      return { kind: "other" };
-    const executable = process.platform === "win32" ? void 0 : (found.mode & 64) !== 0;
-    return { kind: "file", hash: contentHash(await readFile(file)), executable };
-  } catch (error) {
-    if (errnoOf(error)?.code === "ENOENT")
-      return NOTHING;
-    throw error;
-  }
-}
-async function isSameFile(rootDir, one, other) {
-  const [first, second] = await Promise.all([one, other].map((path) => lstat(underRoot(rootDir, path), { bigint: true }).catch(() => void 0)));
-  return first !== void 0 && first.ino === second?.ino && first.dev === second.dev;
-}
-async function putFile(rootDir, path, was, content, executable = false) {
-  if (!await isStill(was, rootDir, path))
-    return false;
-  const file = underRoot(rootDir, path);
-  await mkdir(dirname(file), { recursive: true, mode: 493 });
-  const temporary = join(dirname(file), `.tektu-tmp-${randomBytes(6).toString("hex")}`);
-  try {
-    await writeFile(temporary, content, { mode: executable ? 493 : 420, flag: "wx" });
-    if (!await isStill(was, rootDir, path))
-      return false;
-    await (was.kind === "nothing" ? link : rename)(temporary, file);
-    return true;
-  } catch (error) {
-    if (errnoOf(error)?.code === "EEXIST")
-      return false;
-    throw error;
-  } finally {
-    await rm(temporary, { force: true });
-  }
-}
-async function takeFile(rootDir, path, was) {
-  if (!await isStill(was, rootDir, path))
-    return false;
-  await rm(underRoot(rootDir, path), { force: true });
-  const segments = path.split("/");
-  for (let depth = segments.length - 1; depth >= 1; depth -= 1) {
-    try {
-      await rmdir(join(rootDir, ...segments.slice(0, depth)));
-    } catch (error) {
-      const code = errnoOf(error)?.code;
-      if (code === "ENOENT")
-        continue;
-      if (code === "ENOTEMPTY" || code === "EEXIST" || code === "ENOTDIR")
-        break;
-      throw error;
-    }
-  }
-  return true;
-}
-async function isStill(was, rootDir, path) {
-  const now = await lookAt(rootDir, path);
-  if (was.kind !== "file" || now.kind !== "file")
-    return was.kind === now.kind;
-  return was.hash === now.hash;
-}
-const isPut = (step) => step.kind === "write" || step.kind === "replace";
-const isTektuOwned = ({ path }) => (path.split("/")[0] ?? "").startsWith("tektu-");
-const matchesManifest = (entry, hash) => entry.contentHash === hash || entry.pendingHash === hash;
-const isAsPlanned = (file, found, entry) => found.hash === file.contentHash && (file.executable === true ? found.executable !== false : found.executable !== true || entry?.executable !== true);
-const mayBeOurs = (file, found) => isAsPlanned(file, found) && (file.executable === true || found.executable !== true);
-function reconcile(plan, manifest, foundAt) {
-  const known = new Map(manifest.map((entry) => [fileKey(entry), entry]));
-  const planned = new Set(plan.map(fileKey));
-  const steps = [];
-  for (const file of plan) {
-    const was = foundAt(fileKey(file));
-    if (!isTektuOwned(file) || was.kind === "link") {
-      steps.push({ kind: "conflict", file, reason: "foreign" });
-    } else if (was.kind !== "file") {
-      steps.push({ kind: "write", file, was: NOTHING });
-    } else {
-      const entry = known.get(fileKey(file));
-      if (entry !== void 0 && !matchesManifest(entry, was.hash)) {
-        steps.push({ kind: "conflict", file, reason: "edited" });
-      } else if (entry === void 0 && !mayBeOurs(file, was)) {
-        steps.push({ kind: "conflict", file, reason: "foreign" });
-      } else if (!isAsPlanned(file, was, entry)) {
-        steps.push({ kind: "replace", file, was });
-      }
-    }
-  }
-  for (const entry of manifest) {
-    if (planned.has(fileKey(entry)) || !isTektuOwned(entry))
-      continue;
-    const was = foundAt(fileKey(entry));
-    if (was.kind === "link") {
-      steps.push({ kind: "conflict", file: entry, reason: "foreign" });
-    } else if (was.kind === "file") {
-      steps.push(matchesManifest(entry, was.hash) ? { kind: "delete", file: entry, was } : { kind: "conflict", file: entry, reason: "edited" });
-    }
-  }
-  return steps;
-}
-async function filesToFetch(plan, { manifest, rootDirectory: rootDirectory2 }) {
-  const { steps } = await stepsToward(plan, manifest, foldersOf(rootDirectory2));
-  return steps.filter(isPut).flatMap(({ file }) => file.content === void 0 ? [file.contentHash] : []);
-}
-async function applyPlan(plan, { bytes, manifest, rootDirectory: rootDirectory2, still }) {
-  for (const file of plan) {
-    if (file.content !== void 0 && contentHash(file.content) !== file.contentHash) {
-      throw new Error(`the plan's ${fileKey(file)} does not match its hash; nothing was written`);
-    }
-  }
-  const folders = foldersOf(rootDirectory2);
-  const { entries, steps } = await stepsToward(plan, manifest, folders);
-  const puts = steps.filter(isPut).map((step) => {
-    const content = step.file.content ?? bytes.get(step.file.contentHash);
-    if (content !== void 0)
-      return { ...step, content };
-    throw new Error(`${fileKey(step.file)} changed while Tektu synced; the next sync goes on`);
-  });
-  const intended = new Map(entries);
-  for (const { file } of puts) {
-    const { root, path, contentHash: pendingHash, itemId } = file;
-    const { contentHash: confirmed = pendingHash, executable } = entries.get(fileKey(file)) ?? {};
-    const entry = { root, path, contentHash: confirmed, pendingHash, itemId, executable };
-    intended.set(fileKey(file), entry);
-  }
-  await still();
-  if (puts.length > 0)
-    await manifest.save(intended.values());
-  const conflicts = [];
-  const counts = { written: 0, deleted: 0 };
-  const leave = ({ root, path }, reason) => conflicts.push({ root, path, reason });
-  for (const step of steps) {
-    if (step.kind === "conflict")
-      leave(step.file, step.reason);
-    if (step.kind !== "delete")
-      continue;
-    await still();
-    if (await takeFile(folders(step.file), step.file.path, step.was))
-      counts.deleted += 1;
-    else
-      leave(step.file, "edited");
-  }
-  for (const { content, file, kind, was } of puts) {
-    await still();
-    if (await putFile(folders(file), file.path, was, content, file.executable))
-      counts.written += 1;
-    else
-      leave(file, kind === "write" ? "foreign" : "edited");
-  }
-  const left = new Map(conflicts.map((conflict) => [fileKey(conflict), conflict.reason]));
-  const files = plan.filter((file) => !left.has(fileKey(file))).map(({ root, path, contentHash: hash }) => ({ root, path, contentHash: hash }));
-  const planned = new Map(plan.map((file) => [fileKey(file), file]));
-  const kept = [...entries].flatMap(([key, entry]) => left.get(key) === "edited" || left.has(key) && !planned.has(key) ? [entry] : []);
-  const held = files.map((file) => {
-    const { executable, itemId } = planned.get(fileKey(file));
-    return { ...file, itemId, executable };
-  });
-  await still();
-  await manifest.save([...held, ...kept]);
-  return { files, conflicts, ...counts };
-}
-async function stepsToward(plan, manifest, folders) {
-  const before = await respelled(await manifest.read(), plan, folders);
-  const places = [...plan, ...before];
-  const found = await inTurn(places, (place) => lookAt(folders(place), place.path));
-  const foundAt = new Map(places.map((place, at) => [fileKey(place), found[at]]));
-  return {
-    entries: new Map(before.map((entry) => [fileKey(entry), entry])),
-    steps: reconcile(plan, before, (key) => foundAt.get(key) ?? NOTHING)
-  };
-}
-const foldersOf = (rootDirectory2) => ({ root }) => {
-  const folder = rootDirectory2(root);
-  if (folder === void 0)
-    throw new Error(`this harness has no folder named ${root}`);
-  return folder;
-};
-async function inTurn(all, work) {
-  const done = [];
-  for (const each of all)
-    done.push(await work(each));
-  return done;
-}
-async function respelled(manifest, plan, folders) {
-  const spelledAlike = (place) => fileKey(place).normalize("NFC").toLowerCase();
-  const planned = new Map(plan.map((file) => [spelledAlike(file), file.path]));
-  return inTurn(manifest, async (entry) => {
-    const path = planned.get(spelledAlike(entry));
-    if (path === void 0 || path === entry.path)
-      return entry;
-    return await isSameFile(folders(entry), entry.path, path) ? { ...entry, path } : entry;
-  });
-}
-const TURNS = 5;
-function conflictPath(machine, conflict) {
-  const folder = rootDirectory(machine.harnessId, conflict.root, machine.env);
-  return join(folder ?? conflict.root, ...conflict.path.split("/"));
-}
-function conflictLine(machine, plan, conflict) {
-  const file = conflictPath(machine, conflict);
-  if (conflict.reason === "foreign")
-    return `Left ${file} alone: Tektu did not write it.`;
-  const planned = [...plan.files, ...plan.folderFiles ?? []].some((entry) => entry.root === conflict.root && entry.path === conflict.path);
-  return `Kept your edit to ${file}; Tektu will not change it. ` + (planned ? "Delete the file and the next sync restores Tektu's copy." : "Your Profile no longer has its item, so the file is yours to keep or delete.");
-}
-function wholeItems({ files, folderFiles = [] }, { conflicts }) {
-  const left = new Set(conflicts.map(fileKey));
-  const planned = [...files, ...folderFiles];
-  const broken = new Set(planned.filter((file) => left.has(fileKey(file))).map(itemOf));
-  return new Set(planned.map(itemOf).filter((itemId) => !broken.has(itemId)));
-}
-const itemOf = ({ itemId }) => itemId;
-class SyncEngine {
-  context;
-  constructor(context) {
-    this.context = context;
-  }
-  /** The active Profile's plan for this harness, as the server has it now. */
-  async plan(also = {}) {
-    const { api, harnessId, signIn, tektuFolder } = this.context;
-    const asked = { harness: harnessId, machineId: await machineId(tektuFolder), ...also };
-    return this.readPlan(await signIn.use((access2) => api.syncPlan(access2, asked)));
-  }
-  /** The resources the active Profile delivers to this harness, as the server has them now. */
-  async resources() {
-    return (await this.plan({ resources: true })).resources ?? [];
-  }
-  /** Validate a server sync plan reply against the contract and this harness's known roots. */
-  readPlan(reply) {
-    const plan = SyncPlanSchema.safeParse(reply);
-    if (!plan.success)
-      throw new UnreadableReply("plan", { cause: plan.error });
-    const known = (root) => this.context.layout.rootDirectory(root) !== void 0;
-    const { files, folderFiles = [] } = plan.data;
-    if (![...files, ...folderFiles].every((file) => known(file.root))) {
-      throw new UnreadableReply("plan");
-    }
-    return plan.data;
-  }
-  /** Execute one complete sync cycle for this harness. */
-  async sync({ effects, folderFiles, hook, syncedBy }) {
-    await this.context.syncRecord.tried();
-    const { plan, files } = await this.#bring(folderFiles);
-    const secrets = await keptSecrets(this.context);
-    const applied = EnvironmentResolver.applying(plan.variables ?? [], secrets);
-    const checks = plan.checks ?? [];
-    const results = await EnvironmentResolver.runChecks(checks, effects, await this.context.envResolver.suppliedFor(checks, applied));
-    const inChat = hook !== void 0 && await this.context.layout.deliverToChat(hook.envFile, applied);
-    const ran = { plan, files, results, secrets };
-    const report = { ...await this.#reportOf(ran), ...syncedBy && { syncedBy } };
-    const { outdatedPluginSince } = await this.context.signIn.use((access2) => this.context.api.syncReport(access2, report));
-    await this.context.syncRecord.synced(files.conflicts.length, outdatedPluginSince);
-    return {
-      harnessId: this.context.harnessId,
-      written: files.written,
-      deleted: files.deleted,
-      whole: wholeItems(plan, files),
-      conflicts: files.conflicts.map((conflict) => conflictLine(this.context, plan, conflict)),
-      delivered: this.context.layout.deliveryLines(applied, inChat),
-      hints: EnvironmentResolver.checkLines(checks, results, this.context.command)
-    };
-  }
-  /**
-   * Take away what was synced for this harness, and what is kept here to sync it. The files that
-   * stay are named: a person changed them.
-   */
-  async clean() {
-    const { envResolver, layout, manifest, syncRecord } = this.context;
-    const isNew = await stat(manifest.folder).then(() => false, (error) => {
-      if (errnoOf(error)?.code === "ENOENT")
-        return true;
-      throw error;
-    });
-    if (isNew) {
-      await rm(layout.launcherPath(), { force: true });
-      return [];
-    }
-    return alone(manifest.lock, async (still) => {
-      const { conflicts } = await this.#apply({ files: [] }, /* @__PURE__ */ new Map(), still);
-      const kept = [layout.launcherPath(), envResolver.variablesPath(), envResolver.checksPath()];
-      for (const path of kept)
-        await rm(path, { force: true });
-      await syncRecord.forget();
-      return conflicts.map((conflict) => conflictPath(this.context, conflict));
-    });
-  }
-  /** Bring this harness to its plan, with what its chats need of it, while no other CLI does. */
-  async #bring(folderFiles) {
-    let bytes = /* @__PURE__ */ new Map();
-    for (let turns = 1; turns <= TURNS; turns += 1) {
-      const turn = await alone(this.context.manifest.lock, (still) => this.#turn(bytes, still));
-      if (turn.lacking === void 0)
-        return turn;
-      bytes = await folderFiles.bytesOf(turn.lacking);
-    }
-    throw new Error("your skills kept changing while Tektu synced; the next sync goes on");
-  }
-  /**
-   * One try, which changes nothing where the bytes of files are still `lacking`. It asks for the
-   * plan itself, so that no older one takes the place of a newer one, nor comes after a sign-out.
-   */
-  async #turn(bytes, still) {
-    const { envResolver, layout, manifest } = this.context;
-    const plan = await this.plan();
-    await manifest.follow(plan);
-    const needed = await filesToFetch(plan.folderFiles ?? [], this.#where(manifest.folderFiles));
-    const lacking = needed.filter((hash) => !bytes.has(hash));
-    if (lacking.length > 0)
-      return { lacking };
-    const files = await this.#apply(plan, bytes, still);
-    await envResolver.keepVariables(plan);
-    await envResolver.keepChecks(plan);
-    await layout.keepLauncher();
-    return { plan, files };
-  }
-  /** A skill's own files first: once a harness finds its SKILL.md, what that names is there. */
-  async #apply({ files, folderFiles = [] }, bytes, still) {
-    const { layout, manifest } = this.context;
-    const inFolders = await applyPlan(folderFiles, {
-      ...this.#where(manifest.folderFiles),
-      bytes,
-      still
-    });
-    const texts = await applyPlan(layout.withThisMachinesLauncher(files), {
-      ...this.#where(manifest.texts),
-      bytes,
-      still
-    });
-    return {
-      files: [...inFolders.files, ...texts.files],
-      conflicts: [...inFolders.conflicts, ...texts.conflicts],
-      written: inFolders.written + texts.written,
-      deleted: inFolders.deleted + texts.deleted
-    };
-  }
-  #where(manifest) {
-    return { manifest, rootDirectory: (rootId) => this.context.layout.rootDirectory(rootId) };
-  }
-  async #reportOf(ran) {
-    return {
-      harness: this.context.harnessId,
-      revision: ran.plan.revision,
-      files: [...ran.files.files],
-      conflicts: [...ran.files.conflicts],
-      ...ran.results.length === 0 ? {} : { checks: [...ran.results] },
-      machineId: await machineId(this.context.tektuFolder),
-      secrets: ran.secrets.map(({ name, scope }) => ({ name, scope }))
-    };
-  }
-}
-const failureOf = ({ failed }, harnessId) => failed.find((failure) => failure.harnessId === harnessId);
-class Machine {
-  context;
-  #homes;
-  #terminal;
-  constructor(context) {
-    this.context = context;
-    this.#homes = new HarnessHomes(context);
-    this.#terminal = new TerminalCommand(context.layout);
-  }
-  /** The harnesses here: each whose own folder is there, and the one this runs in. */
-  harnesses() {
-    return this.#homes.here(this.context.harnessId);
-  }
-  /** Bring every harness here up to date, and say what stopped each that is not. */
-  async sync(hook) {
-    const running = this.context.harnessId;
-    if (hook !== void 0)
-      await this.#homes.keep(running);
-    const harnesses = await this.harnesses();
-    await this.#homes.keepMoved(harnesses);
-    const effects = EnvironmentResolver.nodeProbeEffects(this.context.env);
-    const folderFiles = new FolderFiles(this.context, hook && HOOK_FILES_MS);
-    const run2 = { effects, folderFiles };
-    const ended = await Promise.allSettled(harnesses.map(async (harnessId) => new SyncEngine(await this.#contextOf(harnessId)).sync(harnessId === running ? { ...run2, hook } : { ...run2, syncedBy: running })));
-    if (ended[harnesses.indexOf(running)]?.status === "fulfilled") {
-      await this.context.signIn.whileSignedIn(() => this.#terminal.keep()).catch(() => void 0);
-    }
-    return {
-      synced: ended.flatMap((end) => end.status === "fulfilled" ? [end.value] : []),
-      failed: ended.flatMap((end, at) => end.status === "rejected" ? [{ harnessId: harnesses[at], error: end.reason }] : [])
-    };
-  }
-  /** How each harness here stands, without asking the server. */
-  async state() {
-    return Promise.all((await this.harnesses()).map((harnessId) => this.#standingOf(harnessId)));
-  }
-  /** The items whose files are still here, in any harness. */
-  async itemsLeft() {
-    const all = await Promise.all(HARNESS_IDS.map((harnessId) => this.#standingOf(harnessId)));
-    return new Set(all.flatMap(({ held = [] }) => held.map(({ itemId }) => itemId)));
-  }
-  /** Take away every file Tektu wrote here, and name the ones that stay: a person changed them. */
-  async clean() {
-    const kept = await Promise.all(HARNESS_IDS.map(async (harnessId) => new SyncEngine(await this.#contextOf(harnessId)).clean()));
-    await this.#terminal.remove();
-    return kept.flat();
-  }
-  /** This run for `harnessId`, with its files where it keeps them. */
-  async #contextOf(harnessId) {
-    return this.context.with({ harnessId, env: await this.#homes.envOf(harnessId) });
-  }
-  async #standingOf(harnessId) {
-    const its = this.context.with({ harnessId });
-    const held = its.manifest.read().catch(() => void 0);
-    return { harnessId, health: await its.syncRecord.health(), held: await held };
-  }
-}
 class Originals {
   target;
   #folder;
@@ -4171,6 +3756,451 @@ async function move(from, to) {
   await rename(from, to);
 }
 const isFree$1 = (path) => lstat(path).then(() => false, (error) => ["ENOENT", "ENOTDIR"].includes(errnoOf(error)?.code ?? ""));
+const NOTHING$1 = { kind: "nothing" };
+function underRoot(rootDir, path) {
+  const segments = path.split("/");
+  if (path === "" || path.startsWith("/") || path.includes("\\") || segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
+    throw new Error(`refusing a path that could leave its folder: ${path}`);
+  }
+  const absolute = resolve(rootDir, ...segments);
+  if (relative(rootDir, absolute).startsWith("..")) {
+    throw new Error(`refusing a path that leaves its folder: ${path}`);
+  }
+  return absolute;
+}
+async function lookAt(rootDir, path) {
+  const file = underRoot(rootDir, path);
+  const segments = path.split("/");
+  try {
+    for (let depth = 1; depth < segments.length; depth += 1) {
+      const folder = await lstat(join(rootDir, ...segments.slice(0, depth)));
+      if (folder.isSymbolicLink())
+        return { kind: "link" };
+      if (!folder.isDirectory())
+        return { kind: "other" };
+    }
+    const found = await lstat(file);
+    if (found.isSymbolicLink())
+      return { kind: "link" };
+    if (!found.isFile())
+      return { kind: "other" };
+    const executable = process.platform === "win32" ? void 0 : (found.mode & 64) !== 0;
+    return { kind: "file", hash: contentHash(await readFile(file)), executable };
+  } catch (error) {
+    if (errnoOf(error)?.code === "ENOENT")
+      return NOTHING$1;
+    throw error;
+  }
+}
+async function isSameFile(rootDir, one, other) {
+  const [first, second] = await Promise.all([one, other].map((path) => lstat(underRoot(rootDir, path), { bigint: true }).catch(() => void 0)));
+  return first !== void 0 && first.ino === second?.ino && first.dev === second.dev;
+}
+async function putFile(rootDir, path, was, content, executable = false) {
+  if (!await isStill(was, rootDir, path))
+    return false;
+  const file = underRoot(rootDir, path);
+  await mkdir(dirname(file), { recursive: true, mode: 493 });
+  const temporary = join(dirname(file), `.tektu-tmp-${randomBytes(6).toString("hex")}`);
+  try {
+    await writeFile(temporary, content, { mode: executable ? 493 : 420, flag: "wx" });
+    if (!await isStill(was, rootDir, path))
+      return false;
+    await (was.kind === "nothing" ? link : rename)(temporary, file);
+    return true;
+  } catch (error) {
+    if (errnoOf(error)?.code === "EEXIST")
+      return false;
+    throw error;
+  } finally {
+    await rm(temporary, { force: true });
+  }
+}
+async function takeFile(rootDir, path, was) {
+  if (!await isStill(was, rootDir, path))
+    return false;
+  await rm(underRoot(rootDir, path), { force: true });
+  const segments = path.split("/");
+  for (let depth = segments.length - 1; depth >= 1; depth -= 1) {
+    try {
+      await rmdir(join(rootDir, ...segments.slice(0, depth)));
+    } catch (error) {
+      const code = errnoOf(error)?.code;
+      if (code === "ENOENT")
+        continue;
+      if (code === "ENOTEMPTY" || code === "EEXIST" || code === "ENOTDIR")
+        break;
+      throw error;
+    }
+  }
+  return true;
+}
+async function isStill(was, rootDir, path) {
+  const now = await lookAt(rootDir, path);
+  if (was.kind !== "file" || now.kind !== "file")
+    return was.kind === now.kind;
+  return was.hash === now.hash;
+}
+const isPut = (step) => step.kind === "write" || step.kind === "replace";
+const isTektuOwned = ({ path }) => (path.split("/")[0] ?? "").startsWith("tektu-");
+const matchesManifest = (entry, hash) => entry.contentHash === hash || entry.pendingHash === hash;
+const isAsPlanned = (file, found, entry) => found.hash === file.contentHash && (file.executable === true ? found.executable !== false : found.executable !== true || entry?.executable !== true);
+const mayBeOurs = (file, found) => isAsPlanned(file, found) && (file.executable === true || found.executable !== true);
+function reconcile(plan, manifest, foundAt, takesTektus = /* @__PURE__ */ new Set()) {
+  const known = new Map(manifest.map((entry) => [fileKey(entry), entry]));
+  const planned = new Set(plan.map(fileKey));
+  const steps = [];
+  for (const file of plan) {
+    const was = foundAt(fileKey(file));
+    if (!isTektuOwned(file) || was.kind === "link") {
+      steps.push({ kind: "conflict", file, reason: "foreign" });
+    } else if (was.kind !== "file") {
+      steps.push({ kind: "write", file, was: NOTHING$1 });
+    } else {
+      const entry = known.get(fileKey(file));
+      if (entry !== void 0 && !matchesManifest(entry, was.hash)) {
+        steps.push(takesTektus.has(file.itemId) ? { kind: "write", file, was: NOTHING$1, putsAside: true } : { kind: "conflict", file, reason: "edited" });
+      } else if (entry === void 0 && !mayBeOurs(file, was)) {
+        steps.push({ kind: "conflict", file, reason: "foreign" });
+      } else if (!isAsPlanned(file, was, entry)) {
+        steps.push({ kind: "replace", file, was });
+      }
+    }
+  }
+  for (const entry of manifest) {
+    if (planned.has(fileKey(entry)) || !isTektuOwned(entry))
+      continue;
+    const was = foundAt(fileKey(entry));
+    if (was.kind === "link") {
+      steps.push({ kind: "conflict", file: entry, reason: "foreign" });
+    } else if (was.kind === "file") {
+      if (matchesManifest(entry, was.hash))
+        steps.push({ kind: "delete", file: entry, was });
+      else {
+        steps.push(takesTektus.has(entry.itemId) ? { kind: "delete", file: entry, was: NOTHING$1, putsAside: true } : { kind: "conflict", file: entry, reason: "edited" });
+      }
+    }
+  }
+  return steps;
+}
+async function filesToFetch(plan, { manifest, rootDirectory: rootDirectory2, takesTektus }) {
+  const { steps } = await stepsToward(plan, manifest, foldersOf(rootDirectory2), takesTektus);
+  return steps.filter(isPut).flatMap(({ file }) => file.content === void 0 ? [file.contentHash] : []);
+}
+async function applyPlan(plan, { bytes, manifest, putAside, rootDirectory: rootDirectory2, still, takesTektus }) {
+  for (const file of plan) {
+    if (file.content !== void 0 && contentHash(file.content) !== file.contentHash) {
+      throw new Error(`the plan's ${fileKey(file)} does not match its hash; nothing was written`);
+    }
+  }
+  const folders = foldersOf(rootDirectory2);
+  const { entries, steps } = await stepsToward(plan, manifest, folders, takesTektus);
+  const puts = steps.filter(isPut).map((step) => {
+    const content = step.file.content ?? bytes.get(step.file.contentHash);
+    if (content !== void 0)
+      return { ...step, content };
+    throw new Error(`${fileKey(step.file)} changed while Tektu synced; the next sync goes on`);
+  });
+  const intended = new Map(entries);
+  for (const { file } of puts) {
+    const { root, path, contentHash: pendingHash, itemId } = file;
+    const { contentHash: confirmed = pendingHash, executable } = entries.get(fileKey(file)) ?? {};
+    const entry = { root, path, contentHash: confirmed, pendingHash, itemId, executable };
+    intended.set(fileKey(file), entry);
+  }
+  await still();
+  if (puts.length > 0)
+    await manifest.save(intended.values());
+  const conflicts = [];
+  const counts = { written: 0, deleted: 0 };
+  const leave = ({ itemId, path, root }, reason) => conflicts.push({ root, path, reason, itemId });
+  const theirs = steps.flatMap((step) => step.kind !== "conflict" && step.putsAside ? [step.file] : []);
+  if (theirs.length > 0) {
+    await still();
+    await putAside(theirs.map((file) => join(folders(file), ...file.path.split("/"))));
+  }
+  for (const step of steps) {
+    if (step.kind === "conflict")
+      leave(step.file, step.reason);
+    if (step.kind !== "delete")
+      continue;
+    await still();
+    if (await takeFile(folders(step.file), step.file.path, step.was))
+      counts.deleted += 1;
+    else
+      leave(step.file, "edited");
+  }
+  for (const { content, file, kind, was } of puts) {
+    await still();
+    if (await putFile(folders(file), file.path, was, content, file.executable))
+      counts.written += 1;
+    else
+      leave(file, kind === "write" ? "foreign" : "edited");
+  }
+  const left = new Map(conflicts.map((conflict) => [fileKey(conflict), conflict.reason]));
+  const files = plan.filter((file) => !left.has(fileKey(file))).map(({ root, path, contentHash: hash }) => ({ root, path, contentHash: hash }));
+  const planned = new Map(plan.map((file) => [fileKey(file), file]));
+  const kept = [...entries].flatMap(([key, entry]) => left.get(key) === "edited" || left.has(key) && !planned.has(key) ? [entry] : []);
+  const held = files.map((file) => {
+    const { executable, itemId } = planned.get(fileKey(file));
+    return { ...file, itemId, executable };
+  });
+  await still();
+  await manifest.save([...held, ...kept]);
+  return { files, conflicts, putAside: theirs, ...counts };
+}
+async function stepsToward(plan, manifest, folders, takesTektus) {
+  const before = await respelled(await manifest.read(), plan, folders);
+  const places = [...plan, ...before];
+  const found = await inTurn(places, (place) => lookAt(folders(place), place.path));
+  const foundAt = new Map(places.map((place, at) => [fileKey(place), found[at]]));
+  return {
+    entries: new Map(before.map((entry) => [fileKey(entry), entry])),
+    steps: reconcile(plan, before, (key) => foundAt.get(key) ?? NOTHING$1, takesTektus)
+  };
+}
+const foldersOf = (rootDirectory2) => ({ root }) => {
+  const folder = rootDirectory2(root);
+  if (folder === void 0)
+    throw new Error(`this harness has no folder named ${root}`);
+  return folder;
+};
+async function inTurn(all, work) {
+  const done = [];
+  for (const each of all)
+    done.push(await work(each));
+  return done;
+}
+async function respelled(manifest, plan, folders) {
+  const spelledAlike = (place) => fileKey(place).normalize("NFC").toLowerCase();
+  const planned = new Map(plan.map((file) => [spelledAlike(file), file.path]));
+  return inTurn(manifest, async (entry) => {
+    const path = planned.get(spelledAlike(entry));
+    if (path === void 0 || path === entry.path)
+      return entry;
+    return await isSameFile(folders(entry), entry.path, path) ? { ...entry, path } : entry;
+  });
+}
+const chosenAs = ({ edits = [] }, which) => new Set(edits.filter(({ choice }) => choice === which).map(({ itemId }) => itemId));
+function pathOnDisk(machine, { path, root }) {
+  const folder = rootDirectory(machine.harnessId, root, machine.env);
+  return join(folder ?? root, ...path.split("/"));
+}
+function conflictLine(machine, plan, conflict) {
+  const file = pathOnDisk(machine, conflict);
+  if (conflict.reason === "foreign")
+    return `Left ${file} alone: Tektu did not write it.`;
+  const planned = [...plan.files, ...plan.folderFiles ?? []].some(({ itemId }) => itemId === conflict.itemId);
+  return `Kept your edit to ${file}; Tektu will not change it. ` + (planned ? `Which stays, yours or Tektu's? \`${machine.command} open --item ${conflict.itemId}\` asks.` : "Your Profile no longer has its item, so the file is yours to keep or delete.");
+}
+const TURNS = 5;
+function wholeItems({ files, folderFiles = [] }, { conflicts }) {
+  const left = new Set(conflicts.map(fileKey));
+  const planned = [...files, ...folderFiles];
+  const broken = new Set(planned.filter((file) => left.has(fileKey(file))).map(itemOf));
+  return new Set(planned.map(itemOf).filter((itemId) => !broken.has(itemId)));
+}
+const itemOf = ({ itemId }) => itemId;
+class SyncEngine {
+  context;
+  constructor(context) {
+    this.context = context;
+  }
+  /** The active Profile's plan for this harness, as the server has it now. */
+  async plan(also = {}) {
+    const { api, harnessId, signIn, tektuFolder } = this.context;
+    const asked = { harness: harnessId, machineId: await machineId(tektuFolder), ...also };
+    return this.readPlan(await signIn.use((access2) => api.syncPlan(access2, asked)));
+  }
+  /** The resources the active Profile delivers to this harness, as the server has them now. */
+  async resources() {
+    return (await this.plan({ resources: true })).resources ?? [];
+  }
+  /** Validate a server sync plan reply against the contract and this harness's known roots. */
+  readPlan(reply) {
+    const plan = SyncPlanSchema.safeParse(reply);
+    if (!plan.success)
+      throw new UnreadableReply("plan", { cause: plan.error });
+    const known = (root) => this.context.layout.rootDirectory(root) !== void 0;
+    const { files, folderFiles = [] } = plan.data;
+    if (![...files, ...folderFiles].every((file) => known(file.root))) {
+      throw new UnreadableReply("plan");
+    }
+    return plan.data;
+  }
+  /** Execute one complete sync cycle for this harness. */
+  async sync({ effects, folderFiles, hook, syncedBy }) {
+    await this.context.syncRecord.tried();
+    const { plan, files } = await this.#bring(folderFiles);
+    const secrets = await keptSecrets(this.context);
+    const applied = EnvironmentResolver.applying(plan.variables ?? [], secrets);
+    const checks = plan.checks ?? [];
+    const results = await EnvironmentResolver.runChecks(checks, effects, await this.context.envResolver.suppliedFor(checks, applied));
+    const inChat = hook !== void 0 && await this.context.layout.deliverToChat(hook.envFile, applied);
+    const ran = { plan, files, results, secrets };
+    const report = { ...await this.#reportOf(ran), ...syncedBy && { syncedBy } };
+    const { outdatedPluginSince } = await this.context.signIn.use((access2) => this.context.api.syncReport(access2, report));
+    await this.context.syncRecord.synced(files.conflicts.length, outdatedPluginSince);
+    const kept = chosenAs(plan, "mine");
+    return {
+      harnessId: this.context.harnessId,
+      written: files.written,
+      deleted: files.deleted,
+      whole: wholeItems(plan, files),
+      conflicts: files.conflicts.filter(({ itemId, reason }) => reason === "foreign" || !kept.has(itemId)).map((conflict) => conflictLine(this.context, plan, conflict)),
+      putAside: files.putAside.map((file) => pathOnDisk(this.context, file)),
+      delivered: this.context.layout.deliveryLines(applied, inChat),
+      hints: EnvironmentResolver.checkLines(checks, results, this.context.command)
+    };
+  }
+  /**
+   * Take away what was synced for this harness, and what is kept here to sync it. The files that
+   * stay are named: a person changed them.
+   */
+  async clean() {
+    const { envResolver, layout, manifest, syncRecord } = this.context;
+    const isNew = await stat(manifest.folder).then(() => false, (error) => {
+      if (errnoOf(error)?.code === "ENOENT")
+        return true;
+      throw error;
+    });
+    if (isNew) {
+      await rm(layout.launcherPath(), { force: true });
+      return [];
+    }
+    return alone(manifest.lock, async (still) => {
+      const { conflicts } = await this.#apply({ files: [] }, /* @__PURE__ */ new Map(), still);
+      const kept = [layout.launcherPath(), envResolver.variablesPath(), envResolver.checksPath()];
+      for (const path of kept)
+        await rm(path, { force: true });
+      await syncRecord.forget();
+      return conflicts.map((conflict) => pathOnDisk(this.context, conflict));
+    });
+  }
+  /** Bring this harness to its plan, with what its chats need of it, while no other CLI does. */
+  async #bring(folderFiles) {
+    let bytes = /* @__PURE__ */ new Map();
+    for (let turns = 1; turns <= TURNS; turns += 1) {
+      const turn = await alone(this.context.manifest.lock, (still) => this.#turn(bytes, still));
+      if (turn.lacking === void 0)
+        return turn;
+      bytes = await folderFiles.bytesOf(turn.lacking);
+    }
+    throw new Error("your skills kept changing while Tektu synced; the next sync goes on");
+  }
+  /**
+   * One try, which changes nothing where the bytes of files are still `lacking`. It asks for the
+   * plan itself, so that no older one takes the place of a newer one, nor comes after a sign-out.
+   */
+  async #turn(bytes, still) {
+    const { envResolver, layout, manifest } = this.context;
+    const plan = await this.plan();
+    await manifest.follow(plan);
+    const needed = await filesToFetch(plan.folderFiles ?? [], this.#where(manifest.folderFiles, plan));
+    const lacking = needed.filter((hash) => !bytes.has(hash));
+    if (lacking.length > 0)
+      return { lacking };
+    const files = await this.#apply(plan, bytes, still);
+    await envResolver.keepVariables(plan);
+    await envResolver.keepChecks(plan);
+    await layout.keepLauncher();
+    return { plan, files };
+  }
+  /** A skill's own files first: once a harness finds its SKILL.md, what that names is there. */
+  async #apply(plan, bytes, still) {
+    const { layout, manifest } = this.context;
+    const originals = new Originals(this.context);
+    const how = { bytes, still, putAside: (paths) => originals.putAside(paths) };
+    const inFolders = await applyPlan(plan.folderFiles ?? [], {
+      ...this.#where(manifest.folderFiles, plan),
+      ...how
+    });
+    const texts = await applyPlan(layout.withThisMachinesLauncher(plan.files), {
+      ...this.#where(manifest.texts, plan),
+      ...how
+    });
+    return {
+      files: [...inFolders.files, ...texts.files],
+      conflicts: [...inFolders.conflicts, ...texts.conflicts],
+      putAside: [...inFolders.putAside, ...texts.putAside],
+      written: inFolders.written + texts.written,
+      deleted: inFolders.deleted + texts.deleted
+    };
+  }
+  #where(manifest, plan) {
+    const rootDirectory2 = (rootId) => this.context.layout.rootDirectory(rootId);
+    return { manifest, rootDirectory: rootDirectory2, takesTektus: chosenAs(plan, "tektu") };
+  }
+  async #reportOf(ran) {
+    return {
+      harness: this.context.harnessId,
+      revision: ran.plan.revision,
+      files: [...ran.files.files],
+      conflicts: [...ran.files.conflicts],
+      ...ran.results.length === 0 ? {} : { checks: [...ran.results] },
+      machineId: await machineId(this.context.tektuFolder),
+      secrets: ran.secrets.map(({ name, scope }) => ({ name, scope }))
+    };
+  }
+}
+const failureOf = ({ failed }, harnessId) => failed.find((failure) => failure.harnessId === harnessId);
+class Machine {
+  context;
+  #homes;
+  #terminal;
+  constructor(context) {
+    this.context = context;
+    this.#homes = new HarnessHomes(context);
+    this.#terminal = new TerminalCommand(context.layout);
+  }
+  /** The harnesses here: each whose own folder is there, and the one this runs in. */
+  harnesses() {
+    return this.#homes.here(this.context.harnessId);
+  }
+  /** Bring every harness here up to date, and say what stopped each that is not. */
+  async sync(hook) {
+    const running = this.context.harnessId;
+    if (hook !== void 0)
+      await this.#homes.keep(running);
+    const harnesses = await this.harnesses();
+    await this.#homes.keepMoved(harnesses);
+    const effects = EnvironmentResolver.nodeProbeEffects(this.context.env);
+    const folderFiles = new FolderFiles(this.context, hook && HOOK_FILES_MS);
+    const run2 = { effects, folderFiles };
+    const ended = await Promise.allSettled(harnesses.map(async (harnessId) => new SyncEngine(await this.#contextOf(harnessId)).sync(harnessId === running ? { ...run2, hook } : { ...run2, syncedBy: running })));
+    if (ended[harnesses.indexOf(running)]?.status === "fulfilled") {
+      await this.context.signIn.whileSignedIn(() => this.#terminal.keep()).catch(() => void 0);
+    }
+    return {
+      synced: ended.flatMap((end) => end.status === "fulfilled" ? [end.value] : []),
+      failed: ended.flatMap((end, at) => end.status === "rejected" ? [{ harnessId: harnesses[at], error: end.reason }] : [])
+    };
+  }
+  /** How each harness here stands, without asking the server. */
+  async state() {
+    return Promise.all((await this.harnesses()).map((harnessId) => this.#standingOf(harnessId)));
+  }
+  /** The items whose files are still here, in any harness. */
+  async itemsLeft() {
+    const all = await Promise.all(HARNESS_IDS.map((harnessId) => this.#standingOf(harnessId)));
+    return new Set(all.flatMap(({ held = [] }) => held.map(({ itemId }) => itemId)));
+  }
+  /** Take away every file Tektu wrote here, and name the ones that stay: a person changed them. */
+  async clean() {
+    const kept = await Promise.all(HARNESS_IDS.map(async (harnessId) => new SyncEngine(await this.#contextOf(harnessId)).clean()));
+    await this.#terminal.remove();
+    return kept.flat();
+  }
+  /** This run for `harnessId`, with its files where it keeps them. */
+  async #contextOf(harnessId) {
+    return this.context.with({ harnessId, env: await this.#homes.envOf(harnessId) });
+  }
+  async #standingOf(harnessId) {
+    const its = this.context.with({ harnessId });
+    const held = its.manifest.read().catch(() => void 0);
+    return { harnessId, health: await its.syncRecord.health(), held: await held };
+  }
+}
 function canonicalJson(value) {
   if (value === null || typeof value !== "object")
     return JSON.stringify(value) ?? "null";
@@ -4318,42 +4348,76 @@ function textOf(bytes) {
     throw new NotForTektu("Its SKILL.md is not text.", { cause: error });
   }
 }
-const namesOf$1 = (links) => [...new Set(links.map(({ path }) => basename(path)))].sort();
+const NOTHING = { links: [], every: false, but: [] };
+const isShared = (name, { but, every }) => every !== but.includes(name);
+const namesOf$2 = (links) => [...new Set(links.map(({ path }) => basename(path)))].sort();
 class SharedSkills {
   context;
   #homes;
   #own;
-  /** Lists the links there are. Without it, the person does not share. */
-  #list;
+  /** Lists the links where every skill is shared, which an earlier Tektu reads too. */
+  #every;
+  /** Holds the rest: what is shared where that is not every skill. Without either, it is none. */
+  #some;
   constructor(context) {
     this.context = context;
     this.#homes = new HarnessHomes(context);
     this.#own = new OwnSkills(this.#homes, context.harnessId);
-    this.#list = join(context.tektuFolder, "shared.json");
+    this.#every = join(context.tektuFolder, "shared.json");
+    this.#some = join(context.tektuFolder, "shared-some.json");
   }
   /** The skills that are shared, by name, or nothing where the person does not share. */
   async names() {
-    const links = await this.#links();
-    return links && namesOf$1(links);
+    const sharing = await this.#read();
+    return sharing && namesOf$2(sharing.links);
   }
   /** The skills that some harness here does not find, by name. */
   async unshared() {
-    return namesOf$1(await this.#missing([]));
+    return namesOf$2(await this.#missing({ ...NOTHING, every: true }));
   }
-  /** Share from now on, those that come later as well. */
+  /** Every skill the person has here, by name. */
+  async list() {
+    const sharing = await this.#read() ?? NOTHING;
+    const finding = /* @__PURE__ */ new Map();
+    for (const { harnesses, name } of await this.#own.places()) {
+      finding.set(name, [.../* @__PURE__ */ new Set([...finding.get(name) ?? [], ...harnesses])]);
+    }
+    return [...finding].map(([name, harnesses]) => ({ name, harnesses, shared: isShared(name, sharing) })).sort((one, other) => one.name.localeCompare(other.name));
+  }
+  /** Share every skill from now on, those that come later as well. */
   async start() {
-    await this.#alone(async () => this.#follow(await this.#links() ?? []));
+    await this.#alone(async () => {
+      const { links } = await this.#read() ?? NOTHING;
+      await this.#follow({ links, every: true, but: [] });
+    });
+  }
+  /** Share one skill, or no more. */
+  async turn(name, on) {
+    await this.#alone(async () => {
+      const { but, every, links } = await this.#read() ?? NOTHING;
+      const others = but.filter((each) => each !== name);
+      const isIts = ({ path }) => basename(path) === name;
+      if (!on)
+        for (const link2 of links.filter(isIts))
+          await takeDown(link2);
+      await this.#follow({
+        links: on ? links : links.filter((link2) => !isIts(link2)),
+        every,
+        but: every === on ? others : [...others, name]
+      });
+    });
   }
   /** Where the person shares, have the links be as their skills are now. Says whether they do. */
   async update() {
-    const links = await this.#links();
-    if (links === void 0)
+    const sharing = await this.#read();
+    if (sharing === void 0)
       return false;
-    const { dead, living } = await sorted(links);
-    if (dead.length + (await this.#missing(living)).length === 0)
+    const { dead, living } = await sorted(sharing.links);
+    const missing = await this.#missing({ ...sharing, links: living });
+    if (dead.length + missing.length === 0)
       return true;
     return this.#alone(async () => {
-      const now = await this.#links();
+      const now = await this.#read();
       if (now !== void 0)
         await this.#follow(now);
       return now !== void 0;
@@ -4362,45 +4426,45 @@ class SharedSkills {
   /** Take away what is at `path` where it is one of these links, and say whether it was. */
   takeAway(path) {
     return this.#alone(async () => {
-      const links = await this.#links() ?? [];
-      const link2 = links.find((each) => each.path === path);
-      if (link2 === void 0 || !await takeDown(link2))
+      const sharing = await this.#read();
+      const link2 = sharing?.links.find((each) => each.path === path);
+      if (sharing === void 0 || link2 === void 0 || !await takeDown(link2))
         return false;
-      await this.#save(links.filter((each) => each !== link2));
+      await this.#save({ ...sharing, links: sharing.links.filter((each) => each !== link2) });
       return true;
     });
   }
   /** Share no more: every link goes, and the skills stay where they are. Says whether they were shared. */
   stop() {
     return this.#alone(async () => {
-      const links = await this.#links();
-      for (const link2 of links ?? [])
+      const sharing = await this.#read();
+      for (const link2 of sharing?.links ?? [])
         await takeDown(link2);
-      await rm(this.#list, { force: true });
-      return links !== void 0;
+      await this.#forget();
+      return sharing !== void 0;
     });
   }
   /** Make the links that are missing, and take away those whose skill is gone. */
-  async #follow(links) {
-    const { dead, living } = await sorted(links);
+  async #follow(sharing) {
+    const { dead, living } = await sorted(sharing.links);
     for (const link2 of dead)
       await takeDown(link2);
-    const missing = await this.#missing(living);
-    await this.#save([...living, ...missing]);
+    const missing = await this.#missing({ ...sharing, links: living });
+    await this.#save({ ...sharing, links: [...living, ...missing] });
     const made2 = await Promise.allSettled(missing.map(make));
     const failed = made2.find((each) => each.status === "rejected");
     if (failed !== void 0)
       throw failed.reason;
   }
-  /** A link for each skill that a harness here finds in none of its folders. */
-  async #missing(links) {
+  /** A link for each shared skill that a harness here finds in none of its folders. */
+  async #missing(sharing) {
     const skills = (await this.#own.places()).map((skill) => ({
       ...skill,
-      original: links.find(({ path }) => path === skill.folder)?.to ?? skill.folder
+      original: sharing.links.find(({ path }) => path === skill.folder)?.to ?? skill.folder
     }));
     const folderOf = /* @__PURE__ */ new Map();
     for (const { name, original } of skills) {
-      if (!folderOf.has(name))
+      if (isShared(name, sharing) && !folderOf.has(name))
         folderOf.set(name, original);
     }
     const here = await Promise.all((await this.#homes.here(this.context.harnessId)).map(async (harnessId) => ({
@@ -4428,20 +4492,36 @@ class SharedSkills {
     return missing;
   }
   #alone(work) {
-    return alone(`${this.#list}.lock`, work);
+    return alone(`${this.#every}.lock`, work);
   }
-  async #links() {
-    try {
-      return JSON.parse(await readFile(this.#list, "utf8"));
-    } catch (error) {
-      if (errnoOf(error)?.code === "ENOENT")
-        return void 0;
-      throw error;
-    }
+  async #read() {
+    const every = await read(this.#every);
+    const some = await read(this.#some);
+    if (every === void 0)
+      return some;
+    return { links: [...every, ...some?.links ?? []], every: true, but: [] };
   }
-  #save(links) {
-    return writeAtomically(this.#list, `${JSON.stringify(links, null, 2)}
+  async #save(sharing) {
+    const { but, every, links } = sharing;
+    if (but.length === 0 && !every)
+      return this.#forget();
+    const [kept, gone, holds2] = but.length === 0 ? [this.#every, this.#some, links] : [this.#some, this.#every, { every, but, links }];
+    await writeAtomically(kept, `${JSON.stringify(holds2, null, 2)}
 `, 384);
+    await rm(gone, { force: true });
+  }
+  async #forget() {
+    await rm(this.#every, { force: true });
+    await rm(this.#some, { force: true });
+  }
+}
+async function read(list) {
+  try {
+    return JSON.parse(await readFile(list, "utf8"));
+  } catch (error) {
+    if (errnoOf(error)?.code === "ENOENT")
+      return void 0;
+    throw error;
   }
 }
 async function make({ path, to }) {
@@ -4483,7 +4563,7 @@ function syncLine(health) {
   return health === void 0 ? "Updating, not synced yet" : `${machineStateLabel(health.state)}, ${machineStateDetail(health, Date.now())}`;
 }
 const accountOf = (kept) => kept.account ?? "an account Tektu did not name";
-const namesOf = (harnesses) => listed(harnesses.map(({ harnessId }) => harnessName(harnessId)));
+const namesOf$1 = (harnesses) => listed(harnesses.map(({ harnessId }) => harnessName(harnessId)));
 const total = (counts) => counts.reduce((sum, count) => sum + count, 0);
 class SyncCommand {
   context;
@@ -4632,10 +4712,13 @@ class SyncCommand {
     const written = total(synced.map((each) => each.written));
     const deleted = total(synced.map((each) => each.deleted));
     const changed = written + deleted === 0 ? "" : `: ${counted(written, "file")} written, ${String(deleted)} removed`;
-    print(`Tektu is up to date in ${namesOf(synced)}${changed}.`);
+    print(`Tektu is up to date in ${namesOf$1(synced)}${changed}.`);
     const own = synced.find((each) => each.harnessId === harnessId);
     const { delivered = [], hints = [] } = own ?? {};
     hook?.notices.push(...hints);
+    for (const file of synced.flatMap((each) => each.putAside)) {
+      print(`Put your ${file} aside and used Tektu's, as you chose.`);
+    }
     for (const line of [...synced.flatMap((each) => each.conflicts), ...delivered, ...hints]) {
       print(line);
     }
@@ -4919,7 +5002,7 @@ class ExecCommands {
         throw new Error("Tektu answered a start with another call's answer.");
       }
       const target = { host: started.host, ref: started.ref };
-      const read = await this.context.gitReader.readRepository({
+      const read2 = await this.context.gitReader.readRepository({
         url: started.url,
         sshUrl: started.sshUrl,
         ref: started.ref,
@@ -4927,15 +5010,15 @@ class ExecCommands {
         deadlineAt: started.deadlineAt,
         env: this.context.env
       });
-      if (!read.ok) {
-        await ask({ op: "failed", requestId, failure: read.failure });
-        return fail(machineReadFailureSentence(read.failure, target), 1, this.context.io.stderr);
+      if (!read2.ok) {
+        await ask({ op: "failed", requestId, failure: read2.failure });
+        return fail(machineReadFailureSentence(read2.failure, target), 1, this.context.io.stderr);
       }
-      const parts = this.context.gitReader.partsOf(read.files);
+      const parts = this.context.gitReader.partsOf(read2.files);
       for (const [part, slices] of parts.entries()) {
         await ask({ op: "put", requestId, part, slices });
       }
-      const done = await ask({ op: "done", requestId, parts: parts.length, revision: read.revision }, DONE_TIMEOUT_MS);
+      const done = await ask({ op: "done", requestId, parts: parts.length, revision: read2.revision }, DONE_TIMEOUT_MS);
       this.context.print("sentence" in done ? done.sentence : "Read sent.");
       return 0;
     } catch (error) {
@@ -5007,6 +5090,265 @@ class ExecCommands {
     });
   }
 }
+const KEYS = "↑↓ move · space on or off · o open in the browser · q quit";
+const WIDEST_NAME = 32;
+const OTHER_LINES = 4;
+const ENDINGS = ["SIGINT", "SIGTERM", "SIGHUP"];
+const SIZE = { columns: 80, rows: 24 };
+const ENTER = "\x1B[?1049h\x1B[?25l\x1B[?7l";
+const LEAVE = "\x1B[?7h\x1B[?25h\x1B[?1049l";
+const HOME = "\x1B[H";
+const REST_OF_LINE = "\x1B[K";
+const REST_OF_SCREEN = "\x1B[J";
+const dim = (text) => `\x1B[2m${text}\x1B[22m`;
+const marked = (text) => `\x1B[7m${text}\x1B[27m`;
+const plain = (text) => text.replace(/[\s\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " ").trim();
+const isQuit = ({ ctrl, name }) => name === "q" || ctrl === true && ["c", "d"].includes(name ?? "");
+function fitted(text, width) {
+  const characters = [...text];
+  return characters.length <= width ? text : `${characters.slice(0, Math.max(0, width - 1)).join("")}…`;
+}
+async function showSwitchList(terminal, source, whatWentWrong) {
+  const list = new SwitchList(terminal, source, whatWentWrong, await source.read());
+  const { input, output } = terminal;
+  const leave = () => {
+    output.write(LEAVE);
+    input.setRawMode(false);
+  };
+  const end = (signal) => {
+    leave();
+    process.kill(process.pid, signal);
+  };
+  emitKeypressEvents(input);
+  input.setRawMode(true);
+  output.write(ENTER);
+  for (const signal of ENDINGS)
+    process.once(signal, end);
+  try {
+    return await list.untilQuit();
+  } finally {
+    for (const signal of ENDINGS)
+      process.off(signal, end);
+    leave();
+    input.pause();
+  }
+}
+class SwitchList {
+  terminal;
+  source;
+  whatWentWrong;
+  shown;
+  #at = 0;
+  #changed = false;
+  #said = "";
+  #top = 0;
+  /** What the last key started. Another one that starts something waits for it to be done. */
+  #work;
+  constructor(terminal, source, whatWentWrong, shown) {
+    this.terminal = terminal;
+    this.source = source;
+    this.whatWentWrong = whatWentWrong;
+    this.shown = shown;
+  }
+  async untilQuit() {
+    const { input, output } = this.terminal;
+    const draw = () => this.#draw();
+    const onKey = (press) => {
+      input.removeAllListeners("keypress");
+      input.on("keypress", (_text, key) => press(key));
+    };
+    output.on("resize", draw);
+    try {
+      await new Promise((quit) => {
+        onKey((key) => isQuit(key) ? quit() : this.#press(key.name));
+        input.on("end", quit);
+        input.resume();
+        draw();
+      });
+      if (this.#work !== void 0) {
+        onKey((key) => isQuit(key) && process.kill(process.pid, "SIGINT"));
+        this.#said = "Finishing what you started. Press q again to leave it.";
+        draw();
+      }
+      await this.#work;
+      return this.#changed;
+    } finally {
+      input.removeAllListeners("keypress");
+      output.off("resize", draw);
+    }
+  }
+  #press(key) {
+    const row = this.shown.rows[this.#at];
+    if (key === "up" || key === "k")
+      this.#at -= 1;
+    else if (key === "down" || key === "j")
+      this.#at += 1;
+    else if (key === "pageup")
+      this.#at -= this.#height;
+    else if (key === "pagedown")
+      this.#at += this.#height;
+    else if (key === "space" && row !== void 0)
+      this.#start(() => this.#turn(row));
+    else if (key === "o") {
+      this.#start(async () => {
+        this.#said = await this.source.open(row);
+      });
+    } else
+      return;
+    this.#draw();
+  }
+  #start(work) {
+    this.#work ??= work().catch((error) => {
+      this.#said = `${this.whatWentWrong(error)}.`;
+    }).finally(() => {
+      this.#work = void 0;
+      this.#draw();
+    });
+  }
+  async #turn(row) {
+    this.#said = `Turning ${row.name} ${row.on ? "off" : "on"}…`;
+    const { now, said = "" } = await this.source.turn(row);
+    this.#changed = true;
+    this.shown = now;
+    this.#said = said;
+  }
+  get #height() {
+    return Math.max(1, (this.terminal.output.rows || SIZE.rows) - OTHER_LINES);
+  }
+  #draw() {
+    const { output } = this.terminal;
+    const { head, none, rows } = this.shown;
+    const width = output.columns || SIZE.columns;
+    const last = Math.max(0, rows.length - this.#height);
+    this.#at = Math.max(0, Math.min(this.#at, rows.length - 1));
+    this.#top = Math.min(Math.max(this.#top, this.#at - this.#height + 1), this.#at, last);
+    const names = rows.map(({ name }) => [...plain(name)].length);
+    const nameWidth = Math.min(WIDEST_NAME, Math.max(0, ...names));
+    const drawn = rows.slice(this.#top, this.#top + this.#height).map((row, place) => {
+      const name = fitted(plain(row.name), nameWidth);
+      const gap = " ".repeat(nameWidth - [...name].length + 2);
+      const line = fitted(`${row.on ? "●" : "○"} ${name}${gap}${plain(row.about)}`, width);
+      return this.#top + place === this.#at ? marked(line) : line;
+    });
+    const lines = [
+      dim(fitted(plain(head), width)),
+      ...drawn.length === 0 ? [fitted(none, width)] : drawn,
+      "",
+      fitted(plain(this.#said), width),
+      dim(fitted(KEYS, width))
+    ].slice(0, output.rows || SIZE.rows);
+    output.write(`${HOME}${lines.map((line) => `${line}${REST_OF_LINE}`).join("\r\n")}${REST_OF_SCREEN}`);
+  }
+}
+class ListCommand {
+  context;
+  syncCommand;
+  errors;
+  constructor(context, syncCommand, errors) {
+    this.context = context;
+    this.syncCommand = syncCommand;
+    this.errors = errors;
+  }
+  /** Show the list until the person quits. What they changed in their Profile is then synced. */
+  async show(terminal) {
+    const { server, signIn } = this.context;
+    const kept = await signIn.current();
+    const source = kept === void 0 ? new OwnSkillSwitches(this.context) : new ItemSwitches(this.context, accountOf(kept));
+    const changed = await showSwitchList(terminal, source, (error) => this.errors.whatHappened(error, { host: server.host }));
+    return changed && kept !== void 0 ? this.syncCommand.sync() : 0;
+  }
+}
+async function openCatalog({ env, server }, fragment = "") {
+  const url = new URL("/", server.origin);
+  url.hash = fragment;
+  return await showInBrowser(url, env) ? "Your browser shows it now." : `No browser opener was found on this machine: open ${url.href} yourself.`;
+}
+class ItemSwitches {
+  context;
+  account;
+  /** The Profile that is shown: the server refuses a change once the machines use another. */
+  #profile;
+  constructor(context, account) {
+    this.context = context;
+    this.account = account;
+  }
+  async read() {
+    return this.#shown(await this.#ask({ op: "list" }));
+  }
+  async turn(row) {
+    const on = !row.on;
+    try {
+      const profileId = this.#profile.id;
+      const reply = await this.#ask({ op: "turn", profileId, itemId: row.id, on });
+      return { now: this.#shown(reply), said: became(row, on, reply) };
+    } catch (error) {
+      if (!(error instanceof ServerRefusal) || error.code !== "profile_changed")
+        throw error;
+      const now = await this.read();
+      return { now, said: `Your machines use ${this.#profile.name} now. This is what it holds.` };
+    }
+  }
+  open(row) {
+    return openCatalog(this.context, row && openAtFragment({ itemId: row.id }));
+  }
+  #ask(call) {
+    const { api, signIn } = this.context;
+    return signIn.use((accessToken) => api.items(accessToken, call));
+  }
+  #shown({ items, profile }) {
+    this.#profile = profile;
+    return {
+      head: `${profile.name} · ${this.context.machineLabel} · signed in as ${this.account}`,
+      rows: items.map(({ description, id, name, on }) => ({ id, name, on, about: description })),
+      none: "Your catalog is empty."
+    };
+  }
+}
+function became(row, on, { items }) {
+  const item = items.find(({ id }) => id === row.id);
+  if (item === void 0)
+    return `${row.name} is not in your catalog any more.`;
+  return item.on && !on ? `${row.name} stays on, needed by ${listed(item.broughtBy)}.` : `${row.name} is ${item.on ? "on" : "off"}.`;
+}
+class OwnSkillSwitches {
+  context;
+  #shared;
+  constructor(context) {
+    this.context = context;
+    this.#shared = new SharedSkills(context);
+  }
+  async read() {
+    const here = await new Machine(this.context).harnesses();
+    const skills = await this.#shared.list();
+    return {
+      head: `${this.context.machineLabel} · no account · your own skills`,
+      rows: skills.map(({ harnesses, name, shared }) => {
+        const everywhere = here.length > 1 && here.every((each) => harnesses.includes(each));
+        const where = namesOf(harnesses);
+        const alone2 = shared ? `in ${where} and each harness you add` : `only in ${where}`;
+        const about = everywhere ? "in every harness here" : alone2;
+        return { id: name, name, on: shared || everywhere, about };
+      }),
+      none: "No skill of your own is on this machine."
+    };
+  }
+  async turn(row) {
+    const on = !row.on;
+    await this.#shared.turn(row.name, on);
+    const now = await this.read();
+    const after = now.rows.find(({ id }) => id === row.id);
+    if (after === void 0)
+      return { now, said: `${row.name} is not on this machine any more.` };
+    if (after.on !== on) {
+      return { now, said: `${row.name} stays: each harness here has a folder of its own with it.` };
+    }
+    return { now, said: `${row.name} is ${after.about}${on ? " from the next chat on" : ""}.` };
+  }
+  open() {
+    return openCatalog(this.context);
+  }
+}
+const namesOf = (harnesses) => listed(harnesses.map(harnessName));
 class LeftOut extends Error {
 }
 class BringSkills {
@@ -5188,8 +5530,9 @@ class SkillsCommand {
     await layout.keepLauncher();
     await terminal.keep().catch(() => void 0);
     const names = await shared.names() ?? [];
+    const command = await terminal.word();
     print(this.#sayShared(names, await new Machine(this.context).harnesses()));
-    print("The other harnesses have links to your own folders, so what you change shows everywhere. Skills you add later are shared too, and nothing leaves this machine. " + (inChat ? "To stop, ask for it in a chat." : `\`${await terminal.word()} unshare\` takes the links away.`));
+    print("The other harnesses have links to your own folders, so what you change shows everywhere. Skills you add later are shared too, and nothing leaves this machine. " + (inChat ? "To stop, ask for it in a chat." : `\`${command}\` lists them, each to turn on or off, and \`${command} unshare\` takes the links away.`));
     return 0;
   }
   #sayShared(names, harnesses) {
@@ -5231,7 +5574,7 @@ class SkillsCommand {
       return 0;
     }
     if (!restore) {
-      print("These skills of yours are put aside, since Tektu keeps them:");
+      print("These skills of yours are put aside, with Tektu's in their place:");
       for (const { from, to } of all)
         print(`- ${this.#spoken(from)}, now in ${this.#spoken(to)}`);
       print(`\`${command} originals restore\` puts them back.`);
@@ -5557,12 +5900,14 @@ class CliApp {
     const asked = this.#usage.parse(argv);
     const command = commandWord(process.env.TEKTU_COMMAND);
     const failed = this.failedExitCode(argv);
+    const terminal = this.#listTerminal();
     if (asked.kind === "help")
       return this.#say(this.#usage.helpText(command));
     if (asked.kind === "version")
       return this.#say(`tektu ${CLI_VERSION}`);
-    if (asked.kind === "misunderstood") {
-      return fail(`${asked.problem}
+    if (asked.kind === "misunderstood" || asked.kind === "list" && terminal === void 0) {
+      const problem = asked.kind === "list" ? NO_COMMAND : asked.problem;
+      return fail(`${problem}
 
 ${this.#usage.helpText(command)}`, failed);
     }
@@ -5587,7 +5932,7 @@ ${this.#usage.helpText(command)}`, failed);
     }
     const context = await CliContext.create(server, harness, process.env, void 0, sandbox);
     try {
-      return await this.#dispatch(asked, context, said);
+      return await this.#dispatch(asked, context, said, terminal);
     } catch (error) {
       const refusal = stopped === void 0 ? void 0 : this.#errors.commandRefusal(error, {
         server: context.server,
@@ -5625,6 +5970,12 @@ ${this.#usage.helpText(command)}`, failed);
       return "source read";
     return asked.kind === "command" && asked.command === "sync" ? asked.command : void 0;
   }
+  /** The terminal of a person who sees a list in it and types to it; a harness's own is "dumb". */
+  #listTerminal() {
+    const { env, stdin, stdout } = process;
+    const canList = stdin.isTTY && stdout.isTTY && env.TERM !== "dumb";
+    return canList ? { input: stdin, output: stdout } : void 0;
+  }
   #valueSources() {
     const terminal = process.stdin.isTTY && process.stderr.isTTY;
     return {
@@ -5632,10 +5983,13 @@ ${this.#usage.helpText(command)}`, failed);
       stdin: process.stdin
     };
   }
-  async #dispatch(asked, context, said) {
+  async #dispatch(asked, context, said, terminal) {
     const syncCommand = new SyncCommand(context, this.#errors);
     const envCommand = new EnvCommand(context, syncCommand);
     const execCommands = new ExecCommands(context, { envCommand });
+    if (asked.kind === "list") {
+      return new ListCommand(context, syncCommand, this.#errors).show(terminal);
+    }
     if (asked.kind === "run")
       return ExecCommands.endAs(await execCommands.runWithValues(asked.argv));
     if (asked.kind === "check")
