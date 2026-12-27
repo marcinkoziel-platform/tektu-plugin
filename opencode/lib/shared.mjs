@@ -9407,6 +9407,14 @@ const SyncPlanResourceSchema = ResourceAddressSchema.extend({
   name: CatalogItemIdSchema,
   content: string().max(SYNC_FILE_CONTENT_LIMIT)
 }).strict();
+const SyncPlanChatItemSchema = object({
+  itemId: CatalogItemIdSchema,
+  /** What its file would be called in the harness, which is how other items name it too. */
+  name: string().min(1).max(64),
+  description: string().min(1).max(4096),
+  /** Only the person starts it. */
+  personStarts: literal(true).optional()
+}).strict();
 const SyncPlanSchema = object({
   harnessId: HarnessIdSchema$1,
   /**
@@ -9449,7 +9457,14 @@ const SyncPlanSchema = object({
    * accepts `edits`; left out when there are none. Not in the revision: it says which file stays,
    * and not what the machine is to hold.
    */
-  edits: array(ChosenEditSchema).min(1).max(EDITED_ITEM_LIMIT).optional()
+  edits: array(ChosenEditSchema).min(1).max(EDITED_ITEM_LIMIT).optional(),
+  /**
+   * Only in the plan of a chat, whose files are of these alone: what is on in its project beside
+   * what its harness has in folders. Its tools, checks and resources are all that are on there.
+   */
+  chatItems: array(SyncPlanChatItemSchema).max(PLAN_FILE_LIMIT).optional(),
+  /** Only in the plan of a chat: some project has items on, be it this chat's or another. */
+  hasProjects: literal(true).optional()
 }).strict();
 const SyncPlanAcceptsSchema = _enum([
   "variables",
@@ -9462,11 +9477,17 @@ const SyncPlanAcceptsSchema = _enum([
   // Its files are only its harness's to read, so what is on in that harness alone may be among them.
   "places"
 ]);
+const ChatPlaceSchema = object({
+  repository: string().min(1).max(512).optional(),
+  folder: string().min(1).max(512).optional()
+}).strict();
 object({
   accepts: array(SyncPlanAcceptsSchema).max(8).optional(),
   machineId: MachineIdSchema.optional(),
   /** Whose plan, for a machine that signed in once for every harness on it. */
-  harness: HarnessIdSchema$1.optional()
+  harness: HarnessIdSchema$1.optional(),
+  /** The chat that the plan is for, in place of the folders of its harness. */
+  chat: ChatPlaceSchema.optional()
 }).strict();
 const SyncCheckResultSchema = object({
   ...CheckRefShape,
