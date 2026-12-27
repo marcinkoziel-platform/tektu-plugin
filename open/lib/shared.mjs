@@ -8513,7 +8513,7 @@ function withPinForOwnItem(schema, message) {
     path: ["contributionPin", "itemId"]
   });
 }
-withPinForOwnItem(object({
+const CatalogProfileRootSelectionSchema = withPinForOwnItem(object({
   itemId: CatalogItemIdSchema,
   contributionPin: CatalogContributionPinSchema
 }).strict(), "the itemId inside contributionPin must be the item's own itemId");
@@ -9458,7 +9458,9 @@ const SyncPlanAcceptsSchema = _enum([
   "tool-stops",
   "resources",
   "folder-files",
-  "edits"
+  "edits",
+  // Its files are only its harness's to read, so what is on in that harness alone may be among them.
+  "places"
 ]);
 object({
   accepts: array(SyncPlanAcceptsSchema).max(8).optional(),
@@ -10354,6 +10356,32 @@ const CatalogDeliverySchema = object({
   /** Why nothing syncs, and what to do about it. */
   refusal: string().optional()
 }).strict();
+const ITEMS_PER_LIST_LIMIT = 256;
+const LISTS_PER_CHANGE_LIMIT = 64;
+const HARNESS = `(?:${HARNESS_IDS.join("|")})`;
+const OWN_PLACE = new RegExp(`^(?:harness:${HARNESS}|project:\\P{Cc}{1,512}|chat:${HARNESS}/\\P{Cc}{1,128})$`, "u");
+const OwnPlaceIdSchema = custom((value) => typeof value === "string" && OWN_PLACE.test(value), "that is no place");
+const ChangedListShape = {
+  /** What the list was at when it was read; a place that nothing was on in is at 0. */
+  expectedRevision: number().int().nonnegative(),
+  /** All that is on there from now on, in this order. */
+  items: array(CatalogProfileRootSelectionSchema).max(ITEMS_PER_LIST_LIMIT).superRefine((items, context) => addDuplicateIssues(context, items, {
+    key: ({ itemId }) => itemId,
+    message: "an item may be listed only once",
+    path: (index) => [index, "itemId"]
+  })).readonly()
+};
+const ItemListChangeSchema = union([
+  object({ profileId: StableResourceIdSchema, ...ChangedListShape }).strict(),
+  object({ place: OwnPlaceIdSchema, ...ChangedListShape }).strict()
+]);
+object({
+  lists: array(ItemListChangeSchema).min(1).max(LISTS_PER_CHANGE_LIMIT).superRefine((lists, context) => addDuplicateIssues(context, lists, {
+    key: (list) => "place" in list ? list.place : list.profileId,
+    message: "a list may be named only once",
+    path: (index) => [index]
+  })).readonly()
+}).strict();
 const CatalogViewerSchema = object({
   kind: literal("member"),
   accountLabel: string().min(1).max(256).optional(),
@@ -10367,7 +10395,7 @@ const CatalogProfileReadSchema = object({
   description: string().max(1024).nullable(),
   profileRevision: number().int().nonnegative(),
   isDefault: boolean(),
-  roots: array(CatalogProfileRootReadSchema).max(256)
+  roots: array(CatalogProfileRootReadSchema).max(ITEMS_PER_LIST_LIMIT)
 }).strict().superRefine((profile, context) => addDuplicateIssues(context, profile.roots, {
   key: (root) => root.itemId,
   message: "Profile roots must be unique.",
@@ -10379,6 +10407,12 @@ const CatalogProfileCollectionReadSchema = object({
   collectionRevision: number().int().nonnegative(),
   profiles: array(CatalogProfileReadSchema).min(1).max(32)
 }).strict().superRefine((collection, context) => validateProfileCollection(collection, context, { requireSingleDefault: true }));
+const PlaceReadSchema = object({
+  place: OwnPlaceIdSchema,
+  revision: number().int().positive(),
+  /** Each says how it stands whatever the harness, as in a Profile. */
+  items: array(CatalogProfileRootReadSchema).max(ITEMS_PER_LIST_LIMIT)
+}).strict();
 const CatalogAppStateVersionValueSchema = Sha256ContentHashSchema;
 object({
   serverBuildId: string().min(1).max(256),
@@ -10386,6 +10420,8 @@ object({
   stateVersion: CatalogAppStateVersionValueSchema,
   viewer: CatalogViewerSchema,
   profiles: CatalogProfileCollectionReadSchema,
+  /** The places that something was ever on in; what is on in any other is nothing, at 0. */
+  places: array(PlaceReadSchema),
   catalog: CatalogBrowseResponseSchema,
   library: UserLibraryReadResponseSchema,
   /** Every source the viewer can see: their own and the shared ones. */
@@ -10394,7 +10430,7 @@ object({
   sourceReads: SourceReadStateListSchema,
   /** How many items, Profiles and sources wait to be restored or deleted for good. */
   deletedCount: number().int().nonnegative(),
-  /** How the active Profile's items reach the harness. */
+  /** How what is on, everywhere or in one harness, reaches the harnesses. */
   delivery: CatalogDeliverySchema,
   machines: MachineListSchema,
   /** Where a harness installs this server's plugin from; absent when the server does not know. */
@@ -10672,8 +10708,10 @@ const PROGRAMS = {
   codex: {
     home: ".codex",
     homeVariable: "CODEX_HOME",
-    roots: { "agent-skills": AGENT_SKILLS },
-    alsoFinds: [SKILLS.skills]
+    // The name is from when it was the folder that several harnesses read.
+    roots: { "agent-skills": SKILLS.skills },
+    alsoFinds: [AGENT_SKILLS],
+    formerSkills: AGENT_SKILLS
   },
   copilot: {
     home: ".copilot",
@@ -10743,6 +10781,13 @@ function startedAs(harnessId, env) {
 function rootDirectory(harnessId, rootId, env = process.env) {
   const folder = PROGRAMS[harnessId].roots[rootId];
   return folder && directoryOf(folder, harnessId, env);
+}
+function movedSkills(harnessId, env) {
+  const { formerSkills } = PROGRAMS[harnessId];
+  if (formerSkills === void 0)
+    return void 0;
+  const from = directoryOf(formerSkills, harnessId, env);
+  return { from, to: skillsFolders(harnessId, env)[0] };
 }
 function skillsFolders(harnessId, env) {
   const { alsoFinds = [], roots } = PROGRAMS[harnessId];
@@ -10836,15 +10881,16 @@ export {
   MachineSkillsReplySchema as a7,
   MachineItemsReplySchema as a8,
   SyncReportReplySchema as a9,
-  SKILL_FILE_LIMITS as aA,
-  pathIn as aB,
-  mayBeSecret as aC,
-  showInBrowser as aD,
-  machineReadFailureSentence as aE,
-  COMMAND_PLACEHOLDER as aF,
-  MACHINE_SKILL_LIMIT as aG,
-  offerOf as aH,
-  startedAs as aI,
+  isLeftBehind as aA,
+  SKILL_FILE_LIMITS as aB,
+  pathIn as aC,
+  mayBeSecret as aD,
+  showInBrowser as aE,
+  machineReadFailureSentence as aF,
+  COMMAND_PLACEHOLDER as aG,
+  MACHINE_SKILL_LIMIT as aH,
+  offerOf as aI,
+  startedAs as aJ,
   SourceReadToolResponseSchema as aa,
   PLUGIN_BUILD_HEADER as ab,
   VariableNameSchema as ac,
@@ -10862,15 +10908,15 @@ export {
   readPluginBuild as ao,
   PLUGIN_BUILD_FILE as ap,
   machineHealth as aq,
-  CLI_VERSION as ar,
-  syncedFolders as as,
-  HARNESS_CHOICE as at,
-  HOME_VARIABLES as au,
-  skillsFolders as av,
-  SKILL_TEXT as aw,
-  isProgram as ax,
-  SkillFilesSchema as ay,
-  isLeftBehind as az,
+  movedSkills as ar,
+  CLI_VERSION as as,
+  syncedFolders as at,
+  HARNESS_CHOICE as au,
+  HOME_VARIABLES as av,
+  skillsFolders as aw,
+  SKILL_TEXT as ax,
+  isProgram as ay,
+  SkillFilesSchema as az,
   hasStartHook as b,
   answerHook as c,
   _gt as d,

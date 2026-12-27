@@ -20,6 +20,20 @@ const commands = [
 const server = { type: "local", command: ["node", start, "mcp"], codemode: false };
 const run = promisify(execFile);
 const started = new Set();
+let hides = false;
+
+/** Whether a skill is one that Tektu wrote for another harness: OpenCode's are in its own folder. */
+const isAnothers = ({ path }) => /[\\/]\.(claude|agents)[\\/]skills[\\/]tektu-/.test(path);
+
+/** From now on, leave out what Tektu wrote for others. As the plugin is set up, no folder is read yet. */
+async function hideAnothers(ctx) {
+  if (hides) return;
+  hides = true;
+  await ctx.skill.transform((skills) => {
+    for (const skill of skills.list().filter(isAnothers)) skills.remove(skill.id);
+  });
+  await ctx.skill.reload();
+}
 
 /** Sync this machine as a session starts, and answer with what its model should read. */
 async function atStart(ctx, sessionID) {
@@ -27,6 +41,7 @@ async function atStart(ctx, sessionID) {
     const { parentID } = await ctx.session.get({ sessionID });
     // A subagent's session is part of one that synced.
     if (parentID !== undefined) return "";
+    await hideAnothers(ctx);
     const running = run("node", [start, "sync", "--hook"], {
       timeout: 60000,
       windowsHide: true,

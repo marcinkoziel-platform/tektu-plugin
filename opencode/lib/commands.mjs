@@ -1,4 +1,4 @@
-import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as HARNESS_IDS, T as isPlainRecord, U as CatalogItemIdSchema, n as nodeReaches, V as CLI_PROXY_NODE_FLOOR, W as thisCli, X as rootDirectory, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as SOURCE_READ_LIMITS, aj as importerManifests, ak as importerEntries, al as importerSkillFiles, am as isMoved, an as withHome, h as harnessHome, ao as readPluginBuild, ap as PLUGIN_BUILD_FILE, aq as machineHealth, t as tektuFolderOf, ar as CLI_VERSION, a as spokenNode, as as syncedFolders, at as HARNESS_CHOICE, au as HOME_VARIABLES, av as skillsFolders, aw as SKILL_TEXT, ax as isProgram, ay as SkillFilesSchema, az as isLeftBehind, aA as SKILL_FILE_LIMITS, aB as pathIn, aC as mayBeSecret, aD as showInBrowser, aE as machineReadFailureSentence, aF as COMMAND_PLACEHOLDER, aG as MACHINE_SKILL_LIMIT, aH as offerOf, b as hasStartHook, L as LocalServer, aI as startedAs, c as answerHook } from "./shared.mjs";
+import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as HARNESS_IDS, T as isPlainRecord, U as CatalogItemIdSchema, n as nodeReaches, V as CLI_PROXY_NODE_FLOOR, W as thisCli, X as rootDirectory, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as SOURCE_READ_LIMITS, aj as importerManifests, ak as importerEntries, al as importerSkillFiles, am as isMoved, an as withHome, h as harnessHome, ao as readPluginBuild, ap as PLUGIN_BUILD_FILE, aq as machineHealth, ar as movedSkills, t as tektuFolderOf, as as CLI_VERSION, a as spokenNode, at as syncedFolders, au as HARNESS_CHOICE, av as HOME_VARIABLES, aw as skillsFolders, ax as SKILL_TEXT, ay as isProgram, az as SkillFilesSchema, aA as isLeftBehind, aB as SKILL_FILE_LIMITS, aC as pathIn, aD as mayBeSecret, aE as showInBrowser, aF as machineReadFailureSentence, aG as COMMAND_PLACEHOLDER, aH as MACHINE_SKILL_LIMIT, aI as offerOf, b as hasStartHook, L as LocalServer, aJ as startedAs, c as answerHook } from "./shared.mjs";
 import { constants, homedir, hostname } from "node:os";
 import { relative, isAbsolute, join, resolve, dirname, delimiter, parse, basename } from "node:path";
 import { spawnSync, execFile, spawn } from "node:child_process";
@@ -2930,6 +2930,8 @@ function ownPluginBuild() {
   }
 }
 const fileKey = ({ root, path }) => `${root}/${path}`;
+const isTektuOwned = ({ path }) => (path.split("/")[0] ?? "").startsWith("tektu-");
+const isAsWritten = (entry, hash) => entry.contentHash === hash || entry.pendingHash === hash;
 class FileList {
   path;
   harnessId;
@@ -2964,12 +2966,23 @@ class HarnessManifest {
   texts;
   /** The other files in skills' folders, apart: an older CLI takes away what its plan does not name. */
   folderFiles;
+  /**
+   * The same two of a folder that was the harness's before. An older CLI on the machine still writes
+   * there, and knows no other lists.
+   */
+  former;
   /** Held by the one CLI that changes this harness's files. */
   lock;
-  constructor(folder, harnessId) {
+  constructor(folder, harnessId, hasMoved = false) {
     this.folder = folder;
-    this.texts = new FileList(join(folder, `${harnessId}.json`), harnessId);
-    this.folderFiles = new FileList(join(folder, `${harnessId}.folders.json`), harnessId);
+    const list = (name) => new FileList(join(folder, `${name}.json`), harnessId);
+    const [texts, folderFiles] = [list(harnessId), list(`${harnessId}.folders`)];
+    this.texts = hasMoved ? list(`${harnessId}.own`) : texts;
+    this.folderFiles = hasMoved ? list(`${harnessId}.own.folders`) : folderFiles;
+    this.former = hasMoved ? [
+      { from: folderFiles, to: this.folderFiles },
+      { from: texts, to: this.texts }
+    ] : [];
     this.lock = join(folder, `${harnessId}.json.lock`);
   }
   async read() {
@@ -3123,7 +3136,7 @@ class CliContext {
     this.envResolver = new EnvironmentResolver(this);
     this.gitReader = config.gitReader ?? new GitSourceReader(this.sandbox);
     this.syncRecord = new SyncRecord(join(this.tektuFolder, "syncs", this.server.host, `${this.harnessId}.json`));
-    this.manifest = new HarnessManifest(join(this.tektuFolder, "manifests", this.server.host), this.harnessId);
+    this.manifest = new HarnessManifest(join(this.tektuFolder, "manifests", this.server.host), this.harnessId, movedSkills(this.harnessId, this.env) !== void 0);
   }
   /** Build a live {@link CliContext} from target server, harness, and environment. */
   static async create(server, harnessId, env, io = defaultProcessIO(), sandbox = new SandboxGuard(env)) {
@@ -3842,8 +3855,6 @@ async function isStill(was, rootDir, path) {
   return was.hash === now.hash;
 }
 const isPut = (step) => step.kind === "write" || step.kind === "replace";
-const isTektuOwned = ({ path }) => (path.split("/")[0] ?? "").startsWith("tektu-");
-const matchesManifest = (entry, hash) => entry.contentHash === hash || entry.pendingHash === hash;
 const isAsPlanned = (file, found, entry) => found.hash === file.contentHash && (file.executable === true ? found.executable !== false : found.executable !== true || entry?.executable !== true);
 const mayBeOurs = (file, found) => isAsPlanned(file, found) && (file.executable === true || found.executable !== true);
 function reconcile(plan, manifest, foundAt, takesTektus = /* @__PURE__ */ new Set()) {
@@ -3858,7 +3869,7 @@ function reconcile(plan, manifest, foundAt, takesTektus = /* @__PURE__ */ new Se
       steps.push({ kind: "write", file, was: NOTHING$1 });
     } else {
       const entry = known.get(fileKey(file));
-      if (entry !== void 0 && !matchesManifest(entry, was.hash)) {
+      if (entry !== void 0 && !isAsWritten(entry, was.hash)) {
         steps.push(takesTektus.has(file.itemId) ? { kind: "write", file, was: NOTHING$1, putsAside: true } : { kind: "conflict", file, reason: "edited" });
       } else if (entry === void 0 && !mayBeOurs(file, was)) {
         steps.push({ kind: "conflict", file, reason: "foreign" });
@@ -3874,7 +3885,7 @@ function reconcile(plan, manifest, foundAt, takesTektus = /* @__PURE__ */ new Se
     if (was.kind === "link") {
       steps.push({ kind: "conflict", file: entry, reason: "foreign" });
     } else if (was.kind === "file") {
-      if (matchesManifest(entry, was.hash))
+      if (isAsWritten(entry, was.hash))
         steps.push({ kind: "delete", file: entry, was });
       else {
         steps.push(takesTektus.has(entry.itemId) ? { kind: "delete", file: entry, was: NOTHING$1, putsAside: true } : { kind: "conflict", file: entry, reason: "edited" });
@@ -3993,6 +4004,28 @@ function conflictLine(machine, plan, conflict) {
   const planned = [...plan.files, ...plan.folderFiles ?? []].some(({ itemId }) => itemId === conflict.itemId);
   return `Kept your edit to ${file}; Tektu will not change it. ` + (planned ? `Which stays, yours or Tektu's? \`${machine.command} open --item ${conflict.itemId}\` asks.` : "Your Profile no longer has its item, so the file is yours to keep or delete.");
 }
+async function moveFiles(lists, folders, still) {
+  const former = await lists.from.read();
+  if (former.length === 0)
+    return;
+  const moving = former.filter(isTektuOwned);
+  const known = await lists.to.read();
+  const names = new Set(known.map(fileKey));
+  await still();
+  await lists.to.save([...known, ...moving.filter((entry) => !names.has(fileKey(entry)))]);
+  for (const entry of moving) {
+    const was = await lookAt(folders.from, entry.path);
+    if (was.kind !== "file")
+      continue;
+    const content = await readFile(join(folders.from, ...entry.path.split("/")));
+    await still();
+    const moved = await putFile(folders.to, entry.path, NOTHING$1, content, was.executable);
+    if (moved || isAsWritten(entry, was.hash))
+      await takeFile(folders.from, entry.path, was);
+  }
+  await still();
+  await lists.from.save([]);
+}
 const TURNS = 5;
 function wholeItems({ files, folderFiles = [] }, { conflicts }) {
   const left = new Set(conflicts.map(fileKey));
@@ -4069,6 +4102,7 @@ class SyncEngine {
       return [];
     }
     return alone(manifest.lock, async (still) => {
+      await this.#leaveFormerFolder(still);
       const { conflicts } = await this.#apply({ files: [] }, /* @__PURE__ */ new Map(), still);
       const kept = [layout.launcherPath(), envResolver.variablesPath(), envResolver.checksPath()];
       for (const path of kept)
@@ -4095,6 +4129,7 @@ class SyncEngine {
   async #turn(bytes, still) {
     const { envResolver, layout, manifest } = this.context;
     const plan = await this.plan();
+    await this.#leaveFormerFolder(still);
     await manifest.follow(plan);
     const needed = await filesToFetch(plan.folderFiles ?? [], this.#where(manifest.folderFiles, plan));
     const lacking = needed.filter((hash) => !bytes.has(hash));
@@ -4105,6 +4140,15 @@ class SyncEngine {
     await envResolver.keepChecks(plan);
     await layout.keepLauncher();
     return { plan, files };
+  }
+  /** Have the files of a harness whose folder was another one before in the one it has now. */
+  async #leaveFormerFolder(still) {
+    const { env, harnessId, manifest } = this.context;
+    const folders = movedSkills(harnessId, env);
+    if (folders === void 0)
+      return;
+    for (const lists of manifest.former)
+      await moveFiles(lists, folders, still);
   }
   /** A skill's own files first: once a harness finds its SKILL.md, what that names is there. */
   async #apply(plan, bytes, still) {
