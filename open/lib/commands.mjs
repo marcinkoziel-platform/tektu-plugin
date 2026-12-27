@@ -1540,7 +1540,8 @@ const PLAN_ACCEPTS = [
   "tools",
   "tool-stops",
   "folder-files",
-  "edits"
+  "edits",
+  "places"
 ];
 const SERVER_TIMEOUT_MS = 7500;
 const FILES_TIMEOUT_MS = 3e4;
