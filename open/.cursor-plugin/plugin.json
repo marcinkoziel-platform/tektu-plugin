@@ -1,0 +1,16 @@
+{
+  "name": "tektu",
+  "version": "0.1.0",
+  "description": "Tektu: your skills and workflows, synced into this harness at every session start.",
+  "skills": "./skills/",
+  "mcpServers": {
+    "tektu": {
+      "command": "node",
+      "args": [
+        "${CURSOR_PLUGIN_ROOT}/bin/cursor",
+        "mcp"
+      ]
+    }
+  },
+  "hooks": "./.cursor-plugin/hooks.json"
+}

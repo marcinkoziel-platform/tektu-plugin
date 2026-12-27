@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tektu",
+  "version": "0.1.0",
+  "description": "Tektu: your skills and workflows, synced into this harness at every session start."
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "node ./bin/cursor sync --hook",
+        "timeout": 60
+      }
+    ]
+  }
+}

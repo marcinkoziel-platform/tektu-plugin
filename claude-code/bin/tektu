@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+// The Tektu CLI for this deployment in Claude Code (generated; do not edit).
+process.env.TEKTU_SERVER ||= "https://tektu.marcinkoziel.ca";
+process.env.TEKTU_HARNESS ||= "claude-code";
+process.env.TEKTU_COMMAND = process.argv[1];
+import("../lib/tektu.mjs");

@@ -1,0 +1,13 @@
+{
+  "name": "tektu",
+  "owner": {
+    "name": "Tektu"
+  },
+  "plugins": [
+    {
+      "name": "tektu",
+      "source": "./claude-code",
+      "description": "Tektu: your skills and workflows, synced into this harness at every session start."
+    }
+  ]
+}

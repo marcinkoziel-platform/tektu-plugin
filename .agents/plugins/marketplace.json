@@ -1,0 +1,19 @@
+{
+  "name": "tektu",
+  "interface": {
+    "displayName": "Tektu"
+  },
+  "plugins": [
+    {
+      "name": "tektu",
+      "source": {
+        "source": "local",
+        "path": "./open"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      }
+    }
+  ]
+}

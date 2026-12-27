@@ -1,0 +1,63 @@
+// Tektu's plugin for OpenCode (generated; do not edit).
+import { execFile } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+
+const start = fileURLToPath(new URL("bin/tektu.mjs", import.meta.url));
+const commands = [
+  {
+    "name": "tektu:open",
+    "description": "Open your Tektu catalog. It also brings this machine up to date, or signs it in.",
+    "text": "Call `tektu_open` on the `tektu` MCP server. Then tell me in one or two sentences\nwhat it answered, with any address and any code in it word for word. Do nothing else.\n\nIf you have no such tool, tell me that Tektu's program did not start here, and that it needs\nNode.js 20 or later.\n"
+  },
+  {
+    "name": "tektu:share",
+    "description": "Have your own skills in every harness on this machine, without an account. Say stop to end it.",
+    "text": "Call `tektu_share` on the `tektu` MCP server, with `stop` only if I ask to stop. Then tell me in one or two sentences\nwhat it answered, with any address and any code in it word for word. Do nothing else.\n\nIf you have no such tool, tell me that Tektu's program did not start here, and that it needs\nNode.js 20 or later.\n"
+  }
+];
+// Direct, and not through OpenCode's Code Mode, so a model sees each tool by the name Tektu says.
+const server = { type: "local", command: ["node", start, "mcp"], codemode: false };
+const run = promisify(execFile);
+const started = new Set();
+
+/** Sync this machine as a session starts, and answer with what its model should read. */
+async function atStart(ctx, sessionID) {
+  try {
+    const { parentID } = await ctx.session.get({ sessionID });
+    // A subagent's session is part of one that synced.
+    if (parentID !== undefined) return "";
+    const running = run("node", [start, "sync", "--hook"], {
+      timeout: 60000,
+      windowsHide: true,
+    });
+    running.child.stdin.end();
+    return JSON.parse((await running).stdout).additionalContext;
+  } catch (error) {
+    return `Tektu could not sync: ${error.message}`;
+  }
+}
+
+export default {
+  id: "tektu",
+  async setup(ctx) {
+    await ctx.mcp.transform((servers) => servers.set("tektu", server));
+    await ctx.command.transform((editor) => {
+      for (const { name, description, text } of commands) {
+        editor.add({
+          name,
+          description,
+          execute: ({ sessionID, delivery }) => ctx.session.prompt({ sessionID, delivery, text }),
+        });
+      }
+    });
+    // It has no hook for a session's start; its first message comes before anything else in it.
+    await ctx.session.hook("prompt", async ({ sessionID }) => {
+      if (started.has(sessionID)) return;
+      started.add(sessionID);
+      const value = await atStart(ctx, sessionID);
+      if (value === "") return;
+      await ctx.session.instructions.entry.put({ sessionID, key: "tektu", value });
+    });
+  },
+};

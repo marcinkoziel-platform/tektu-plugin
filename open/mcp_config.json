@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "tektu": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/bin/antigravity",
+        "mcp"
+      ]
+    }
+  }
+}
