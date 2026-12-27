@@ -8834,14 +8834,12 @@ const HarnessPluginSchema = object({
 }).strict();
 const CATALOG_ITEM_KINDS = [
   "skill",
-  "prompt",
-  "resource",
+  "workflow",
   "tool",
+  "resource",
   "plugin",
-  "package",
-  "prerequisite",
   "integration-bridge",
-  "workflow"
+  "prerequisite"
 ];
 const CatalogItemKindSchema = _enum(CATALOG_ITEM_KINDS);
 const HarnessIdSchema = string().min(1).max(64).regex(/^[a-z0-9][a-z0-9-]*$/, "harness ids are lowercase kebab-case");
@@ -9106,20 +9104,6 @@ const SkillEntrySchema = object({
   /** What else the header of its SKILL.md says. */
   header: SkillHeaderSchema.optional()
 }).strict().refine(requirePathOrContent, REQUIRE_PATH_OR_CONTENT_MESSAGE);
-const PromptEntrySchema = object({
-  kind: literal("prompt"),
-  /**
-   * Left from when a prompt was an MCP prompt. Nothing serves one,
-   * so it is optional and ignored; a manifest
-   * that still has it stays valid.
-   */
-  mcp: object({
-    name: McpNameSchema,
-    title: string().max(256).optional(),
-    description: string().max(4096).optional()
-  }).strict().optional(),
-  ...PathBackedContentShape
-}).strict().refine(requirePathOrContent, REQUIRE_PATH_OR_CONTENT_MESSAGE);
 const ResourceAddressSchema = object({
   uri: string().min(1).max(2048),
   mimeType: string().min(1).max(255),
@@ -9139,7 +9123,7 @@ const ToolAnnotationsSchema = object({
 }).strict();
 const ToolEntrySchema = object({
   kind: literal("tool"),
-  /** Left from when a tool was offered over MCP, like a prompt's: nothing reads it. */
+  /** Left from when a tool was offered over MCP: nothing reads it. */
   mcp: object({
     name: McpNameSchema,
     title: string().max(256).optional(),
@@ -9843,6 +9827,36 @@ const SourceReadToolResponseSchema = discriminatedUnion("op", [
   }).strict(),
   object({ op: literal("failed"), sentence: string().min(1).max(1024) }).strict()
 ]);
+const BECAME = { prompt: "skill", package: "plugin" };
+const isHeld = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+function asToday(written) {
+  if (!isHeld(written))
+    return written;
+  if (written.type === "prompt") {
+    const { entry } = written;
+    if (!isHeld(entry))
+      return { ...written, type: BECAME.prompt };
+    const { mcp: _unread, ...text } = entry;
+    const kind = text.kind === "prompt" ? { kind: BECAME.prompt } : {};
+    return { ...written, type: BECAME.prompt, entry: { ...text, ...kind, starts: "when-asked" } };
+  }
+  if (written.type === "package") {
+    const { package: held, ...about } = written;
+    if (!isHeld(held))
+      return { ...about, type: BECAME.package, plugin: held };
+    const { bundleConfig: _unread, entries = [], plugins = [], ...rest } = held;
+    const inside = inOneList(plugins, entries);
+    return { ...about, type: BECAME.package, plugin: { ...rest, entries: inside } };
+  }
+  return written;
+}
+function inOneList(plugins, entries) {
+  if (!Array.isArray(plugins))
+    return plugins;
+  if (!Array.isArray(entries))
+    return entries;
+  return [...plugins, ...entries.filter((id) => !plugins.includes(id))];
+}
 const MemberIdsSchema = array(CatalogItemIdSchema).max(256);
 function addRepeatedMemberIssues(ctx, members2, where, among) {
   addDuplicateIssues(ctx, members2, {
@@ -9857,17 +9871,7 @@ const PluginPayloadSchema = object({
   configSchema: record(string(), unknown()).optional()
 }).strict().superRefine((plugin, ctx) => {
   for (const list of ["entries", "integrationBridges"]) {
-    addRepeatedMemberIssues(ctx, plugin[list], [list], "the plugin contains");
-  }
-});
-const PackagePayloadSchema = object({
-  plugins: MemberIdsSchema.default([]),
-  entries: MemberIdsSchema.default([]),
-  integrationBridges: MemberIdsSchema.default([]),
-  bundleConfig: record(string(), unknown()).optional()
-}).strict().superRefine((pkg, ctx) => {
-  for (const list of ["plugins", "entries", "integrationBridges"]) {
-    addRepeatedMemberIssues(ctx, pkg[list], [list], "the package contains");
+    addRepeatedMemberIssues(ctx, plugin[list], [list], "the bundle contains");
   }
 });
 const WorkflowAssignedItemSchema = object({
@@ -9988,7 +9992,6 @@ const PARTS = [
   "contract",
   "execution",
   "plugin",
-  "package",
   "prerequisite",
   "integrationBridge",
   "workflow"
@@ -10003,12 +10006,6 @@ const KINDS = {
     label: "Skill",
     isEntry: true,
     parts: only({ entry: SkillEntrySchema }),
-    relations: []
-  },
-  prompt: {
-    label: "Prompt",
-    isEntry: true,
-    parts: only({ entry: PromptEntrySchema }),
     relations: []
   },
   resource: {
@@ -10028,7 +10025,7 @@ const KINDS = {
     relations: []
   },
   plugin: {
-    label: "Plugin",
+    label: "Bundle",
     isEntry: true,
     parts: only({ plugin: PluginPayloadSchema }),
     relations: [
@@ -10046,33 +10043,8 @@ const KINDS = {
       }
     ]
   },
-  package: {
-    label: "Package",
-    isEntry: false,
-    parts: only({ package: PackagePayloadSchema }),
-    relations: [
-      {
-        name: "package-plugin",
-        to: ["plugin"],
-        activates: true,
-        read: (item) => item.package?.plugins ?? []
-      },
-      {
-        name: "package-entry",
-        to: "entries",
-        activates: true,
-        read: (item) => item.package?.entries ?? []
-      },
-      {
-        name: "package-integration-bridge",
-        to: ["integration-bridge"],
-        activates: true,
-        read: (item) => item.package?.integrationBridges ?? []
-      }
-    ]
-  },
   prerequisite: {
-    label: "Prerequisite",
+    label: "Check",
     isEntry: false,
     // Items need it, and it needs none: nobody has decided the rules for a chain of them.
     parts: {
@@ -10082,7 +10054,7 @@ const KINDS = {
     relations: []
   },
   "integration-bridge": {
-    label: "Integration bridge",
+    label: "MCP server",
     isEntry: false,
     parts: only({ integrationBridge: IntegrationBridgePayloadSchema }),
     relations: []
@@ -10109,6 +10081,7 @@ const RefuseRemovedKind = unknown().superRefine((value, ctx) => {
     return;
   ctx.addIssue({ code: "custom", message: CONNECTOR_KIND_REMOVED, path: ["type"] });
 });
+const AsToday = RefuseRemovedKind.transform(asToday);
 function refuseUnauthorableExecution(item, ctx) {
   const candidate = item;
   if (candidate.type !== "tool")
@@ -10141,8 +10114,8 @@ const authoredVariant = (kind) => {
   return CatalogItemMetadataSchema.extend({ type: literal(kind) }).extend(parts).strict();
 };
 const storedVariant = (kind) => authoredVariant(kind).extend(ImporterOwnedShape);
-const AuthoredCatalogItemSchema = RefuseRemovedKind.pipe(discriminatedUnion("type", CATALOG_ITEM_KINDS.map(authoredVariant)).superRefine(refuseUnauthorableExecution));
-const CatalogItemSchema = RefuseRemovedKind.pipe(discriminatedUnion("type", CATALOG_ITEM_KINDS.map(storedVariant)));
+const AuthoredCatalogItemSchema = AsToday.pipe(discriminatedUnion("type", CATALOG_ITEM_KINDS.map(authoredVariant)).superRefine(refuseUnauthorableExecution));
+const CatalogItemSchema = AsToday.pipe(discriminatedUnion("type", CATALOG_ITEM_KINDS.map(storedVariant)));
 const CatalogSnapshotSchema = array(CatalogItemSchema).superRefine((items, ctx) => {
   const seen = /* @__PURE__ */ new Map();
   for (const [index, item] of items.entries()) {
@@ -10354,7 +10327,7 @@ const ITEM_STATES = [
   "needs-a-machine",
   /** Served over MCP, so it is there without a sync. */
   "in-new-chats",
-  /** A sync plan is refused whole, as when two items would share a file. */
+  /** No machine can hold what the Profile delivers: `refusal` says why. */
   "sync-refused",
   /** What the machines last found for a prerequisite. A hint; it holds nothing back. */
   "checks-pass",
@@ -10368,7 +10341,7 @@ const CatalogItemDeliverySchema = object({
   invocations: partialRecord(HarnessIdSchema$1, InvocationSchema).optional(),
   /**
    * Present where the harness is told that only the person starts the
-   * item's entry: a prompt, and a resource, a plugin or a package.
+   * item's entry: a skill that says so, and a tool, a resource or a bundle.
    * Absent when the agent may pick the item up.
    */
   startedBy: _enum(["person"]).optional()
@@ -10377,7 +10350,9 @@ const CatalogDeliverySchema = object({
   /** The harness this app runs in, when Tektu recognises its client. */
   harness: HarnessIdSchema$1.nullable(),
   /** Every item the active Profile makes effective, with how it is delivered. */
-  items: array(CatalogItemDeliverySchema).max(2048)
+  items: array(CatalogItemDeliverySchema).max(2048),
+  /** Why nothing syncs, and what to do about it. */
+  refusal: string().optional()
 }).strict();
 const CatalogViewerSchema = object({
   kind: literal("member"),
@@ -10606,7 +10581,7 @@ CATALOG_ITEM_KINDS.flatMap((from) => [
   ]
 ]);
 const CLI_VERSION = "0.1.0";
-const INSTRUCTIONS = "Tektu keeps one set of skills, prompts, workflows and tools in every coding agent on this machine. What it brought is named tektu-…, and the person changes it in the web catalog.";
+const INSTRUCTIONS = "Tektu keeps one set of skills, workflows and tools in every coding agent on this machine. What it brought is named tektu-…, and the person changes it in the web catalog.";
 const OPENS = "Open the Tektu catalog in the person's browser, where they switch, write and edit their items. On a machine that is not signed in, it opens the page to sign in instead: tell them the address and the code it answers with. It also brings this machine up to date.";
 const SHARES = "Have the skills that the person made or installed in one coding agent in every coding agent on this machine: each other one gets a link to the original folder. It needs no account, and nothing leaves the machine. Skills that come later are shared as well, until `stop` takes the links away. Call it only when the person asks for it.";
 const SAYS_STATUS = "Say whether this machine is signed in to Tektu, how each coding agent on it stands, and what the person has to do, if anything.";

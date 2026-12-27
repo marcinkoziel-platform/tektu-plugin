@@ -2074,7 +2074,7 @@ class EnvironmentResolver {
       })
     ];
   }
-  /** Sync hint lines for failing prerequisite checks, or `[]` when all pass. */
+  /** Sync hint lines for failing checks, or `[]` when all pass. */
   static checkLines(checks, results, command) {
     const failing = results.flatMap((result, index) => {
       const check = checks[index];
@@ -2083,7 +2083,7 @@ class EnvironmentResolver {
     if (failing.length === 0)
       return [];
     return [
-      `${String(failing.length)} of ${counted(results.length, "prerequisite check")} ${failing.length === 1 ? "needs" : "need"} attention. Everything was installed anyway; these are hints:`,
+      `${String(failing.length)} of ${counted(results.length, "check")} ${failing.length === 1 ? "needs" : "need"} attention. Everything was installed anyway; these are hints:`,
       ...failing
     ];
   }
@@ -3393,7 +3393,7 @@ class UsageParser {
   /** The help text: every command, flag and variable a person may set, in plain words. */
   helpText(command) {
     return [
-      "Tektu keeps the skills, prompts and workflows of your active Tektu Profile on this machine,",
+      "Tektu keeps the skills and workflows of your active Tektu Profile on this machine,",
       "in the folders your harness reads. A Tektu plugin installs this CLI and runs it when a chat",
       "starts.",
       "",
@@ -3410,7 +3410,7 @@ class UsageParser {
       "  status                Say whether this machine is signed in, and for each harness how it",
       "                        stands and how many files Tektu holds. Changes nothing and needs no",
       "                        network.",
-      "  check <id>            Run a prerequisite's checks on this machine now, as the last sync",
+      "  check <id>            Run a check on this machine now, as the last sync",
       "                        planned them. Changes nothing; only a web check needs the network.",
       "                        Its exit status is 0 when all of them pass, and 1 when one does not.",
       "  call <id> '<json>'    Run a tool of your active Profile, with its input as one JSON",
@@ -3578,7 +3578,7 @@ class UsageParser {
   #itemInvocation(command, words, target) {
     const [, itemId, input, extra] = words;
     if (itemId === void 0) {
-      return misunderstood(command === "check" ? "`check` needs the prerequisite's id." : "`call` needs the tool's id and its input as JSON: call <id> '<json>'");
+      return misunderstood(command === "check" ? "`check` needs the check's id." : "`call` needs the tool's id and its input as JSON: call <id> '<json>'");
     }
     if (command === "check") {
       if (input !== void 0)
@@ -4967,11 +4967,11 @@ class ExecCommands {
       limitSeconds: tool.timeoutSeconds
     }));
   }
-  /** `tektu check <id>`: evaluate one prerequisite's cached checks locally; 1 unless all are met. */
+  /** `tektu check <id>`: run one check as the last sync planned it; 1 unless all are met. */
   async check(itemId) {
     const checks = (await this.context.envResolver.keptChecks()).filter((each) => each.prerequisiteItemId === itemId);
     if (checks.length === 0) {
-      this.context.print(`The last sync brought no checks of ${itemId}. If it is a prerequisite in your active Profile, sync first: ${this.context.command} sync`);
+      this.context.print(`The last sync brought no check ${itemId}. If it is one in your active Profile, sync first: ${this.context.command} sync`);
       return 1;
     }
     const results = await this.context.envResolver.checkNow(checks);
