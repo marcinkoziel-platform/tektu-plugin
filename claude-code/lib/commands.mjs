@@ -1435,7 +1435,8 @@ class TektuApiClient {
    * is still `after`.
    */
   async latestVersion(accessToken, after) {
-    const asked = { after, waitMs: VERSION_WAIT_LIMIT_MS, accepts: ["skills", "originals"] };
+    const accepts = ["skills", "originals", "copies"];
+    const asked = { after, waitMs: VERSION_WAIT_LIMIT_MS, accepts };
     const timeoutMs = VERSION_WAIT_LIMIT_MS + this.defaultTimeoutMs;
     const raw = await this.#postJson("/api/cli/sync/version", accessToken, asked, timeoutMs);
     const parsed = MachineVersionSchema.safeParse(raw);
@@ -1797,8 +1798,8 @@ class EnvironmentResolver {
     ];
   }
   static #hint(check, result, command) {
-    const finding = probeFindingText(check.probe, result.reasonCode, result.httpStatus);
-    const line = `- ${EnvironmentResolver.itemLabel(check)}: ${finding}`;
+    const finding2 = probeFindingText(check.probe, result.reasonCode, result.httpStatus);
+    const line = `- ${EnvironmentResolver.itemLabel(check)}: ${finding2}`;
     if (check.probe.kind !== "env" || result.reasonCode !== "env_not_set")
       return line;
     const name = check.probe.variable;
@@ -3528,12 +3529,12 @@ class OwnSkills {
       if (holds2 === void 0)
         continue;
       const text = "problem" in holds2 ? "" : holds2.text;
-      const finding = harnesses.filter((harnessId) => !passesBy(harnessId, { folder, text }));
-      if (finding.length === 0)
+      const finding2 = harnesses.filter((harnessId) => !passesBy(harnessId, { folder, text }));
+      if (finding2.length === 0)
         continue;
       const key = keyOf(name, holds2);
       const before = byKey.get(key);
-      const its = [...before?.places ?? [], { folder, harnesses: finding }];
+      const its = [...before?.places ?? [], { folder, harnesses: finding2 }];
       const leftBy = before === void 0 ? leftIn(holds2, wrote2) : before.leftBy;
       byKey.set(key, { key, name, places: its, holds: holds2, leftBy });
     }
@@ -3705,12 +3706,11 @@ class Originals {
   putAside(paths, { now = /* @__PURE__ */ new Date(), of = {} } = {}) {
     return this.#alone(async () => {
       const key = await this.#newKey(now);
-      const { itemId } = of;
       const originals = paths.map((from) => ({
         from,
         to: join(this.#folder, key, this.#shortened(from)),
         key,
-        ...itemId === void 0 ? {} : { itemId }
+        ...of
       }));
       const before = await this.#listed();
       await this.#save([...before, ...originals]);
@@ -3733,12 +3733,19 @@ class Originals {
   async skills() {
     const { env } = this.target;
     const skills = /* @__PURE__ */ new Map();
-    for (const { from, itemId, key, to } of await this.all()) {
+    for (const { from, harnesses, itemId, key, to } of await this.all()) {
       if (!await isSkill(to))
         continue;
       const folders = [...skills.get(key)?.folders ?? [], spoken(from, env)];
       const at = whenPutAside(key);
-      skills.set(key, { key, name: basename(from), folders, at, ...itemId && { itemId } });
+      skills.set(key, {
+        key,
+        name: basename(from),
+        folders,
+        at,
+        ...itemId && { itemId },
+        ...harnesses && { harnesses: [...harnesses] }
+      });
     }
     return [...skills.values()].reverse();
   }
@@ -11838,11 +11845,11 @@ class SharedSkills {
   /** Every skill the person has here, by name. */
   async list() {
     const sharing = await this.#read() ?? NOTHING;
-    const finding = /* @__PURE__ */ new Map();
+    const finding2 = /* @__PURE__ */ new Map();
     for (const { harnesses, name } of await this.#own.places()) {
-      finding.set(name, [.../* @__PURE__ */ new Set([...finding.get(name) ?? [], ...harnesses])]);
+      finding2.set(name, [.../* @__PURE__ */ new Set([...finding2.get(name) ?? [], ...harnesses])]);
     }
-    return [...finding].map(([name, harnesses]) => ({ name, harnesses, shared: isShared(name, sharing) })).sort((one, other) => one.name.localeCompare(other.name));
+    return [...finding2].map(([name, harnesses]) => ({ name, harnesses, shared: isShared(name, sharing) })).sort((one, other) => one.name.localeCompare(other.name));
   }
   /** Share every skill from now on, those that come later as well. */
   async start() {
@@ -13012,24 +13019,30 @@ class SkillRequests {
     await this.#tell(wants, { op: "done", leftOut, putAside: [...done.putAside] });
     return { op: wants.op, ...done };
   }
-  /** Put the skills aside, those that are brought in once Tektu's are here. */
+  /** Put the skills aside, those that make way for Tektu's once that is here. */
   async #makeWay(wants, still) {
+    const { instead = [], op } = wants;
     const chosen = new ChosenSkills(this.#own);
     const { leftOut } = chosen;
-    const inTektu = /* @__PURE__ */ new Map();
+    const inTektu = new Map(instead.map(({ key, ...its }) => [key, its]));
     let going = wants.keys;
-    let skills = 0;
-    if (wants.op === "bring") {
+    if (op === "bring") {
       const kept = /* @__PURE__ */ new Set();
-      const sent = await chosen.each(wants.keys, async (skill) => {
+      going = await chosen.each(wants.keys, async (skill) => {
         inTektu.set(skill.key, await this.#send(wants, skill, kept));
       });
-      if (sent.length === 0)
-        return { skills, putAside: [], leftOut };
-      skills = sent.length;
+      if (going.length === 0)
+        return { skills: 0, putAside: [], leftOut };
+    }
+    const sent = going.length;
+    if (inTektu.size > 0) {
       await this.#tell(wants, { op: "sent" });
       const { synced } = await this.machine.sync();
-      going = await chosen.each(sent, async (skill) => assertPlaced(skill, inTektu.get(skill.key), synced));
+      going = await chosen.each(going, async (skill) => {
+        const its = inTektu.get(skill.key);
+        if (its !== void 0)
+          assertPlaced(skill, its, synced);
+      });
     }
     const free = await chosen.each(going, (skill, all) => assertNoneLeadsTo(skill, all.filter(({ key }) => !going.includes(key))));
     await still();
@@ -13044,9 +13057,12 @@ class SkillRequests {
       }
       if (theirs.length === 0)
         return;
-      putAside.push(await this.#originals.putAside(theirs, { of: inTektu.get(key) ?? {} }));
+      const its = inTektu.get(key);
+      const harnesses = /* @__PURE__ */ new Set([...finding(places), ...its?.harnesses ?? []]);
+      const of = its && { itemId: its.itemId, harnesses: [...harnesses] };
+      putAside.push(await this.#originals.putAside(theirs, { ...of && { of } }));
     });
-    return { skills: wants.op === "bring" ? skills : gone.length, putAside, leftOut };
+    return { skills: op === "bring" ? sent : gone.length, putAside, leftOut };
   }
   /** Put these back where they were, and have Tektu's go. */
   async #putBack(wants) {
@@ -13103,10 +13119,10 @@ class SkillRequests {
     return wants?.request === request;
   }
 }
+const finding = (places) => new Set(places.flatMap(({ harnesses }) => harnesses));
 function assertPlaced({ places }, { harnesses: wanted, itemId }, synced) {
   const has = (harness) => synced.some(({ harnessId, whole }) => harnessId === harness && whole.has(itemId));
-  const finding = new Set(places.flatMap(({ harnesses }) => harnesses));
-  const without = [...finding].filter((harness) => wanted.includes(harness) && !has(harness)).map(harnessName);
+  const without = [...finding(places)].filter((harness) => wanted.includes(harness) && !has(harness)).map(harnessName);
   if (without.length === 0)
     return;
   throw new LeftOut(`Tektu's copy is not in ${listed(without)} yet, so yours stays where it is.`);
