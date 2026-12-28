@@ -9083,31 +9083,39 @@ const ChosenEditSchema = object({ itemId: EditedItemSchema.shape.itemId, choice:
 const MACHINE_SKILL_LIMIT = 256;
 const WhySchema = string().min(1).max(512);
 const FolderNameSchema = string().min(1).max(255);
-const SkillOnMachineSchema = object({
-  /** What the machine knows it by: another one as soon as something in its folder changes. */
-  key: Sha256ContentHashSchema,
-  /** What its folder is called, which is what a person types to start it. */
-  name: FolderNameSchema,
-  /** Where it is, as a person types it: `~/.claude/skills/report`. Harnesses may each have it. */
-  folders: array(string().min(1).max(1024)).min(1).max(32),
-  /** How much there is beside its SKILL.md. */
-  files: number().int().nonnegative(),
-  /** Why Tektu cannot hold it. */
-  problem: WhySchema.optional()
-}).strict();
+const FoldersSchema = array(string().min(1).max(1024)).min(1).max(32);
 const LeftBySchema = object({
   server: string().min(1).max(255),
   itemId: string().min(1).max(256),
   /** The person changed it since. */
   changed: literal(true).optional()
 });
-const FoundSkillSchema = SkillOnMachineSchema.extend({
+const FoundSkillSchema = object({
+  /** What the machine knows it by: another one as soon as something in its folder changes. */
+  key: Sha256ContentHashSchema,
+  /** What its folder is called, which is what a person types to start it. */
+  name: FolderNameSchema,
+  folders: FoldersSchema,
+  /** How much there is beside its SKILL.md. */
+  files: number().int().nonnegative(),
+  /** Why Tektu cannot hold it. */
+  problem: WhySchema.optional(),
   /** What it says it is for, or how that begins. */
   description: string().min(1).max(200).optional(),
   leftBy: LeftBySchema.optional()
-}).strip();
+});
 const FoundOnMachineSchema = FoundSkillSchema.extend({
   harnesses: array(HarnessIdSchema$1).min(1)
+});
+const SkillPutAsideSchema = object({
+  /** What the machine knows it by. */
+  key: string().min(1).max(128),
+  name: FolderNameSchema,
+  /** Where it was. */
+  folders: FoldersSchema,
+  at: number().int().nonnegative(),
+  /** What Tektu has in its place. */
+  itemId: CatalogItemIdSchema.optional()
 });
 const PLUGIN_BUILD_HEADER = "tektu-plugin-build";
 const PLUGIN_BUILD_FILE = "plugin-build";
@@ -9470,7 +9478,9 @@ object({
   /** The secrets this machine keeps for this harness, by name and scope, never their values. */
   secrets: array(ReportedSecretSchema).max(VARIABLE_LIMIT).optional(),
   /** The skills this harness finds that are not of this Tektu. An earlier CLI does not say. */
-  found: array(FoundSkillSchema).max(MACHINE_SKILL_LIMIT).optional()
+  found: array(FoundSkillSchema).max(MACHINE_SKILL_LIMIT).optional(),
+  /** The skills that were put aside on the machine, the last one first. */
+  putAside: array(SkillPutAsideSchema).max(MACHINE_SKILL_LIMIT).optional()
 });
 object({
   revision: string().min(1).max(256),
@@ -9481,6 +9491,7 @@ object({
   found: array(FoundSkillSchema).max(MACHINE_SKILL_LIMIT).optional(),
   /** How many it found beside those, for which there was no room. */
   foundMore: number().int().positive().optional(),
+  putAside: array(SkillPutAsideSchema).max(MACHINE_SKILL_LIMIT).optional(),
   outdatedPlugin: OutdatedPluginSchema.optional()
 });
 const SyncReportReplySchema = object({
@@ -9526,38 +9537,78 @@ function stateOf(facts, since, now) {
     return "not-synced-yet";
   return facts.holdsLatest ? "up-to-date" : "sync-pending";
 }
-const FoundSchema = array(SkillOnMachineSchema).max(MACHINE_SKILL_LIMIT);
-object({ keys: array(Sha256ContentHashSchema).min(1).max(MACHINE_SKILL_LIMIT) }).strict();
-const MachineSkillsStateSchema = discriminatedUnion("state", [
-  object({ state: literal("asked") }).strict(),
-  object({ state: literal("found"), skills: FoundSchema }).strict(),
-  object({ state: literal("bringing"), chosen: number().int().positive() }).strict(),
-  object({
-    state: literal("done"),
-    itemIds: array(CatalogItemIdSchema).max(MACHINE_SKILL_LIMIT),
-    /** Those that stay as they were, and why. */
-    leftOut: array(object({ name: FolderNameSchema, why: WhySchema }).strict()).max(MACHINE_SKILL_LIMIT),
-    /** How many folders were moved away, for Tektu's own to take their place. */
-    putAside: number().int().nonnegative()
-  }).strict(),
-  object({ state: literal("failed"), why: WhySchema }).strict()
+const ITEMS_PER_LIST_LIMIT = 256;
+const LISTS_PER_CHANGE_LIMIT = 64;
+const HARNESS = `(?:${HARNESS_IDS.join("|")})`;
+const OWN_PLACE = new RegExp(`^(?:harness:${HARNESS}|project:\\P{Cc}{1,512}|chat:${HARNESS}/\\P{Cc}{1,128})$`, "u");
+const OwnPlaceIdSchema = custom((value) => typeof value === "string" && OWN_PLACE.test(value), "that is no place");
+const PlaceIdSchema = union([literal("everywhere"), OwnPlaceIdSchema]);
+const PlaceNameSchema = string().trim().min(1).max(64);
+const ChangedListShape = {
+  /** What the list was at when it was read; a place that nothing was on in is at 0. */
+  expectedRevision: number().int().nonnegative(),
+  /** All that is on there from now on, in this order. */
+  items: array(CatalogProfileRootSelectionSchema).max(ITEMS_PER_LIST_LIMIT).superRefine((items, context) => addDuplicateIssues(context, items, {
+    key: ({ itemId }) => itemId,
+    message: "an item may be listed only once",
+    path: (index) => [index, "itemId"]
+  })).readonly()
+};
+const ItemListChangeSchema = union([
+  object({ profileId: StableResourceIdSchema, ...ChangedListShape }).strict(),
+  object({ place: OwnPlaceIdSchema, ...ChangedListShape }).strict()
 ]);
-const RequestIdSchema = uuid();
-const MachineWantsSchema = discriminatedUnion("op", [
-  object({ op: literal("look"), request: RequestIdSchema }),
+object({
+  lists: array(ItemListChangeSchema).min(1).max(LISTS_PER_CHANGE_LIMIT).superRefine((lists, context) => addDuplicateIssues(context, lists, {
+    key: (list) => "place" in list ? list.place : list.profileId,
+    message: "a list may be named only once",
+    path: (index) => [index]
+  })).readonly()
+}).strict();
+const KeySchema = SkillPutAsideSchema.shape.key;
+const KeysSchema = array(KeySchema).min(1).max(MACHINE_SKILL_LIMIT);
+const ToBringSchema = object({
+  key: KeySchema,
+  /** Where Tektu's is to be on. */
+  on: array(PlaceIdSchema).max(64)
+}).strict();
+discriminatedUnion("op", [
   object({
     op: literal("bring"),
-    request: RequestIdSchema,
-    keys: array(Sha256ContentHashSchema).max(MACHINE_SKILL_LIMIT)
-  })
+    skills: array(ToBringSchema).min(1).max(MACHINE_SKILL_LIMIT)
+  }).strict(),
+  object({ op: literal("put-aside"), keys: KeysSchema }).strict(),
+  object({ op: literal("put-back"), keys: KeysSchema }).strict()
 ]);
+const RequestIdSchema = uuid();
+const RequestShape = {
+  op: _enum(["bring", "put-aside", "put-back"]),
+  request: RequestIdSchema
+};
+const OutcomeShape = {
+  /** Those that stay as they were. */
+  leftOut: array(object({ key: KeySchema, why: WhySchema }).strict()).max(MACHINE_SKILL_LIMIT),
+  /** What each skill that made way can be put back by. */
+  putAside: array(KeySchema).max(MACHINE_SKILL_LIMIT)
+};
+const AskedOfMachineSchema = object({
+  ...RequestShape,
+  /** What it was asked for. */
+  skills: array(object({ key: KeySchema, name: FolderNameSchema }).strict()).min(1).max(MACHINE_SKILL_LIMIT),
+  /** What came of it, once the machine is done. */
+  outcome: object({
+    /** What came in, or was turned off for what went back. */
+    itemIds: array(CatalogItemIdSchema).max(MACHINE_SKILL_LIMIT),
+    ...OutcomeShape
+  }).strict().optional()
+}).strict();
+const MachineWantsSchema = object({ ...RequestShape, keys: KeysSchema });
 const MachineVersionSchema = object({
   /** One version of all that the machine is to hold: another one says that it is to sync. */
   version: Sha256ContentHashSchema,
   wants: MachineWantsSchema.optional()
 });
 const MachineSkillsCallSchema = discriminatedUnion("op", [
-  object({ op: literal("found"), skills: FoundSchema }).strict(),
   /** A file of a skill that is about to be sent. Answered with its hash. */
   object({ op: literal("file"), base64: KeptFileSchema.shape.base64 }).strict(),
   /** One skill whose files are there: what its key was made of. Answered with the item it became. */
@@ -9567,20 +9618,20 @@ const MachineSkillsCallSchema = discriminatedUnion("op", [
     text: string().max(SYNC_FILE_CONTENT_LIMIT),
     files: SkillFilesSchema.optional()
   }).strict(),
-  /** All are sent: they go into the active Profile. */
+  /** All are sent: each is turned on where its person wants it. */
   object({ op: literal("sent") }).strict(),
-  /** Tektu's own are on the machine, and the originals out of the way. */
-  object({
-    op: literal("done"),
-    leftOut: array(object({ key: Sha256ContentHashSchema, why: WhySchema }).strict()).max(MACHINE_SKILL_LIMIT),
-    putAside: number().int().nonnegative()
-  }).strict(),
+  /** These are where they were: Tektu's go off, so that no harness has one twice. */
+  object({ op: literal("back"), keys: KeysSchema }).strict(),
+  /** All is as the person asked, but for those that are left out. */
+  object({ op: literal("done"), ...OutcomeShape }).strict(),
   object({ op: literal("failed"), why: WhySchema }).strict()
 ]);
 object({ request: RequestIdSchema, call: MachineSkillsCallSchema }).strict();
 const MachineSkillsReplySchema = object({
   /** What the skill it sent became. */
-  itemId: CatalogItemIdSchema.optional()
+  itemId: CatalogItemIdSchema.optional(),
+  /** The harnesses that Tektu's is to be in. */
+  harnesses: array(HarnessIdSchema$1).max(HARNESS_IDS.length).optional()
 });
 const MACHINE_LIST_LIMIT = 100;
 const MachineCheckSchema = object({
@@ -9628,8 +9679,10 @@ const MachineSchema = object({
   stoppedTools: array(CatalogItemIdSchema).max(PLAN_TOOL_LIMIT),
   /** The skills there that are not of this Tektu, as many as the server had room for. */
   found: array(FoundOnMachineSchema),
-  /** How far it is with bringing in the skills it has, once the person asked for them. */
-  skills: MachineSkillsStateSchema.optional()
+  /** Those that were put aside there. Absent until its plugin has said so. */
+  putAside: array(SkillPutAsideSchema).optional(),
+  /** What its person asked of it for those, the first one first. */
+  asked: array(AskedOfMachineSchema)
 }).strict();
 const HarnessFileListSchema = object({
   harness: HarnessIdSchema$1,
@@ -10324,33 +10377,6 @@ const CatalogDeliverySchema = object({
   /** Why nothing syncs, and what to do about it. */
   refusal: string().optional()
 }).strict();
-const ITEMS_PER_LIST_LIMIT = 256;
-const LISTS_PER_CHANGE_LIMIT = 64;
-const HARNESS = `(?:${HARNESS_IDS.join("|")})`;
-const OWN_PLACE = new RegExp(`^(?:harness:${HARNESS}|project:\\P{Cc}{1,512}|chat:${HARNESS}/\\P{Cc}{1,128})$`, "u");
-const OwnPlaceIdSchema = custom((value) => typeof value === "string" && OWN_PLACE.test(value), "that is no place");
-const PlaceNameSchema = string().trim().min(1).max(64);
-const ChangedListShape = {
-  /** What the list was at when it was read; a place that nothing was on in is at 0. */
-  expectedRevision: number().int().nonnegative(),
-  /** All that is on there from now on, in this order. */
-  items: array(CatalogProfileRootSelectionSchema).max(ITEMS_PER_LIST_LIMIT).superRefine((items, context) => addDuplicateIssues(context, items, {
-    key: ({ itemId }) => itemId,
-    message: "an item may be listed only once",
-    path: (index) => [index, "itemId"]
-  })).readonly()
-};
-const ItemListChangeSchema = union([
-  object({ profileId: StableResourceIdSchema, ...ChangedListShape }).strict(),
-  object({ place: OwnPlaceIdSchema, ...ChangedListShape }).strict()
-]);
-object({
-  lists: array(ItemListChangeSchema).min(1).max(LISTS_PER_CHANGE_LIMIT).superRefine((lists, context) => addDuplicateIssues(context, lists, {
-    key: (list) => "place" in list ? list.place : list.profileId,
-    message: "a list may be named only once",
-    path: (index) => [index]
-  })).readonly()
-}).strict();
 const CatalogViewerSchema = object({
   kind: literal("member"),
   accountLabel: string().min(1).max(256).optional(),
@@ -10427,8 +10453,8 @@ const VersionQuerySchema = object({
 }).strict();
 VersionQuerySchema.extend({
   /**
-   * `skills`: that its person wants to bring in the skills there (`MachineWants`). What a newer CLI
-   * says beside that tells this release nothing.
+   * What its person may want of it (`MachineWants`): `skills` to bring in, and `originals` to put
+   * aside and back. What a newer CLI says beside that tells this release nothing.
    */
   accepts: array(string().min(1).max(32)).max(8).optional()
 }).strict();
@@ -10576,7 +10602,7 @@ const MachineItemsReplySchema = object({
     /** Names of what is on there and brings it, or does not work without it. */
     broughtBy: array(string()),
     /** The wider places that have it on, so that it is on there too. */
-    from: array(union([literal("everywhere"), OwnPlaceIdSchema])).optional()
+    from: array(PlaceIdSchema).optional()
   }))
 });
 const MACHINE_CLIENT_ID = "tektu-machine";
@@ -11434,7 +11460,7 @@ export {
   MachineIdSchema as Z,
   _endsWith as _,
   spokenNode as a,
-  mayBeSecret as a$,
+  MACHINE_SKILL_LIMIT as a$,
   TOKEN_EXCHANGE_GRANT as a0,
   MACHINE_CLIENT_ID as a1,
   SyncPlanSchema as a2,
@@ -11456,22 +11482,22 @@ export {
   HARNESS_CHOICE as aI,
   HOME_VARIABLES as aJ,
   contentHash as aK,
-  placeOfChat as aL,
-  chatIn as aM,
-  listed as aN,
-  CHAT_TOOLS as aO,
-  TektuError as aP,
-  FROM_THE_ITEM as aQ,
-  SkillHeaderSchema as aR,
-  MACHINE_SKILL_LIMIT as aS,
-  passesBy as aT,
-  skillsFolders as aU,
-  SKILL_TEXT as aV,
-  isProgram as aW,
-  SkillFilesSchema as aX,
-  isLeftBehind as aY,
-  SKILL_FILE_LIMITS as aZ,
-  pathIn as a_,
+  passesBy as aL,
+  skillsFolders as aM,
+  SKILL_TEXT as aN,
+  isProgram as aO,
+  SkillFilesSchema as aP,
+  isLeftBehind as aQ,
+  SKILL_FILE_LIMITS as aR,
+  pathIn as aS,
+  mayBeSecret as aT,
+  placeOfChat as aU,
+  chatIn as aV,
+  listed as aW,
+  CHAT_TOOLS as aX,
+  TektuError as aY,
+  FROM_THE_ITEM as aZ,
+  SkillHeaderSchema as a_,
   SourceReadToolResponseSchema as aa,
   PLUGIN_BUILD_HEADER as ab,
   VariableNameSchema as ac,
