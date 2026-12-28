@@ -9471,7 +9471,7 @@ object({
   secrets: array(ReportedSecretSchema).max(VARIABLE_LIMIT).optional(),
   /** The skills this harness finds that are not of this Tektu. An earlier CLI does not say. */
   found: array(FoundSkillSchema).max(MACHINE_SKILL_LIMIT).optional()
-}).strict();
+});
 object({
   revision: string().min(1).max(256),
   keptFiles: number().int().min(0).max(PLAN_FILE_LIMIT + PLAN_FOLDER_FILE_LIMIT),
@@ -10426,8 +10426,11 @@ const VersionQuerySchema = object({
   waitMs: number().int().min(0).max(VERSION_WAIT_LIMIT_MS).optional()
 }).strict();
 VersionQuerySchema.extend({
-  /** That its person wants to bring in the skills there (`MachineWants`). */
-  accepts: array(_enum(["skills"])).max(8).optional()
+  /**
+   * `skills`: that its person wants to bring in the skills there (`MachineWants`). What a newer CLI
+   * says beside that tells this release nothing.
+   */
+  accepts: array(string().min(1).max(32)).max(8).optional()
 }).strict();
 object({ itemId: CatalogItemIdSchema }).strict();
 const ItemFileSchema = object({
@@ -10587,6 +10590,7 @@ object({
   harnesses: MachineHarnessesSchema
 });
 object({ harnesses: MachineHarnessesSchema }).strict();
+const NOT_FOR_CURSOR = 'surfaces: "claude-code, codex"';
 const CATALOG_SCOPES = [
   "app:use",
   "catalog:read:public",
@@ -10822,6 +10826,7 @@ const WARNING = 2;
 const SKILLS = { skills: { under: "harness-home", path: "skills" } };
 const AGENT_SKILLS = { under: "user-home", path: join(".agents", "skills") };
 const CLAUDE_SKILLS = { under: "user-home", path: join(".claude", "skills") };
+const CODEX_SKILLS = { under: "user-home", path: join(".codex", "skills") };
 const PROGRAMS = {
   "claude-code": {
     home: ".claude",
@@ -10842,14 +10847,22 @@ const PROGRAMS = {
     roots: SKILLS,
     alsoFinds: [AGENT_SKILLS]
   },
-  cursor: { home: ".cursor", roots: SKILLS },
+  cursor: {
+    home: ".cursor",
+    roots: SKILLS,
+    // The last two for as long as it has other programs' settings on, as it comes.
+    alsoFinds: [AGENT_SKILLS, CLAUDE_SKILLS, CODEX_SKILLS],
+    passesBy: ({ text }) => text.includes(NOT_FOR_CURSOR)
+  },
   antigravity: { home: join(".gemini", "config"), roots: SKILLS },
   opencode: {
     home: join(".config", "opencode"),
     homeVariable: "XDG_CONFIG_HOME",
     folderInVariable: "opencode",
     roots: SKILLS,
-    alsoFinds: [CLAUDE_SKILLS, AGENT_SKILLS]
+    alsoFinds: [CLAUDE_SKILLS, AGENT_SKILLS],
+    // What its plugin hides (`OpenCodeAdapter.ts`).
+    passesBy: ({ folder }) => /[\\/]\.(?:claude|agents)[\\/]skills[\\/]tektu-/u.test(folder)
   }
 };
 const HOOKS = {
@@ -10912,6 +10925,7 @@ function movedSkills(harnessId, env) {
   const from = directoryOf(formerSkills, harnessId, env);
   return { from, to: skillsFolders(harnessId, env)[0] };
 }
+const passesBy = (harnessId, skill) => PROGRAMS[harnessId].passesBy?.(skill) ?? false;
 function skillsFolders(harnessId, env) {
   const { alsoFinds = [], roots } = PROGRAMS[harnessId];
   const [own2] = Object.values(roots);
@@ -11420,7 +11434,7 @@ export {
   MachineIdSchema as Z,
   _endsWith as _,
   spokenNode as a,
-  ensureWritable as a$,
+  mayBeSecret as a$,
   TOKEN_EXCHANGE_GRANT as a0,
   MACHINE_CLIENT_ID as a1,
   SyncPlanSchema as a2,
@@ -11431,33 +11445,33 @@ export {
   MachineSkillsReplySchema as a7,
   MachineItemsReplySchema as a8,
   SyncReportReplySchema as a9,
-  CLI_PROXY_NODE_FLOOR as aA,
-  syncedFolders as aB,
-  spoken as aC,
-  sandboxSettings as aD,
-  harnessName as aE,
-  within as aF,
-  shareCommand as aG,
-  HARNESS_CHOICE as aH,
-  HOME_VARIABLES as aI,
-  contentHash as aJ,
-  rootDirectory as aK,
+  RUN_AGAIN_OUTSIDE as aA,
+  CLI_PROXY_NODE_FLOOR as aB,
+  syncedFolders as aC,
+  spoken as aD,
+  sandboxSettings as aE,
+  harnessName as aF,
+  within as aG,
+  shareCommand as aH,
+  HARNESS_CHOICE as aI,
+  HOME_VARIABLES as aJ,
+  contentHash as aK,
   placeOfChat as aL,
   chatIn as aM,
   listed as aN,
   CHAT_TOOLS as aO,
-  runningChatsFolder as aP,
-  skillsFolders as aQ,
-  SKILL_TEXT as aR,
-  isProgram as aS,
-  SkillFilesSchema as aT,
-  isLeftBehind as aU,
-  SKILL_FILE_LIMITS as aV,
-  pathIn as aW,
-  mayBeSecret as aX,
-  addressOf as aY,
-  projectIn as aZ,
-  projectOf as a_,
+  TektuError as aP,
+  FROM_THE_ITEM as aQ,
+  SkillHeaderSchema as aR,
+  MACHINE_SKILL_LIMIT as aS,
+  passesBy as aT,
+  skillsFolders as aU,
+  SKILL_TEXT as aV,
+  isProgram as aW,
+  SkillFilesSchema as aX,
+  isLeftBehind as aY,
+  SKILL_FILE_LIMITS as aZ,
+  pathIn as a_,
   SourceReadToolResponseSchema as aa,
   PLUGIN_BUILD_HEADER as ab,
   VariableNameSchema as ac,
@@ -11478,27 +11492,31 @@ export {
   HARNESS_IDS as ar,
   readPluginBuild as as,
   PLUGIN_BUILD_FILE as at,
-  machineHealth as au,
-  HarnessLayout as av,
-  SandboxGuard as aw,
-  movedSkills as ax,
-  CLI_VERSION as ay,
-  RUN_AGAIN_OUTSIDE as az,
+  movedSkills as au,
+  rootDirectory as av,
+  machineHealth as aw,
+  HarnessLayout as ax,
+  SandboxGuard as ay,
+  CLI_VERSION as az,
   hasStartHook as b,
-  showInBrowser as b0,
-  machineReadFailureSentence as b1,
-  placeOfCommand as b2,
-  COMMAND_PLACEHOLDER as b3,
-  isProject as b4,
-  lastPartOf as b5,
-  harnessOf as b6,
-  MACHINE_SKILL_LIMIT as b7,
-  offerOf as b8,
-  commandWord as b9,
-  harnessOfClient as ba,
-  startedAs as bb,
-  chatIdOf as bc,
-  noteRunningChat as bd,
+  runningChatsFolder as b0,
+  addressOf as b1,
+  projectIn as b2,
+  projectOf as b3,
+  ensureWritable as b4,
+  showInBrowser as b5,
+  machineReadFailureSentence as b6,
+  placeOfCommand as b7,
+  COMMAND_PLACEHOLDER as b8,
+  isProject as b9,
+  lastPartOf as ba,
+  harnessOf as bb,
+  offerOf as bc,
+  commandWord as bd,
+  harnessOfClient as be,
+  startedAs as bf,
+  chatIdOf as bg,
+  noteRunningChat as bh,
   answerHook as c,
   _gt as d,
   _gte as e,
