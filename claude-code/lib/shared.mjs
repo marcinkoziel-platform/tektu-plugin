@@ -10359,8 +10359,15 @@ const PlaceReadSchema = object({
   name: PlaceNameSchema.optional(),
   /** At 0 nothing was ever on there. */
   revision: number().int().nonnegative(),
-  /** When a chat was last there, for a project that one was in. */
+  /** When a chat was last there, for a project that one was in, or went on. */
   seenAt: number().int().nonnegative().optional(),
+  /** What a chat is known by. What else is on there follows from where it is. */
+  chat: object({
+    startedAt: number().int().nonnegative(),
+    machineId: MachineIdSchema.optional(),
+    folder: string().min(1).optional(),
+    repository: string().min(1).optional()
+  }).strict().optional(),
   /** Each says how it stands whatever the harness, as in a Profile. */
   items: array(CatalogProfileRootReadSchema).max(ITEMS_PER_LIST_LIMIT)
 }).strict();
@@ -11284,7 +11291,7 @@ ${INSTRUCTIONS}`,
         description: OPENS,
         inputSchema: OPEN_INPUT,
         changesNothing: true,
-        run: async (input) => (await answers.open(input)).join("\n")
+        run: async (input, told2) => (await answers.open(input, told2)).join("\n")
       },
       {
         name: CHAT_TOOLS.share,

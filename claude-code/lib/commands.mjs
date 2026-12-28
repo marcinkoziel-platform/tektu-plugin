@@ -1021,12 +1021,22 @@ const openAtProfile = (value) => typeof value === "string" && PROFILE_ID.test(va
 function catalogOpenAt(input) {
   const { itemId, profileId } = input ?? {};
   const item = openAtItem(itemId);
-  if (item !== void 0)
-    return { itemId: item };
-  const profile = openAtProfile(profileId);
-  return profile === void 0 ? void 0 : { profileId: profile };
+  return item === void 0 ? { profileId: openAtProfile(profileId) } : { itemId: item };
 }
-const openAtFragment = (at) => new URLSearchParams("itemId" in at ? { item: at.itemId } : { profile: at.profileId }).toString();
+function openAtFragment({ chat, itemId, profileId }) {
+  const fragment = new URLSearchParams();
+  for (const [name, value] of Object.entries({ item: itemId, profile: profileId, chat })) {
+    if (value !== void 0)
+      fragment.set(name, value);
+  }
+  return fragment.toString();
+}
+const CHAT = "chat:";
+function chatIn({ chatId, harnessId }) {
+  if (harnessId === void 0 || chatId === void 0)
+    return void 0;
+  return `${CHAT}${harnessId}/${chatId}`;
+}
 const run = promisify(execFile);
 const SECURITY_LINE_LIMIT = 4095;
 function sealed(codec, value) {
@@ -3911,6 +3921,14 @@ class ChatItems {
     const { chatItems = [] } = await this.#engine.plan({ chat });
     return linesOf(chatItems.filter(({ personStarts }) => !personStarts), ON_HERE);
   }
+  /** Has Tektu know this chat, also where nothing told of it as it started, and says which it is. */
+  async introduce(told) {
+    const chat = await placeOfChat(this.context, told);
+    if (chat?.chatId === void 0)
+      return void 0;
+    await this.#engine.plan({ chat });
+    return chatIn({ harnessId: this.context.harnessId, ...chat });
+  }
   /** What to say first to a model whose harness does not say where it is, where any project or chat has items. */
   async askFirst() {
     const over = setTimeout$1(this.askFirstMs, void 0, { ref: false });
@@ -4841,8 +4859,7 @@ class ExecCommands {
   /** `tektu open [--item <id> | --profile <id>] [--no-open]`: print and optionally open URL. */
   async open(options = {}) {
     const url = new URL("/", this.context.server.origin);
-    if (options.at !== void 0)
-      url.hash = openAtFragment(options.at);
+    url.hash = openAtFragment(options.at ?? {});
     this.context.print(`Tektu catalog: ${url.href}`);
     if (options.open === false)
       return 0;
@@ -5584,7 +5601,7 @@ class ChatTools {
       throw new Error(this.#why(error), { cause: error });
     });
     return offerOf({
-      open: (input) => said(this.#open(input)),
+      open: (input, told) => said(this.#open(input, told)),
       share: (input) => said(this.#share(input)),
       use: (input, told) => said(this.#use(input, told)),
       status: () => this.#status(),
@@ -5612,15 +5629,15 @@ class ChatTools {
     ] : [];
     return [...amiss, ...await this.#delivery()];
   }
-  async #open(input) {
+  async #open(input, told) {
     if (await this.context.signIn.current() === void 0)
       return this.#signIn();
     const synced = await this.#sync();
     if (synced === void 0)
       return this.#signIn();
-    const at = catalogOpenAt(input);
+    const chat = await this.#items.introduce(told).catch(() => void 0);
     const lines = [];
-    await new ExecCommands(this.#sayingTo(lines)).open(at === void 0 ? {} : { at });
+    await new ExecCommands(this.#sayingTo(lines)).open({ at: { ...catalogOpenAt(input), chat } });
     return [...lines, ...synced];
   }
   async #share(input) {
