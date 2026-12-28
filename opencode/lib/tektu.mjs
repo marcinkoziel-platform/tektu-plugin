@@ -9,6 +9,7 @@ import "node:timers/promises";
 import "node:url";
 import "node:fs";
 import "node:os";
+import "node:crypto";
 const run = promisify(execFile);
 const UPDATE = 'exec > "$2" 2>&1; "$1" plugin marketplace update tektu && "$1" plugin update tektu@tektu';
 const updateLogPath = (env) => join(tektuFolderOf(env), "logs", "claude-plugin-update.log");

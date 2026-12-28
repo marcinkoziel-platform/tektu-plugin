@@ -1,12 +1,13 @@
 import { createInterface } from "node:readline";
 import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { execFile, spawn } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import { accessSync, constants, existsSync } from "node:fs";
-import { realpath } from "node:fs/promises";
-import { homedir } from "node:os";
+import { realpath, appendFile, mkdir, writeFile, rm, rename, link, readdir, stat, readFile } from "node:fs/promises";
+import { homedir, constants as constants$1 } from "node:os";
 import { delimiter, join, relative, sep, isAbsolute, dirname, resolve } from "node:path";
 import { promisify } from "node:util";
+import { randomBytes, createHash } from "node:crypto";
 const CLI_NODE_FLOOR = "20.0.0";
 const CLI_PROXY_NODE_FLOOR = "22.21.0";
 function nodeReaches(version2, floor) {
@@ -8690,6 +8691,64 @@ function importerSkillFiles(paths) {
   const others = [...paths].filter((path) => !isManifestPath(path));
   return [...skillFolders(others)].flatMap(([folder, files]) => [SKILL_TEXT, ...files].map((file2) => pathIn(folder, file2)));
 }
+const HARNESSES = {
+  "claude-code": {
+    name: "Claude Code",
+    clientNames: ["claude-code", "claude", "claude-ai"],
+    updatePlugin: "In a terminal, run `claude plugin marketplace update tektu`, then `claude plugin update tektu@tektu`.",
+    commandPrefix: "/tektu:",
+    confirmsSessions: true
+  },
+  codex: {
+    name: "Codex",
+    clientNames: ["codex", "codex-cli", "openai-codex", "codex-mcp-client"],
+    updatePlugin: "In a terminal, run `codex plugin marketplace upgrade tektu`.",
+    commandPrefix: "$tektu:",
+    confirmsSessions: true
+  },
+  copilot: {
+    name: "GitHub Copilot",
+    clientNames: ["copilot-cli"],
+    updatePlugin: "In a terminal, run `copilot plugin update tektu@tektu`.",
+    commandPrefix: "/tektu:"
+  },
+  cursor: {
+    name: "Cursor",
+    clientNames: ["cursor"],
+    updatePlugin: "Install Tektu's plugin again, as you did the first time.",
+    commandPrefix: "/",
+    partly: true
+  },
+  antigravity: {
+    name: "Antigravity",
+    clientNames: ["antigravity-client"],
+    updatePlugin: "Install Tektu's plugin again, as you did the first time.",
+    commandPrefix: "/tektu:",
+    partly: true
+  },
+  opencode: {
+    name: "OpenCode",
+    clientNames: ["opencode"],
+    updatePlugin: "In a terminal, run `opencode plugin update`.",
+    commandPrefix: "/tektu:"
+  }
+};
+function harnessOfClient(clientName) {
+  const named = clientName?.trim().toLowerCase() ?? "";
+  return HARNESS_IDS.find((id) => HARNESSES[id].clientNames.includes(named));
+}
+function harnessName(harness) {
+  return HARNESSES[harness].name;
+}
+function pluginUpdate(harness) {
+  return HARNESSES[harness].updatePlugin;
+}
+function openCommand(harness) {
+  return `${HARNESSES[harness].commandPrefix}open`;
+}
+function shareCommand(harness) {
+  return `${HARNESSES[harness].commandPrefix}share`;
+}
 const HarnessPluginSchema = object({
   repository: string().max(201).regex(/^[\w.-]+\/[\w.-]+$/u),
   branch: string().max(200).regex(/^\w[\w.-]*$/u)
@@ -9321,11 +9380,11 @@ const SyncPlanSchema = object({
    */
   edits: array(ChosenEditSchema).min(1).max(EDITED_ITEM_LIMIT).optional(),
   /**
-   * Only in the plan of a chat, whose files are of these alone: what is on in its project beside
-   * what its harness has in folders. Its tools, checks and resources are all that are on there.
+   * Only in the plan of a chat, whose files are of these alone: what is on in it and its project
+   * beside what its harness has in folders. Its tools, checks and resources are all that are on there.
    */
   chatItems: array(SyncPlanChatItemSchema).max(PLAN_FILE_LIMIT).optional(),
-  /** Only in the plan of a chat: some project has items on, be it this chat's or another. */
+  /** Only in the plan of a chat: some project or chat has items on, be it this one or another. */
   hasProjects: literal(true).optional()
 }).strict();
 const SyncPlanAcceptsSchema = _enum([
@@ -9342,7 +9401,9 @@ const SyncPlanAcceptsSchema = _enum([
 const PlainLineSchema = string().regex(new RegExp("^\\P{Cc}{1,512}$", "u"));
 const ChatPlaceSchema = object({
   repository: PlainLineSchema.optional(),
-  folder: PlainLineSchema.optional()
+  folder: PlainLineSchema.optional(),
+  /** What its harness calls the chat. */
+  chatId: string().regex(new RegExp("^\\P{Cc}{1,128}$", "u")).optional()
 }).strict();
 object({
   accepts: array(SyncPlanAcceptsSchema).max(8).optional(),
@@ -10548,8 +10609,8 @@ const GIT_MS = 2e3;
 async function projectOf(folder, env) {
   const [here, home] = await Promise.all([folder, env.HOME ?? homedir()].map(whereItIs));
   const repository = await repositoryAt(here, env);
-  const spoken = sayable(inHome(here, home));
-  return { ...repository && { repository }, ...spoken && { folder: spoken } };
+  const spoken2 = sayable(inHome(here, home));
+  return { ...repository && { repository }, ...spoken2 && { folder: spoken2 } };
 }
 const whereItIs = (folder) => realpath(folder).catch(() => folder);
 async function repositoryAt(folder, env) {
@@ -10581,20 +10642,453 @@ function inHome(folder, home) {
   const path = isOutside ? folder : join("~", inside);
   return path.split(sep).join("/");
 }
-const CODEX_CALL_STATE = "codex/sandbox-state-meta";
-const FOLDERS = {
-  // A chat's `cwd` goes with its commands; this one stays.
-  "claude-code": ({ cwd }, env) => env.CLAUDE_PROJECT_DIR ?? cwd,
-  codex: ({ [CODEX_CALL_STATE]: state }) => {
-    const folder = state?.sandboxCwd;
-    return typeof folder === "string" && folder.startsWith("file:") ? fileURLToPath(folder) : folder;
+const run = promisify(execFile);
+async function commandAvailable(command) {
+  try {
+    await run("which", [command]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function openerFor(platform) {
+  if (platform === "darwin")
+    return "open";
+  return platform === "linux" ? "xdg-open" : void 0;
+}
+function spawnDetached(file2, args, env, errors) {
+  const child = spawn(file2, [...args], {
+    detached: true,
+    windowsHide: true,
+    stdio: ["ignore", "ignore", "ignore"],
+    env
+  });
+  child.on("error", () => void 0);
+  child.unref();
+  return child;
+}
+async function showInBrowser(url2, env) {
+  const opener = openerFor(process.platform);
+  if (opener === void 0 || !await commandAvailable(opener))
+    return false;
+  spawnDetached(opener, [url2.href], env);
+  return true;
+}
+function thisCli() {
+  const script = process.argv[1];
+  if (script === void 0)
+    throw new Error("this CLI cannot tell how it was started");
+  return { file: process.execPath, args: [script] };
+}
+const QUIET_PROXY = "--disable-warning=UNDICI-EHPA";
+const RUN_AGAIN_OUTSIDE = "Run this command again outside the sandbox: Claude Code asks you first.";
+function errnoOf(error2) {
+  return error2 instanceof Error && typeof error2.code === "string" ? error2 : void 0;
+}
+function refusedCall(error2) {
+  return error2.code === "EPERM" || error2.code === "EACCES";
+}
+function within(folder, path) {
+  const inside = relative(folder, path);
+  return !inside.startsWith("..") && !isAbsolute(inside);
+}
+function spoken(path, env) {
+  const home = env.HOME ?? homedir();
+  const inside = relative(home, path);
+  return inside === "" || inside.startsWith("..") || isAbsolute(inside) ? path : `~/${inside}`;
+}
+function listed(items) {
+  if (items.length <= 1)
+    return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1) ?? ""}`;
+}
+function sandboxSettings(who, needs) {
+  const folders = listed(needs.folders.map((folder) => `\`${folder}\``));
+  return `If your Claude Code settings keep every command in the sandbox, ${who} needs these in them: ${folders} in \`sandbox.filesystem.allowWrite\`, and \`${needs.domain}\` in \`sandbox.network.allowedDomains\`.`;
+}
+class SandboxGuard {
+  env;
+  nodeVersion;
+  constructor(env, nodeVersion = process.versions.node) {
+    this.env = env;
+    this.nodeVersion = nodeVersion;
+  }
+  /** Whether a command runs in Claude Code's sandbox (`SANDBOX_RUNTIME=1`). */
+  inClaudeCode() {
+    return this.env.SANDBOX_RUNTIME === "1";
+  }
+  /** Whether a command runs in Codex's macOS Seatbelt sandbox (`CODEX_SANDBOX=seatbelt`). */
+  inCodex() {
+    return this.env.CODEX_SANDBOX === "seatbelt";
+  }
+  /** Whether a command runs inside either Claude Code's or Codex's sandbox. */
+  isSandboxed() {
+    return this.inClaudeCode() || this.inCodex();
+  }
+  /** Whether network access requires Claude Code's sandbox proxy. */
+  behindProxy() {
+    return this.inClaudeCode() && (this.env.HTTPS_PROXY !== void 0 || this.env.HTTP_PROXY !== void 0);
+  }
+  /** Whether a proxy is the only way out, and this Node.js is too old to take it. */
+  shutIn() {
+    return this.behindProxy() && !nodeReaches(this.nodeVersion, CLI_PROXY_NODE_FLOOR);
+  }
+  /** Whether this run should relaunch itself once through the sandbox's proxy. */
+  wantsProxy() {
+    return this.behindProxy() && !this.shutIn() && this.env.NODE_USE_ENV_PROXY !== "1";
+  }
+  /** This run's environment, with Node told to use the proxy without experimental warnings. */
+  proxiedEnvironment() {
+    const options = this.env.NODE_OPTIONS?.trim() ?? "";
+    return {
+      ...this.env,
+      NODE_USE_ENV_PROXY: "1",
+      NODE_OPTIONS: options === "" ? QUIET_PROXY : `${options} ${QUIET_PROXY}`
+    };
+  }
+  /**
+   * Relaunch this command through the sandbox's proxy with inherited stdio.
+   * Returns `undefined` if the subprocess could not be started.
+   */
+  runThroughProxy(argv) {
+    const cli = thisCli();
+    const ran = spawnSync(cli.file, [...cli.args, ...argv], {
+      stdio: "inherit",
+      env: this.proxiedEnvironment()
+    });
+    if (ran.error !== void 0)
+      return void 0;
+    if (ran.signal !== null)
+      return 128 + (constants$1.signals[ran.signal] ?? 0);
+    return ran.status ?? 1;
+  }
+  /** Format `path` with `~` relative to this environment's home folder. */
+  spokenPath(path) {
+    return spoken(path, this.env);
+  }
+}
+const WARNING = 2;
+const SKILLS = { skills: { under: "harness-home", path: "skills" } };
+const AGENT_SKILLS = { under: "user-home", path: join(".agents", "skills") };
+const CLAUDE_SKILLS = { under: "user-home", path: join(".claude", "skills") };
+const PROGRAMS = {
+  "claude-code": {
+    home: ".claude",
+    homeVariable: "CLAUDE_CONFIG_DIR",
+    roots: { ...SKILLS, commands: { under: "harness-home", path: "commands" } }
   },
-  copilot: ({ cwd }, env) => cwd ?? env.COPILOT_SESSION_CWD,
-  opencode: ({ cwd }) => cwd ?? process.cwd()
+  codex: {
+    home: ".codex",
+    homeVariable: "CODEX_HOME",
+    // The name is from when it was the folder that several harnesses read.
+    roots: { "agent-skills": SKILLS.skills },
+    alsoFinds: [AGENT_SKILLS],
+    formerSkills: AGENT_SKILLS
+  },
+  copilot: {
+    home: ".copilot",
+    homeVariable: "COPILOT_HOME",
+    roots: SKILLS,
+    alsoFinds: [AGENT_SKILLS]
+  },
+  cursor: { home: ".cursor", roots: SKILLS },
+  antigravity: { home: join(".gemini", "config"), roots: SKILLS },
+  opencode: {
+    home: join(".config", "opencode"),
+    homeVariable: "XDG_CONFIG_HOME",
+    folderInVariable: "opencode",
+    roots: SKILLS,
+    alsoFinds: [CLAUDE_SKILLS, AGENT_SKILLS]
+  }
 };
-async function placeOfChat(harnessId, told, env) {
-  const folder = FOLDERS[harnessId]?.(told, env);
-  return typeof folder === "string" && folder !== "" ? projectOf(folder, env) : void 0;
+const HOOKS = {
+  "claude-code": {
+    answer: (additionalContext, notices) => ({
+      hookSpecificOutput: { hookEventName: "SessionStart", additionalContext },
+      ...notices.length === 0 ? {} : { systemMessage: notices.join("\n") }
+    })
+  },
+  copilot: { answer: (additionalContext) => ({ additionalContext }), showsWarnings: true },
+  cursor: { answer: (context) => ({ additional_context: context }) },
+  antigravity: { answer: (userMessage) => ({ injectSteps: [{ userMessage }] }) },
+  opencode: { answer: (additionalContext) => ({ additionalContext }) }
+};
+function isHarnessId(value) {
+  return HARNESS_IDS.includes(value);
+}
+function hasStartHook(value) {
+  return isHarnessId(value) && value in HOOKS;
+}
+const HOME_VARIABLES = Object.values(PROGRAMS).flatMap(({ homeVariable }) => homeVariable ?? []);
+function answerHook(harnessId, context, notices, out = process) {
+  const { answer, showsWarnings } = HOOKS[harnessId];
+  out.stdout.write(`${JSON.stringify(answer(context, notices))}
+`);
+  if (showsWarnings !== true || notices.length === 0)
+    return 0;
+  out.stderr.write(`${notices.join("\n")}
+`);
+  return WARNING;
+}
+function userHome(env) {
+  return (process.platform === "win32" ? env.USERPROFILE : env.HOME) ?? homedir();
+}
+function harnessHome(harnessId, env) {
+  const { home, homeVariable, folderInVariable = "" } = PROGRAMS[harnessId];
+  const moved = homeVariable === void 0 ? void 0 : env[homeVariable];
+  return moved === void 0 ? join(userHome(env), home) : join(moved, folderInVariable);
+}
+const isMoved = (harnessId, env) => env[PROGRAMS[harnessId].homeVariable ?? ""] !== void 0;
+function withHome(harnessId, env, home) {
+  const { homeVariable, folderInVariable } = PROGRAMS[harnessId];
+  if (homeVariable === void 0)
+    return env;
+  return { ...env, [homeVariable]: folderInVariable === void 0 ? home : dirname(home) };
+}
+function startedAs(harnessId, env) {
+  const its = { ...env, TEKTU_HARNESS: harnessId };
+  const file2 = join(dirname(env.TEKTU_COMMAND ?? ""), harnessId);
+  return env.TEKTU_COMMAND && existsSync(file2) ? { ...its, TEKTU_COMMAND: file2 } : its;
+}
+function rootDirectory(harnessId, rootId, env = process.env) {
+  const folder = PROGRAMS[harnessId].roots[rootId];
+  return folder && directoryOf(folder, harnessId, env);
+}
+function movedSkills(harnessId, env) {
+  const { formerSkills } = PROGRAMS[harnessId];
+  if (formerSkills === void 0)
+    return void 0;
+  const from = directoryOf(formerSkills, harnessId, env);
+  return { from, to: skillsFolders(harnessId, env)[0] };
+}
+function skillsFolders(harnessId, env) {
+  const { alsoFinds = [], roots } = PROGRAMS[harnessId];
+  const [own2] = Object.values(roots);
+  return [own2, ...alsoFinds].map((folder) => directoryOf(folder, harnessId, env));
+}
+function directoryOf({ path, under }, harnessId, env) {
+  return resolve(under === "user-home" ? userHome(env) : harnessHome(harnessId, env), path);
+}
+function syncedFolders(harnessId, env) {
+  return Object.keys(PROGRAMS[harnessId].roots).map((rootId) => rootDirectory(harnessId, rootId, env)).filter((folder) => folder !== void 0);
+}
+function commandWord(path, platform = process.platform) {
+  if (path === void 0 || path === "")
+    return "tektu";
+  if (platform === "win32")
+    return `node "${path.replaceAll("\\", "/")}"`;
+  return /^[A-Za-z0-9_./+-]+$/.test(path) ? path : `'${path.replaceAll("'", `'\\''`)}'`;
+}
+function contentHash(content) {
+  return `sha256:${createHash("sha256").update(content).digest("hex")}`;
+}
+async function writeAtomically(path, content, mode = 420) {
+  await mkdir(dirname(path), { recursive: true, mode: 493 });
+  const temporary = join(dirname(path), `.tektu-tmp-${randomBytes(6).toString("hex")}`);
+  try {
+    await writeFile(temporary, content, { encoding: "utf8", mode, flag: "wx" });
+    await rename(temporary, path);
+  } catch (error2) {
+    await rm(temporary, { force: true });
+    throw error2;
+  }
+}
+async function ensureWritable(folder) {
+  await mkdir(folder, { recursive: true, mode: 493 });
+  const probe = join(folder, `.tektu-tmp-${randomBytes(6).toString("hex")}`);
+  await writeFile(probe, "", { mode: 384, flag: "wx" });
+  await rm(probe, { force: true });
+}
+async function writeIfAbsent(path, content, mode = 420) {
+  await mkdir(dirname(path), { recursive: true, mode: 493 });
+  const temporary = join(dirname(path), `.tektu-tmp-${randomBytes(6).toString("hex")}`);
+  try {
+    await writeFile(temporary, content, { encoding: "utf8", mode, flag: "wx" });
+    await link(temporary, path);
+    return true;
+  } catch (error2) {
+    if (error2.code === "EEXIST")
+      return false;
+    throw error2;
+  } finally {
+    await rm(temporary, { force: true });
+  }
+}
+function shellQuoted(value) {
+  return `'${value.replaceAll("'", `'\\''`)}'`;
+}
+function asCommand(path, env) {
+  const short = spoken(path, env);
+  if (/^[\w./~:-]+$/u.test(short))
+    return short;
+  return `'${path.replaceAll("'", `'\\''`)}'`;
+}
+class HarnessLayout {
+  server;
+  harnessId;
+  tektuFolder;
+  env;
+  /** What starts this harness's own CLI, for a model to run: a chat of another one has other values. */
+  command;
+  platform;
+  constructor(target) {
+    this.server = target.server;
+    this.harnessId = target.harnessId;
+    this.tektuFolder = target.tektuFolder;
+    this.env = target.env;
+    this.platform = target.platform ?? process.platform;
+    this.command = commandWord(target.env.TEKTU_COMMAND, this.platform);
+  }
+  /** Export lines for a chat's environment file: one per variable, never a secret. */
+  static exportLines(applied) {
+    return applied.flatMap((value) => value.from === "variable" ? [`export ${value.name}=${shellQuoted(value.value)}
+`] : []).join("");
+  }
+  /** The command words that start this CLI: the plugin wrapper or node + script. */
+  static thisCliCommand(env, argv = process.argv) {
+    if (env.TEKTU_COMMAND !== void 0 && env.TEKTU_COMMAND !== "") {
+      return commandWord(env.TEKTU_COMMAND);
+    }
+    return [argv[0] ?? process.execPath, argv[1] ?? ""].map((word) => commandWord(word)).join(" ");
+  }
+  rootDirectory(rootId) {
+    return rootDirectory(this.harnessId, rootId, this.env);
+  }
+  /** Path of a harness's launcher for this server: `~/.tektu/bin/<host>/<harness>/tektu`. */
+  launcherPath(harnessId = this.harnessId) {
+    return join(this.tektuFolder, "bin", this.server.host, harnessId, "tektu");
+  }
+  /** The launcher script contents wrapping `command`. */
+  launcherScript(command = HarnessLayout.thisCliCommand(this.env)) {
+    return [
+      "#!/bin/sh",
+      `: "\${TEKTU_SERVER:=${this.server.href}}"`,
+      `: "\${TEKTU_HARNESS:=${this.harnessId}}"`,
+      `: "\${TEKTU_HOME:=${this.tektuFolder}}"`,
+      "export TEKTU_SERVER TEKTU_HARNESS TEKTU_HOME",
+      `exec ${command} "$@"`,
+      ""
+    ].join("\n");
+  }
+  /** Write or update the launcher script for this installation; Windows would not run one. */
+  async keepLauncher() {
+    if (this.platform === "win32")
+      return;
+    await writeAtomically(this.launcherPath(), this.launcherScript(), 493);
+  }
+  /**
+   * Rewrite server-named `~/.tektu/bin/...` launcher references when `TEKTU_HOME`
+   * is custom, and on Windows, where an entry names this CLI instead.
+   */
+  withThisMachinesLauncher(files) {
+    const windows = this.platform === "win32";
+    const home = join(this.env.HOME ?? homedir(), ".tektu");
+    if (!windows && resolve(this.tektuFolder) === resolve(home))
+      return [...files];
+    const named = `~/.tektu/bin/${this.server.host}/${this.harnessId}/tektu`;
+    const here = windows ? this.command : asCommand(this.launcherPath(), this.env);
+    return files.map((file2) => {
+      if (!file2.content.includes(named))
+        return file2;
+      const content = file2.content.replaceAll(named, () => here);
+      return { ...file2, content, contentHash: contentHash(content) };
+    });
+  }
+  /** Append applied variables to Claude Code's session env file; returns whether one was provided. */
+  async deliverToChat(envFile, applied) {
+    if (this.harnessId !== "claude-code" || envFile === void 0 || envFile === "")
+      return false;
+    const lines = HarnessLayout.exportLines(applied);
+    if (lines !== "")
+      await appendFile(envFile, lines, "utf8");
+    return true;
+  }
+  /** Lines telling the model how applied variables and secrets reach commands in this harness. */
+  deliveryLines(applied, inChatCommands) {
+    if (applied.length === 0)
+      return [];
+    const run2 = `\`${this.command} run -- <command>\``;
+    const variables = applied.filter((v) => v.from === "variable").map((v) => v.name);
+    const secrets = applied.filter((v) => v.from === "secret").map((v) => v.name);
+    if (!inChatCommands) {
+      const why = this.harnessId !== "claude-code" ? `: ${harnessName(this.harnessId)} does not give them to commands itself` : "";
+      return [
+        `A command that needs Tektu's ${listed(applied.map((v) => v.name))} gets ${applied.length === 1 ? "it" : "them"} only when it runs as ${run2}${why}.`
+      ];
+    }
+    const lines = [];
+    if (variables.length > 0) {
+      lines.push(`Tektu's ${variables.length === 1 ? "variable" : "variables"} ${listed(variables)} ${variables.length === 1 ? "is" : "are"} set in every command of this chat.`);
+    }
+    if (secrets.length > 0) {
+      lines.push(`A command that needs the ${secrets.length === 1 ? "secret" : "secrets"} ${listed(secrets)} gets ${secrets.length === 1 ? "it" : "them"} only when it runs as ${run2}.`);
+    }
+    return lines;
+  }
+}
+const runningChatsFolder = (tektuFolder) => join(tektuFolder, "chats");
+async function noteRunningChat(tektuFolder, harnessProcess, chatId) {
+  const folder = runningChatsFolder(tektuFolder);
+  await writeAtomically(join(folder, String(Number(harnessProcess))), chatId, 384);
+  const ended = (await readdir(folder)).filter((each) => /^\d+$/u.test(each) && !isRunning(each));
+  await Promise.all(ended.map((each) => rm(join(folder, each), { force: true })));
+}
+async function chatSinceStart(tektuFolder) {
+  const path = join(runningChatsFolder(tektuFolder), String(process.ppid));
+  try {
+    const { mtimeMs } = await stat(path);
+    return mtimeMs < performance.timeOrigin ? void 0 : await readFile(path, "utf8");
+  } catch {
+    return void 0;
+  }
+}
+function isRunning(harnessProcess) {
+  try {
+    process.kill(Number(harnessProcess), 0);
+    return true;
+  } catch (error2) {
+    return error2.code === "EPERM";
+  }
+}
+const CODEX_CALL_STATE = "codex/sandbox-state-meta";
+const SAYS = {
+  "claude-code": {
+    // A chat's `cwd` goes with its commands; this one stays.
+    folder: ({ cwd }, env) => env.CLAUDE_PROJECT_DIR ?? cwd,
+    chatId: async ({ session_id }, { env, tektuFolder }) => session_id ?? await chatSinceStart(tektuFolder) ?? env.CLAUDE_CODE_SESSION_ID
+  },
+  codex: {
+    folder: ({ [CODEX_CALL_STATE]: state }) => {
+      const folder = state?.sandboxCwd;
+      return typeof folder === "string" && folder.startsWith("file:") ? fileURLToPath(folder) : folder;
+    },
+    chatId: ({ threadId }, { env }) => threadId ?? env.CODEX_THREAD_ID
+  },
+  copilot: {
+    folder: ({ cwd }, env) => cwd ?? env.COPILOT_SESSION_CWD,
+    // It starts another server for the chat that comes after `/clear`.
+    chatId: ({ sessionId }, { env }) => sessionId ?? env.COPILOT_AGENT_SESSION_ID
+  },
+  opencode: {
+    folder: ({ cwd }) => cwd ?? process.cwd(),
+    // One server serves every chat in a folder.
+    chatId: ({ session_id, "ai.opencode/sessionID": caller }, { env }) => session_id ?? caller ?? env.OPENCODE_SESSION_ID
+  }
+};
+const CHAT_ID = /^[A-Za-z0-9_-]{8,128}$/u;
+async function chatIdOf(run2, told) {
+  const says = SAYS[run2.harnessId];
+  const chatId = says === void 0 ? told.session_id : await says.chatId(told, run2);
+  return typeof chatId === "string" && CHAT_ID.test(chatId) ? chatId : void 0;
+}
+async function placeOfChat(run2, told) {
+  const folder = SAYS[run2.harnessId]?.folder(told, run2.env);
+  return typeof folder === "string" && folder !== "" ? placeIn(folder, run2, told) : void 0;
+}
+const placeOfCommand = (run2) => placeIn(process.cwd(), run2, {});
+async function placeIn(folder, run2, told) {
+  const [project, chatId] = await Promise.all([projectOf(folder, run2.env), chatIdOf(run2, told)]);
+  return { ...project, ...chatId === void 0 ? {} : { chatId } };
 }
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const LAST_ANSWERS_MS = 5e3;
@@ -10747,7 +11241,7 @@ const CLI_VERSION = "0.1.0";
 const INSTRUCTIONS = "Tektu keeps one set of skills, workflows and tools in every coding agent on this machine. What it brought is named tektu-…, and the person changes it in the web catalog.";
 const OPENS = "Open the Tektu catalog in the person's browser, where they switch, write and edit their items. On a machine that is not signed in, it opens the page to sign in instead: tell them the address and the code it answers with. It also brings this machine up to date.";
 const SHARES = "Have the skills that the person made or installed in one coding agent in every coding agent on this machine: each other one gets a link to the original folder. It needs no account, and nothing leaves the machine. Skills that come later are shared as well, until `stop` takes the links away. Call it only when the person asks for it.";
-const USES = "Read one of the person's items that are on in this project, such as a skill or a workflow, and follow what it says. Call it before you do what the item is about. Without a name it lists them.";
+const USES = "Read one of the person's items that are on in this project or chat, such as a skill or a workflow, and follow what it says. Call it before you do what the item is about. Without a name it lists them.";
 const SAYS_STATUS = "Say whether this machine is signed in to Tektu, how each coding agent on it stands, and what the person has to do, if anything.";
 const AT_START = "\n\nAs this chat started:";
 const SAYS_THE_REST = "\nThis tool says the rest.";
@@ -10842,149 +11336,6 @@ ${line}`;
   }
   return text + SAYS_THE_REST;
 }
-const WARNING = 2;
-const SKILLS = { skills: { under: "harness-home", path: "skills" } };
-const AGENT_SKILLS = { under: "user-home", path: join(".agents", "skills") };
-const CLAUDE_SKILLS = { under: "user-home", path: join(".claude", "skills") };
-const PROGRAMS = {
-  "claude-code": {
-    home: ".claude",
-    homeVariable: "CLAUDE_CONFIG_DIR",
-    roots: { ...SKILLS, commands: { under: "harness-home", path: "commands" } }
-  },
-  codex: {
-    home: ".codex",
-    homeVariable: "CODEX_HOME",
-    // The name is from when it was the folder that several harnesses read.
-    roots: { "agent-skills": SKILLS.skills },
-    alsoFinds: [AGENT_SKILLS],
-    formerSkills: AGENT_SKILLS
-  },
-  copilot: {
-    home: ".copilot",
-    homeVariable: "COPILOT_HOME",
-    roots: SKILLS,
-    alsoFinds: [AGENT_SKILLS]
-  },
-  cursor: { home: ".cursor", roots: SKILLS },
-  antigravity: { home: join(".gemini", "config"), roots: SKILLS },
-  opencode: {
-    home: join(".config", "opencode"),
-    homeVariable: "XDG_CONFIG_HOME",
-    folderInVariable: "opencode",
-    roots: SKILLS,
-    alsoFinds: [CLAUDE_SKILLS, AGENT_SKILLS]
-  }
-};
-const HOOKS = {
-  "claude-code": {
-    answer: (additionalContext, notices) => ({
-      hookSpecificOutput: { hookEventName: "SessionStart", additionalContext },
-      ...notices.length === 0 ? {} : { systemMessage: notices.join("\n") }
-    })
-  },
-  copilot: { answer: (additionalContext) => ({ additionalContext }), showsWarnings: true },
-  cursor: { answer: (context) => ({ additional_context: context }) },
-  antigravity: { answer: (userMessage) => ({ injectSteps: [{ userMessage }] }) },
-  opencode: { answer: (additionalContext) => ({ additionalContext }) }
-};
-function isHarnessId(value) {
-  return HARNESS_IDS.includes(value);
-}
-function hasStartHook(value) {
-  return isHarnessId(value) && value in HOOKS;
-}
-const HOME_VARIABLES = Object.values(PROGRAMS).flatMap(({ homeVariable }) => homeVariable ?? []);
-function answerHook(harnessId, context, notices, out = process) {
-  const { answer, showsWarnings } = HOOKS[harnessId];
-  out.stdout.write(`${JSON.stringify(answer(context, notices))}
-`);
-  if (showsWarnings !== true || notices.length === 0)
-    return 0;
-  out.stderr.write(`${notices.join("\n")}
-`);
-  return WARNING;
-}
-function userHome(env) {
-  return (process.platform === "win32" ? env.USERPROFILE : env.HOME) ?? homedir();
-}
-function harnessHome(harnessId, env) {
-  const { home, homeVariable, folderInVariable = "" } = PROGRAMS[harnessId];
-  const moved = homeVariable === void 0 ? void 0 : env[homeVariable];
-  return moved === void 0 ? join(userHome(env), home) : join(moved, folderInVariable);
-}
-const isMoved = (harnessId, env) => env[PROGRAMS[harnessId].homeVariable ?? ""] !== void 0;
-function withHome(harnessId, env, home) {
-  const { homeVariable, folderInVariable } = PROGRAMS[harnessId];
-  if (homeVariable === void 0)
-    return env;
-  return { ...env, [homeVariable]: folderInVariable === void 0 ? home : dirname(home) };
-}
-function startedAs(harnessId, env) {
-  const its = { ...env, TEKTU_HARNESS: harnessId };
-  const file2 = join(dirname(env.TEKTU_COMMAND ?? ""), harnessId);
-  return env.TEKTU_COMMAND && existsSync(file2) ? { ...its, TEKTU_COMMAND: file2 } : its;
-}
-function rootDirectory(harnessId, rootId, env = process.env) {
-  const folder = PROGRAMS[harnessId].roots[rootId];
-  return folder && directoryOf(folder, harnessId, env);
-}
-function movedSkills(harnessId, env) {
-  const { formerSkills } = PROGRAMS[harnessId];
-  if (formerSkills === void 0)
-    return void 0;
-  const from = directoryOf(formerSkills, harnessId, env);
-  return { from, to: skillsFolders(harnessId, env)[0] };
-}
-function skillsFolders(harnessId, env) {
-  const { alsoFinds = [], roots } = PROGRAMS[harnessId];
-  const [own2] = Object.values(roots);
-  return [own2, ...alsoFinds].map((folder) => directoryOf(folder, harnessId, env));
-}
-function directoryOf({ path, under }, harnessId, env) {
-  return resolve(under === "user-home" ? userHome(env) : harnessHome(harnessId, env), path);
-}
-function syncedFolders(harnessId, env) {
-  return Object.keys(PROGRAMS[harnessId].roots).map((rootId) => rootDirectory(harnessId, rootId, env)).filter((folder) => folder !== void 0);
-}
-const run = promisify(execFile);
-async function commandAvailable(command) {
-  try {
-    await run("which", [command]);
-    return true;
-  } catch {
-    return false;
-  }
-}
-function openerFor(platform) {
-  if (platform === "darwin")
-    return "open";
-  return platform === "linux" ? "xdg-open" : void 0;
-}
-function spawnDetached(file2, args, env, errors) {
-  const child = spawn(file2, [...args], {
-    detached: true,
-    windowsHide: true,
-    stdio: ["ignore", "ignore", "ignore"],
-    env
-  });
-  child.on("error", () => void 0);
-  child.unref();
-  return child;
-}
-async function showInBrowser(url2, env) {
-  const opener = openerFor(process.platform);
-  if (opener === void 0 || !await commandAvailable(opener))
-    return false;
-  spawnDetached(opener, [url2.href], env);
-  return true;
-}
-function thisCli() {
-  const script = process.argv[1];
-  if (script === void 0)
-    throw new Error("this CLI cannot tell how it was started");
-  return { file: process.execPath, args: [script] };
-}
 function tektuFolderOf(env) {
   return env.TEKTU_HOME ?? join(env.HOME ?? homedir(), ".tektu");
 }
@@ -11008,16 +11359,17 @@ export {
   assignProp as P,
   isPlainObject as Q,
   globalRegistry as R,
-  HARNESS_IDS as S,
-  isPlainRecord as T,
-  CatalogItemIdSchema as U,
-  CLI_PROXY_NODE_FLOOR as V,
-  thisCli as W,
-  rootDirectory as X,
+  isPlainRecord as S,
+  pluginUpdate as T,
+  openCommand as U,
+  CatalogItemIdSchema as V,
+  writeIfAbsent as W,
+  writeAtomically as X,
   commandAvailable as Y,
   MachineIdSchema as Z,
   _endsWith as _,
   spokenNode as a,
+  COMMAND_PLACEHOLDER as a$,
   TOKEN_EXCHANGE_GRANT as a0,
   MACHINE_CLIENT_ID as a1,
   SyncPlanSchema as a2,
@@ -11028,20 +11380,33 @@ export {
   MachineSkillsReplySchema as a7,
   MachineItemsReplySchema as a8,
   SyncReportReplySchema as a9,
-  SKILL_TEXT as aA,
-  isProgram as aB,
-  SkillFilesSchema as aC,
-  isLeftBehind as aD,
-  SKILL_FILE_LIMITS as aE,
-  pathIn as aF,
-  mayBeSecret as aG,
-  showInBrowser as aH,
-  machineReadFailureSentence as aI,
-  projectOf as aJ,
-  COMMAND_PLACEHOLDER as aK,
-  MACHINE_SKILL_LIMIT as aL,
-  offerOf as aM,
-  startedAs as aN,
+  CLI_PROXY_NODE_FLOOR as aA,
+  syncedFolders as aB,
+  spoken as aC,
+  sandboxSettings as aD,
+  harnessName as aE,
+  within as aF,
+  shareCommand as aG,
+  HARNESS_CHOICE as aH,
+  HOME_VARIABLES as aI,
+  contentHash as aJ,
+  rootDirectory as aK,
+  placeOfChat as aL,
+  listed as aM,
+  CHAT_TOOLS as aN,
+  runningChatsFolder as aO,
+  skillsFolders as aP,
+  SKILL_TEXT as aQ,
+  isProgram as aR,
+  SkillFilesSchema as aS,
+  isLeftBehind as aT,
+  SKILL_FILE_LIMITS as aU,
+  pathIn as aV,
+  mayBeSecret as aW,
+  ensureWritable as aX,
+  showInBrowser as aY,
+  machineReadFailureSentence as aZ,
+  placeOfCommand as a_,
   SourceReadToolResponseSchema as aa,
   PLUGIN_BUILD_HEADER as ab,
   VariableNameSchema as ac,
@@ -11055,20 +11420,27 @@ export {
   importerManifests as ak,
   importerEntries as al,
   importerSkillFiles as am,
-  isMoved as an,
-  withHome as ao,
-  readPluginBuild as ap,
-  PLUGIN_BUILD_FILE as aq,
-  machineHealth as ar,
-  movedSkills as as,
-  CLI_VERSION as at,
-  syncedFolders as au,
-  HARNESS_CHOICE as av,
-  HOME_VARIABLES as aw,
-  placeOfChat as ax,
-  CHAT_TOOLS as ay,
-  skillsFolders as az,
+  errnoOf as an,
+  refusedCall as ao,
+  isMoved as ap,
+  withHome as aq,
+  HARNESS_IDS as ar,
+  readPluginBuild as as,
+  PLUGIN_BUILD_FILE as at,
+  machineHealth as au,
+  HarnessLayout as av,
+  SandboxGuard as aw,
+  movedSkills as ax,
+  CLI_VERSION as ay,
+  RUN_AGAIN_OUTSIDE as az,
   hasStartHook as b,
+  MACHINE_SKILL_LIMIT as b0,
+  offerOf as b1,
+  commandWord as b2,
+  harnessOfClient as b3,
+  startedAs as b4,
+  chatIdOf as b5,
+  noteRunningChat as b6,
   answerHook as c,
   _gt as d,
   _gte as e,

@@ -1,6 +1,6 @@
 ---
 name: use
-description: "Use an item that is on in this project, by its name, or see what is on here."
+description: "Use an item that is on in this project or chat, by its name, or see what is on here."
 ---
 
 Call `tektu_use` on the `tektu` MCP server, with the name that I give, if any.
