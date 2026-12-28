@@ -1,4 +1,4 @@
-import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as isPlainRecord, T as pluginUpdate, U as openCommand, V as CatalogItemIdSchema, W as writeIfAbsent, X as writeAtomically, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as gitProgram, aj as SOURCE_READ_LIMITS, ak as importerManifests, al as importerEntries, am as importerSkillFiles, an as errnoOf, ao as refusedCall, ap as isMoved, aq as withHome, ar as HARNESS_IDS, h as harnessHome, as as readPluginBuild, at as PLUGIN_BUILD_FILE, au as movedSkills, av as rootDirectory, aw as machineHealth, ax as HarnessLayout, ay as SandboxGuard, t as tektuFolderOf, az as CLI_VERSION, aA as RUN_AGAIN_OUTSIDE, a as spokenNode, aB as CLI_PROXY_NODE_FLOOR, aC as syncedFolders, aD as spoken, aE as sandboxSettings, aF as harnessName, aG as within, aH as shareCommand, aI as HARNESS_CHOICE, aJ as HOME_VARIABLES, aK as contentHash, aL as passesBy, aM as skillsFolders, aN as SKILL_TEXT, aO as isProgram, aP as SkillFilesSchema, aQ as isLeftBehind, aR as SKILL_FILE_LIMITS, aS as pathIn, aT as mayBeSecret, aU as placeOfChat, aV as chatIn, aW as listed, aX as CHAT_TOOLS, aY as TektuError, aZ as FROM_THE_ITEM, a_ as SkillHeaderSchema, a$ as MACHINE_SKILL_LIMIT, b0 as runningChatsFolder, b1 as addressOf, b2 as projectIn, b3 as projectOf, b4 as ensureWritable, b5 as showInBrowser, b6 as machineReadFailureSentence, b7 as placeOfCommand, b8 as COMMAND_PLACEHOLDER, b9 as isProject, ba as lastPartOf, bb as harnessOf, bc as offerOf, b as hasStartHook, bd as commandWord, L as LocalServer, be as harnessOfClient, bf as startedAs, bg as chatIdOf, c as answerHook, bh as noteRunningChat } from "./shared.mjs";
+import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as isPlainRecord, T as pluginUpdate, U as openCommand, V as CatalogItemIdSchema, W as writeIfAbsent, X as writeAtomically, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as gitProgram, aj as SOURCE_READ_LIMITS, ak as importerManifests, al as importerEntries, am as importerSkillFiles, an as errnoOf, ao as refusedCall, ap as isMoved, aq as withHome, ar as HARNESS_IDS, h as harnessHome, as as readPluginBuild, at as PLUGIN_BUILD_FILE, au as SKILL_TEXT, av as movedSkills, aw as rootDirectory, ax as machineHealth, ay as HarnessLayout, az as SandboxGuard, t as tektuFolderOf, aA as CLI_VERSION, aB as RUN_AGAIN_OUTSIDE, a as spokenNode, aC as CLI_PROXY_NODE_FLOOR, aD as syncedFolders, aE as spoken, aF as sandboxSettings, aG as harnessName, aH as within, aI as shareCommand, aJ as HARNESS_CHOICE, aK as HOME_VARIABLES, aL as contentHash, aM as pathIn, aN as isProgram, aO as SkillFilesSchema, aP as isLeftBehind, aQ as SKILL_FILE_LIMITS, aR as mayBeSecret, aS as placeOfChat, aT as chatIn, aU as listed, aV as CHAT_TOOLS, aW as TektuError, aX as FROM_THE_ITEM, aY as SkillHeaderSchema, aZ as MACHINE_SKILL_LIMIT, a_ as passesBy, a$ as skillsFolders, b0 as commandsFolders, b1 as runningChatsFolder, b2 as addressOf, b3 as projectIn, b4 as projectOf, b5 as ensureWritable, b6 as showInBrowser, b7 as machineReadFailureSentence, b8 as placeOfCommand, b9 as COMMAND_PLACEHOLDER, ba as isProject, bb as lastPartOf, bc as harnessOf, bd as offerOf, b as hasStartHook, be as commandWord, L as LocalServer, bf as harnessOfClient, bg as startedAs, bh as chatIdOf, c as answerHook, bi as noteRunningChat } from "./shared.mjs";
 import { homedir, hostname, constants as constants$1 } from "node:os";
 import { join, isAbsolute, dirname, resolve, delimiter, relative, basename, parse, sep } from "node:path";
 import { execFile, spawn } from "node:child_process";
@@ -2722,11 +2722,11 @@ async function tektuRecords(tektuFolder, homes) {
     for (const entry of entries) {
       const [name = "", ...path] = entry.path.split("/");
       const root = rootOf(entry.root);
-      if (root === void 0 || path.length === 0)
+      if (root === void 0)
         continue;
-      const folder = join(await realpath(root).catch(() => root), name);
-      const files = new Map(wrote.get(folder)?.files).set(path.join("/"), entry);
-      wrote.set(folder, { server, itemId: entry.itemId, files });
+      const skill = join(await realpath(root).catch(() => root), name);
+      const files = new Map(wrote.get(skill)?.files).set(path.join("/") || SKILL_TEXT, entry);
+      wrote.set(skill, { server, itemId: entry.itemId, files });
     }
   }
   return wrote;
@@ -3067,7 +3067,7 @@ const FLAGS = {
 };
 const NO_COMMAND = "no command was given.";
 const misunderstood = (problem) => ({ kind: "misunderstood", problem });
-const isCommand = (word) => COMMANDS.includes(word);
+const isCommand$1 = (word) => COMMANDS.includes(word);
 const isFlag = (name) => Object.hasOwn(FLAGS, name);
 class UsageParser {
   /**
@@ -3075,7 +3075,7 @@ class UsageParser {
    * when the rest is not understood, so a refused call still ends as a call.
    */
   commandOf(argv) {
-    return argv.find(isCommand);
+    return argv.find(isCommand$1);
   }
   /** Parse CLI arguments into a typed invocation or a plain-language refusal. */
   parse(argv) {
@@ -3088,7 +3088,7 @@ class UsageParser {
       return { kind: "help" };
     if (given.has("version"))
       return { kind: "version" };
-    if (command !== void 0 && !isCommand(command)) {
+    if (command !== void 0 && !isCommand$1(command)) {
       return misunderstood(`did not understand \`${command}\`.`);
     }
     const text = (flag) => {
@@ -3496,139 +3496,53 @@ async function isStill(was, rootDir, path) {
     return was.kind === now.kind;
   return was.hash === now.hash;
 }
-function canonicalJson(value) {
-  if (value === null || typeof value !== "object")
-    return JSON.stringify(value) ?? "null";
-  if (Array.isArray(value))
-    return `[${value.map(canonicalJson).join(",")}]`;
-  const entries = Object.entries(value).filter(([, entryValue]) => entryValue !== void 0).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
-  return `{${entries.map(([key, entryValue]) => `${JSON.stringify(key)}:${canonicalJson(entryValue)}`).join(",")}}`;
-}
-function contentFingerprint(value) {
-  return `sha256:${createHash("sha256").update(canonicalJson(value), "utf8").digest("hex")}`;
-}
-const machineSkillKey = (name, { files = [], text }) => contentFingerprint({ name, text, files });
+const COMMAND = ".md";
 class NotForTektu extends Error {
 }
-class OwnSkills {
-  context;
-  #homes;
-  constructor(context) {
-    this.context = context;
-    this.#homes = new HarnessHomes(context);
-  }
-  /** Every one that a harness here finds, by name. */
-  async list() {
-    const all = await this.#places();
-    const wrote = await tektuRecords(this.context.tektuFolder, this.#homes);
-    const places = await this.#withoutSignedIn(all.map((place) => ({ ...place, wrote: wrote.get(place.real) })));
-    const held = await Promise.all(places.map(({ folder }) => whatIsIn(folder)));
-    const byKey = /* @__PURE__ */ new Map();
-    for (const [at, { folder, harnesses, name, wrote: wrote2 }] of places.entries()) {
-      const holds2 = held[at];
-      if (holds2 === void 0)
-        continue;
-      const text = "problem" in holds2 ? "" : holds2.text;
-      const finding2 = harnesses.filter((harnessId) => !passesBy(harnessId, { folder, text }));
-      if (finding2.length === 0)
-        continue;
-      const key = keyOf(name, holds2);
-      const before = byKey.get(key);
-      const its = [...before?.places ?? [], { folder, harnesses: finding2 }];
-      const leftBy = before === void 0 ? leftIn(holds2, wrote2) : before.leftBy;
-      byKey.set(key, { key, name, places: its, holds: holds2, leftBy });
-    }
-    return [...byKey.values()].sort((one, other) => one.name.localeCompare(other.name));
-  }
-  /**
-   * Where each is that is called as none of Tektu's, without a look at what it holds. A link under
-   * one of those names would be in the way of what Tektu writes.
-   */
-  async places() {
-    return (await this.#places()).filter(({ name }) => !name.startsWith("tektu-"));
-  }
-  async #places() {
-    const places = [];
-    for (const [real, { folder, harnesses }] of await this.#folders()) {
-      for (const name of await namesIn(folder)) {
-        places.push({ name, folder: join(folder, name), real: join(real, name), harnesses });
+async function skillsIn(folder) {
+  const shown = await shownIn(folder);
+  return thoseThat(isSkill, folder, shown.map(({ name }) => ({ path: name, name })));
+}
+async function commandsIn(folder) {
+  const commands = [];
+  const folders = [""];
+  for (const below of folders) {
+    for (const entry of await shownIn(join(folder, below))) {
+      const path = pathIn(below, entry.name);
+      if (entry.isDirectory())
+        folders.push(path);
+      else if (path.endsWith(COMMAND)) {
+        commands.push({ path, name: path.slice(0, -COMMAND.length).replaceAll("/", ":") });
       }
     }
-    return places;
   }
-  /** Without what a Tektu wrote that is signed in here, which looks after its own. */
-  async #withoutSignedIn(places) {
-    const { server, store } = this.context;
-    const signedIn = /* @__PURE__ */ new Map([[server.host, true]]);
-    for (const { wrote } of places) {
-      if (wrote === void 0 || signedIn.has(wrote.server))
-        continue;
-      signedIn.set(wrote.server, await store.read(wrote.server) !== void 0);
-    }
-    return places.filter(({ wrote }) => wrote === void 0 || !signedIn.get(wrote.server));
-  }
-  /** The folders that hold skills by their real path, each once whatever links lead to it. */
-  async #folders() {
-    const byRealPath = /* @__PURE__ */ new Map();
-    for (const harnessId of await this.#homes.here(this.context.harnessId)) {
-      for (const folder of skillsFolders(harnessId, await this.#homes.envOf(harnessId))) {
-        const real = await realpath(folder).catch(unlessMissing);
-        if (real === void 0)
-          continue;
-        const known = byRealPath.get(real) ?? { folder, harnesses: [] };
-        const harnesses = [.../* @__PURE__ */ new Set([...known.harnesses, harnessId])];
-        byRealPath.set(real, { ...known, harnesses });
-      }
-    }
-    return byRealPath;
-  }
-}
-function leftIn(holds2, wrote) {
-  if (wrote === void 0)
-    return void 0;
-  const { files, itemId, server } = wrote;
-  const now = "problem" in holds2 ? [] : hashesOf(holds2);
-  const isWhole = now.length === files.size && now.every(([path, hash]) => {
-    const entry = files.get(path);
-    return entry !== void 0 && isAsWritten(entry, hash);
-  });
-  return { server, itemId, ...isWhole ? {} : { changed: true } };
-}
-const hashesOf = ({ files, text }) => [
-  [SKILL_TEXT, contentHash(text)],
-  ...files.map((file) => [file.path, file.contentHash])
-];
-async function leadingTo({ places }, others) {
-  const foldersOf2 = (skill) => Promise.all(skill.places.map(({ folder }) => realpath(folder).catch(unlessMissing)));
-  const its = (await foldersOf2({ places })).filter((folder) => folder !== void 0);
-  const theirs = await Promise.all(others.map(foldersOf2));
-  return others.filter((_other, at) => theirs[at].some((folder) => folder !== void 0 && its.some((top) => within(top, folder))));
-}
-const keyOf = (name, holds2) => "problem" in holds2 ? contentFingerprint({ name, ...holds2 }) : machineSkillKey(name, holds2);
-function unlessMissing(error) {
-  if (!["ENOENT", "ENOTDIR"].includes(errnoOf(error)?.code ?? ""))
-    throw error;
-}
-async function namesIn(folder) {
-  const names = await readdir(folder).catch(unlessMissing) ?? [];
-  const shown = names.filter((name) => !name.startsWith("."));
-  const areSkills = await Promise.all(shown.map((name) => isSkill(join(folder, name))));
-  return shown.filter((_name, at) => areSkills[at]);
+  return thoseThat(isCommand, folder, commands);
 }
 const isSkill = (folder) => stat(join(folder, SKILL_TEXT)).then((text) => text.isFile(), () => false);
-async function whatIsIn(folder) {
+const isCommand = (path) => stat(path).then((file) => file.isFile(), () => false);
+const shownIn = async (folder) => (await readdir(folder, { withFileTypes: true }).catch(unlessMissing) ?? []).filter(({ name }) => !name.startsWith("."));
+async function thoseThat(are, folder, named) {
+  const passes = await Promise.all(named.map(({ path }) => are(join(folder, path))));
+  return named.filter((_each, at) => passes[at]);
+}
+async function whatIsAt(path) {
   try {
-    return await skillIn(folder);
+    return (await stat(path)).isDirectory() ? await skillIn(path) : await commandAt(path);
   } catch (error) {
     if (error instanceof NotForTektu)
       return { problem: error.message };
     const code = errnoOf(error)?.code;
     if (code === void 0)
       throw error;
-    if (!await isSkill(folder))
+    if (!await isSkill(path) && !await isCommand(path))
       return void 0;
     return { problem: `It could not be read (${code}).` };
   }
+}
+async function commandAt(path) {
+  const name = basename(path);
+  acceptable(name, await stat(path));
+  return { text: textOf(await readFile(path), name), files: [] };
 }
 async function skillIn(folder) {
   let text = "";
@@ -3636,7 +3550,7 @@ async function skillIn(folder) {
   for (const [path, { mode }] of await filesUnder(folder)) {
     const bytes = await readFile(join(folder, path));
     if (path === SKILL_TEXT) {
-      text = textOf(bytes);
+      text = textOf(bytes, path);
       continue;
     }
     const runs = (mode & 64) !== 0 || isProgram(bytes);
@@ -3682,12 +3596,16 @@ function acceptable(path, file) {
   }
   return file;
 }
-function textOf(bytes) {
+function textOf(bytes, name) {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch (error) {
-    throw new NotForTektu("Its SKILL.md is not text.", { cause: error });
+    throw new NotForTektu(`Its ${name} is not text.`, { cause: error });
   }
+}
+function unlessMissing(error) {
+  if (!["ENOENT", "ENOTDIR"].includes(errnoOf(error)?.code ?? ""))
+    throw error;
 }
 class Originals {
   target;
@@ -3733,14 +3651,15 @@ class Originals {
   async skills() {
     const { env } = this.target;
     const skills = /* @__PURE__ */ new Map();
-    for (const { from, harnesses, itemId, key, to } of await this.all()) {
-      if (!await isSkill(to))
+    for (const { from, harnesses, itemId, key, name: said, to } of await this.all()) {
+      const name = said ?? (await isSkill(to) ? basename(from) : void 0);
+      if (name === void 0)
         continue;
       const folders = [...skills.get(key)?.folders ?? [], spoken(from, env)];
       const at = whenPutAside(key);
       skills.set(key, {
         key,
-        name: basename(from),
+        name,
         folders,
         at,
         ...itemId && { itemId },
@@ -11715,27 +11634,148 @@ function foundBy(harnessId, skills, env) {
   });
   return its.sort((one, other) => Number("problem" in one.holds) - Number("problem" in other.holds)).slice(0, MACHINE_SKILL_LIMIT).map((skill) => {
     const { holds: holds2, key, leftBy, name, places } = skill;
-    const description = descriptionOf(skill);
+    const { description, starts } = whatItSays(skill);
     return {
       key,
       name,
       folders: places.map(({ folder }) => spoken(folder, env)),
       ..."problem" in holds2 ? { files: 0, problem: holds2.problem } : { files: holds2.files.length },
       ...description === void 0 ? {} : { description },
+      ...starts === void 0 ? {} : { starts },
       ...leftBy === void 0 ? {} : { leftBy }
     };
   });
 }
-function descriptionOf({ holds: holds2, name }) {
+function whatItSays({ holds: holds2, name, starts }) {
   if ("problem" in holds2)
-    return void 0;
+    return { starts };
   try {
-    const said = skillOf(name, holds2.text, []).description.replace(/\s+/gu, " ");
-    return said.length > DESCRIPTION_LENGTH ? `${said.slice(0, DESCRIPTION_LENGTH - 1)}…` : said;
+    const { description, entry } = skillOf(name, holds2.text, []);
+    const said = description.replace(/\s+/gu, " ");
+    const isLong = said.length > DESCRIPTION_LENGTH;
+    return {
+      description: isLong ? `${said.slice(0, DESCRIPTION_LENGTH - 1)}…` : said,
+      starts: starts ?? entry.starts
+    };
   } catch {
-    return void 0;
+    return { starts };
   }
 }
+function canonicalJson(value) {
+  if (value === null || typeof value !== "object")
+    return JSON.stringify(value) ?? "null";
+  if (Array.isArray(value))
+    return `[${value.map(canonicalJson).join(",")}]`;
+  const entries = Object.entries(value).filter(([, entryValue]) => entryValue !== void 0).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
+  return `{${entries.map(([key, entryValue]) => `${JSON.stringify(key)}:${canonicalJson(entryValue)}`).join(",")}}`;
+}
+function contentFingerprint(value) {
+  return `sha256:${createHash("sha256").update(canonicalJson(value), "utf8").digest("hex")}`;
+}
+const machineSkillKey = (name, { files = [], text }) => contentFingerprint({ name, text, files });
+class OwnSkills {
+  context;
+  #homes;
+  constructor(context) {
+    this.context = context;
+    this.#homes = new HarnessHomes(context);
+  }
+  /** Every one that a harness here finds, by name. */
+  async list() {
+    const all = [...await this.#skills(), ...await this.#commands()];
+    const wrote = await tektuRecords(this.context.tektuFolder, this.#homes);
+    const places = await this.#withoutSignedIn(all.map((place) => ({ ...place, wrote: wrote.get(place.real) })));
+    const held = await Promise.all(places.map(({ folder }) => whatIsAt(folder)));
+    const byKey = /* @__PURE__ */ new Map();
+    for (const [at, { folder, harnesses, name, wrote: wrote2, ...place }] of places.entries()) {
+      const holds2 = held[at];
+      if (holds2 === void 0)
+        continue;
+      const text = "problem" in holds2 ? "" : holds2.text;
+      const finding2 = harnesses.filter((harnessId) => !passesBy(harnessId, { folder, text }));
+      if (finding2.length === 0)
+        continue;
+      const key = keyOf(name, holds2);
+      const before = byKey.get(key);
+      const its = [...before?.places ?? [], { folder, harnesses: finding2 }];
+      const leftBy = before === void 0 ? leftIn(holds2, wrote2) : before.leftBy;
+      const starts = before === void 0 ? place.starts : before.starts && place.starts;
+      byKey.set(key, { key, name, places: its, holds: holds2, starts, leftBy });
+    }
+    return [...byKey.values()].sort((one, other) => one.name.localeCompare(other.name));
+  }
+  /**
+   * Where each folder is that is called as none of Tektu's, without a look at what it holds. A link
+   * under one of those names would be in the way of what Tektu writes.
+   */
+  async places() {
+    return (await this.#skills()).filter(({ name }) => !name.startsWith("tektu-"));
+  }
+  #skills() {
+    return this.#places(skillsFolders, skillsIn);
+  }
+  #commands() {
+    return this.#places(commandsFolders, commandsIn, "when-asked");
+  }
+  async #places(foldersOf2, those, starts) {
+    const places = [];
+    for (const [real, { folder, harnesses }] of await this.#folders(foldersOf2)) {
+      for (const { name, path } of await those(folder)) {
+        const at = { folder: join(folder, path), real: join(real, path) };
+        places.push({ ...at, name, harnesses, starts });
+      }
+    }
+    return places;
+  }
+  /** Without what a Tektu wrote that is signed in here, which looks after its own. */
+  async #withoutSignedIn(places) {
+    const { server, store } = this.context;
+    const signedIn = /* @__PURE__ */ new Map([[server.host, true]]);
+    for (const { wrote } of places) {
+      if (wrote === void 0 || signedIn.has(wrote.server))
+        continue;
+      signedIn.set(wrote.server, await store.read(wrote.server) !== void 0);
+    }
+    return places.filter(({ wrote }) => wrote === void 0 || !signedIn.get(wrote.server));
+  }
+  /** The folders that hold skills by their real path, each once whatever links lead to it. */
+  async #folders(foldersOf2) {
+    const byRealPath = /* @__PURE__ */ new Map();
+    for (const harnessId of await this.#homes.here(this.context.harnessId)) {
+      for (const folder of foldersOf2(harnessId, await this.#homes.envOf(harnessId))) {
+        const real = await realpath(folder).catch(unlessMissing);
+        if (real === void 0)
+          continue;
+        const known = byRealPath.get(real) ?? { folder, harnesses: [] };
+        const harnesses = [.../* @__PURE__ */ new Set([...known.harnesses, harnessId])];
+        byRealPath.set(real, { ...known, harnesses });
+      }
+    }
+    return byRealPath;
+  }
+}
+function leftIn(holds2, wrote) {
+  if (wrote === void 0)
+    return void 0;
+  const { files, itemId, server } = wrote;
+  const now = "problem" in holds2 ? [] : hashesOf(holds2);
+  const isWhole = now.length === files.size && now.every(([path, hash]) => {
+    const entry = files.get(path);
+    return entry !== void 0 && isAsWritten(entry, hash);
+  });
+  return { server, itemId, ...isWhole ? {} : { changed: true } };
+}
+const hashesOf = ({ files, text }) => [
+  [SKILL_TEXT, contentHash(text)],
+  ...files.map((file) => [file.path, file.contentHash])
+];
+async function leadingTo({ places }, others) {
+  const foldersOf2 = (skill) => Promise.all(skill.places.map(({ folder }) => realpath(folder).catch(unlessMissing)));
+  const its = (await foldersOf2({ places })).filter((folder) => folder !== void 0);
+  const theirs = await Promise.all(others.map(foldersOf2));
+  return others.filter((_other, at) => theirs[at].some((folder) => folder !== void 0 && its.some((top) => within(top, folder))));
+}
+const keyOf = (name, holds2) => "problem" in holds2 ? contentFingerprint({ name, ...holds2 }) : machineSkillKey(name, holds2);
 const failureOf = ({ failed }, harnessId) => failed.find((failure) => failure.harnessId === harnessId);
 class Machine {
   context;
@@ -13049,7 +13089,7 @@ class SkillRequests {
     if (!await this.#isWanted(wants))
       return void 0;
     const putAside = [];
-    const gone = await chosen.each(free, async ({ key, places }) => {
+    const gone = await chosen.each(free, async ({ key, name, places }) => {
       const theirs = [];
       for (const { folder } of places) {
         if (!await this.#shared.takeAway(folder))
@@ -13059,8 +13099,8 @@ class SkillRequests {
         return;
       const its = inTektu.get(key);
       const harnesses = /* @__PURE__ */ new Set([...finding(places), ...its?.harnesses ?? []]);
-      const of = its && { itemId: its.itemId, harnesses: [...harnesses] };
-      putAside.push(await this.#originals.putAside(theirs, { ...of && { of } }));
+      const of = { name, ...its && { itemId: its.itemId, harnesses: [...harnesses] } };
+      putAside.push(await this.#originals.putAside(theirs, { of }));
     });
     return { skills: op === "bring" ? sent : gone.length, putAside, leftOut };
   }
@@ -13070,9 +13110,9 @@ class SkillRequests {
     const keys = [...new Set(back.map(({ key }) => key))];
     if (keys.length > 0)
       await this.#tell(wants, { op: "back", keys });
-    const leftOut = left.map(({ original: { from, key }, why }) => ({
+    const leftOut = left.map(({ original: { from, key, name = basename(from) }, why }) => ({
       key,
-      name: basename(from),
+      name,
       why
     }));
     return { skills: keys.length, putAside: [], leftOut };

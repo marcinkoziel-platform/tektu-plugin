@@ -9093,7 +9093,7 @@ const LeftBySchema = object({
 const FoundSkillSchema = object({
   /** What the machine knows it by: another one as soon as something in its folder changes. */
   key: Sha256ContentHashSchema,
-  /** What its folder is called, which is what a person types to start it. */
+  /** What a person types to start it: what its folder is called, or its file. */
   name: FolderNameSchema,
   folders: FoldersSchema,
   /** How much there is beside its SKILL.md. */
@@ -9102,6 +9102,8 @@ const FoundSkillSchema = object({
   problem: WhySchema.optional(),
   /** What it says it is for, or how that begins. */
   description: string().min(1).max(200).optional(),
+  /** Only its person starts it: it is a command, or its text says so. */
+  starts: literal("when-asked").optional(),
   leftBy: LeftBySchema.optional()
 });
 const FoundOnMachineSchema = FoundSkillSchema.extend({
@@ -10861,11 +10863,13 @@ const SKILLS = { skills: { under: "harness-home", path: "skills" } };
 const AGENT_SKILLS = { under: "user-home", path: join(".agents", "skills") };
 const CLAUDE_SKILLS = { under: "user-home", path: join(".claude", "skills") };
 const CODEX_SKILLS = { under: "user-home", path: join(".codex", "skills") };
+const COMMANDS = { under: "harness-home", path: "commands" };
 const PROGRAMS = {
   "claude-code": {
     home: ".claude",
     homeVariable: "CLAUDE_CONFIG_DIR",
-    roots: { ...SKILLS, commands: { under: "harness-home", path: "commands" } }
+    roots: { ...SKILLS, commands: COMMANDS },
+    commands: COMMANDS
   },
   codex: {
     home: ".codex",
@@ -10886,6 +10890,7 @@ const PROGRAMS = {
     roots: SKILLS,
     // The last two for as long as it has other programs' settings on, as it comes.
     alsoFinds: [AGENT_SKILLS, CLAUDE_SKILLS, CODEX_SKILLS],
+    commands: { under: "user-home", path: join(".claude", "commands") },
     passesBy: ({ text }) => text.includes(NOT_FOR_CURSOR)
   },
   antigravity: { home: join(".gemini", "config"), roots: SKILLS },
@@ -10964,6 +10969,10 @@ function skillsFolders(harnessId, env) {
   const { alsoFinds = [], roots } = PROGRAMS[harnessId];
   const [own2] = Object.values(roots);
   return [own2, ...alsoFinds].map((folder) => directoryOf(folder, harnessId, env));
+}
+function commandsFolders(harnessId, env) {
+  const { commands } = PROGRAMS[harnessId];
+  return commands === void 0 ? [] : [directoryOf(commands, harnessId, env)];
 }
 function directoryOf({ path, under }, harnessId, env) {
   return resolve(under === "user-home" ? userHome(env) : harnessHome(harnessId, env), path);
@@ -11468,7 +11477,7 @@ export {
   MachineIdSchema as Z,
   _endsWith as _,
   spokenNode as a,
-  MACHINE_SKILL_LIMIT as a$,
+  skillsFolders as a$,
   TOKEN_EXCHANGE_GRANT as a0,
   MACHINE_CLIENT_ID as a1,
   SyncPlanSchema as a2,
@@ -11479,33 +11488,33 @@ export {
   MachineSkillsReplySchema as a7,
   MachineItemsReplySchema as a8,
   SyncReportReplySchema as a9,
-  RUN_AGAIN_OUTSIDE as aA,
-  CLI_PROXY_NODE_FLOOR as aB,
-  syncedFolders as aC,
-  spoken as aD,
-  sandboxSettings as aE,
-  harnessName as aF,
-  within as aG,
-  shareCommand as aH,
-  HARNESS_CHOICE as aI,
-  HOME_VARIABLES as aJ,
-  contentHash as aK,
-  passesBy as aL,
-  skillsFolders as aM,
-  SKILL_TEXT as aN,
-  isProgram as aO,
-  SkillFilesSchema as aP,
-  isLeftBehind as aQ,
-  SKILL_FILE_LIMITS as aR,
-  pathIn as aS,
-  mayBeSecret as aT,
-  placeOfChat as aU,
-  chatIn as aV,
-  listed as aW,
-  CHAT_TOOLS as aX,
-  TektuError as aY,
-  FROM_THE_ITEM as aZ,
-  SkillHeaderSchema as a_,
+  CLI_VERSION as aA,
+  RUN_AGAIN_OUTSIDE as aB,
+  CLI_PROXY_NODE_FLOOR as aC,
+  syncedFolders as aD,
+  spoken as aE,
+  sandboxSettings as aF,
+  harnessName as aG,
+  within as aH,
+  shareCommand as aI,
+  HARNESS_CHOICE as aJ,
+  HOME_VARIABLES as aK,
+  contentHash as aL,
+  pathIn as aM,
+  isProgram as aN,
+  SkillFilesSchema as aO,
+  isLeftBehind as aP,
+  SKILL_FILE_LIMITS as aQ,
+  mayBeSecret as aR,
+  placeOfChat as aS,
+  chatIn as aT,
+  listed as aU,
+  CHAT_TOOLS as aV,
+  TektuError as aW,
+  FROM_THE_ITEM as aX,
+  SkillHeaderSchema as aY,
+  MACHINE_SKILL_LIMIT as aZ,
+  passesBy as a_,
   SourceReadToolResponseSchema as aa,
   PLUGIN_BUILD_HEADER as ab,
   VariableNameSchema as ac,
@@ -11526,31 +11535,32 @@ export {
   HARNESS_IDS as ar,
   readPluginBuild as as,
   PLUGIN_BUILD_FILE as at,
-  movedSkills as au,
-  rootDirectory as av,
-  machineHealth as aw,
-  HarnessLayout as ax,
-  SandboxGuard as ay,
-  CLI_VERSION as az,
+  SKILL_TEXT as au,
+  movedSkills as av,
+  rootDirectory as aw,
+  machineHealth as ax,
+  HarnessLayout as ay,
+  SandboxGuard as az,
   hasStartHook as b,
-  runningChatsFolder as b0,
-  addressOf as b1,
-  projectIn as b2,
-  projectOf as b3,
-  ensureWritable as b4,
-  showInBrowser as b5,
-  machineReadFailureSentence as b6,
-  placeOfCommand as b7,
-  COMMAND_PLACEHOLDER as b8,
-  isProject as b9,
-  lastPartOf as ba,
-  harnessOf as bb,
-  offerOf as bc,
-  commandWord as bd,
-  harnessOfClient as be,
-  startedAs as bf,
-  chatIdOf as bg,
-  noteRunningChat as bh,
+  commandsFolders as b0,
+  runningChatsFolder as b1,
+  addressOf as b2,
+  projectIn as b3,
+  projectOf as b4,
+  ensureWritable as b5,
+  showInBrowser as b6,
+  machineReadFailureSentence as b7,
+  placeOfCommand as b8,
+  COMMAND_PLACEHOLDER as b9,
+  isProject as ba,
+  lastPartOf as bb,
+  harnessOf as bc,
+  offerOf as bd,
+  commandWord as be,
+  harnessOfClient as bf,
+  startedAs as bg,
+  chatIdOf as bh,
+  noteRunningChat as bi,
   answerHook as c,
   _gt as d,
   _gte as e,
