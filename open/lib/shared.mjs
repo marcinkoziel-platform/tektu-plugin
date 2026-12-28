@@ -7,242 +7,6 @@ import { realpath } from "node:fs/promises";
 import { homedir } from "node:os";
 import { delimiter, join, relative, sep, isAbsolute, dirname, resolve } from "node:path";
 import { promisify } from "node:util";
-const run$2 = promisify(execFile);
-const STAND_IN = "/usr/bin/git";
-const GIT = process.platform === "win32" ? "git.exe" : "git";
-async function gitProgram(env) {
-  for (const folder of (env.PATH ?? env.Path ?? "").split(delimiter)) {
-    const candidate = join(folder, GIT);
-    try {
-      accessSync(candidate, constants.X_OK);
-    } catch {
-      continue;
-    }
-    if (process.platform !== "darwin" || candidate !== STAND_IN)
-      return candidate;
-    return run$2("/usr/bin/xcode-select", ["-p"], { env, timeout: 5e3 }).then(() => candidate, () => void 0);
-  }
-  return void 0;
-}
-const run$1 = promisify(execFile);
-const GIT_MS = 2e3;
-const LONGEST = 512;
-const WITH_PROTOCOL = /^(?:https?|ssh|git):\/\//iu;
-const LIKE_SCP = /^(?:[^@/\s]+@)?([^:/\s]{2,}):(?!\/\/)(.+)$/u;
-const NOT_IN_A_NAME = /[:@?#\s]/u;
-function repositoryOf(address) {
-  const [host, path] = WITH_PROTOCOL.test(address) ? fromUrl(address) : fromScp(address);
-  const name = path?.replace(/^\/+|\/+$/gu, "").replace(/\.git$/iu, "");
-  if (!host || !name || NOT_IN_A_NAME.test(host + name))
-    return void 0;
-  return sayable(`${host}/${name}`.toLowerCase());
-}
-function fromUrl(address) {
-  if (!URL.canParse(address))
-    return [];
-  const { hostname: hostname2, pathname } = new URL(address);
-  return [hostname2, pathname];
-}
-const fromScp = (address) => LIKE_SCP.exec(address)?.slice(1) ?? [];
-async function projectOf(folder, env) {
-  const [here, home] = await Promise.all([folder, env.HOME ?? homedir()].map(whereItIs));
-  const repository = await repositoryAt(here, env);
-  const spoken = sayable(inHome(here, home));
-  return { ...repository && { repository }, ...spoken && { folder: spoken } };
-}
-const whereItIs = (folder) => realpath(folder).catch(() => folder);
-async function repositoryAt(folder, env) {
-  if (!isInRepository(folder))
-    return void 0;
-  const git = await gitProgram(env);
-  if (git === void 0)
-    return void 0;
-  const own2 = Object.entries(env).filter(([name]) => !name.startsWith("GIT_"));
-  return run$1(git, ["-C", folder, "remote", "get-url", "origin"], {
-    env: Object.fromEntries(own2),
-    timeout: GIT_MS,
-    killSignal: "SIGKILL"
-  }).then(
-    ({ stdout }) => repositoryOf(stdout.trim()),
-    // One that was never pushed has no address: it is known by its folder.
-    () => void 0
-  );
-}
-function isInRepository(folder) {
-  if (existsSync(join(folder, ".git")))
-    return true;
-  const above = dirname(folder);
-  return above !== folder && isInRepository(above);
-}
-function inHome(folder, home) {
-  const inside = relative(home, folder);
-  const isOutside = inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside);
-  const path = isOutside ? folder : join("~", inside);
-  return path.split(sep).join("/");
-}
-const sayable = (name) => name.length > LONGEST || new RegExp("\\p{Cc}", "u").test(name) ? void 0 : name;
-const CODEX_CALL_STATE = "codex/sandbox-state-meta";
-const FOLDERS = {
-  // A chat's `cwd` goes with its commands; this one stays.
-  "claude-code": ({ cwd }, env) => env.CLAUDE_PROJECT_DIR ?? cwd,
-  codex: ({ [CODEX_CALL_STATE]: state }) => {
-    const folder = state?.sandboxCwd;
-    return typeof folder === "string" && folder.startsWith("file:") ? fileURLToPath(folder) : folder;
-  },
-  copilot: ({ cwd }, env) => cwd ?? env.COPILOT_SESSION_CWD,
-  opencode: ({ cwd }) => cwd ?? process.cwd()
-};
-async function placeOfChat(harnessId, told, env) {
-  const folder = FOLDERS[harnessId]?.(told, env);
-  return typeof folder === "string" && folder !== "" ? projectOf(folder, env) : void 0;
-}
-const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const LAST_ANSWERS_MS = 5e3;
-const PARSE_ERROR = -32700;
-const INVALID_REQUEST = -32600;
-const METHOD_NOT_FOUND = -32601;
-const INVALID_PARAMS = -32602;
-const INTERNAL_ERROR = -32603;
-const RESOURCE_NOT_FOUND = -32002;
-class Refusal extends Error {
-  code;
-  constructor(code, message) {
-    super(message);
-    this.code = code;
-  }
-}
-const isMessage = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-const messageOf = (error2) => error2 instanceof Error ? error2.message : String(error2);
-class LocalServer {
-  offerTo;
-  lastAnswersMs;
-  #offer;
-  #watches = false;
-  constructor(offerTo, lastAnswersMs = LAST_ANSWERS_MS) {
-    this.offerTo = offerTo;
-    this.lastAnswersMs = lastAnswersMs;
-  }
-  /** Answer each message as it is ready, until the program closes `input`. */
-  async serve(input, output) {
-    output.on("error", () => void 0);
-    const send = (message) => new Promise((sent) => output.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}
-`, () => sent()));
-    const open2 = new AbortController();
-    const watch = () => this.#watch(() => void send({ method: "notifications/resources/list_changed" }), open2.signal);
-    const answering = /* @__PURE__ */ new Set();
-    for await (const line of createInterface({ input })) {
-      const answer = this.#answer(line, watch).then((reply) => reply && send(reply)).finally(() => answering.delete(answer));
-      answering.add(answer);
-    }
-    open2.abort();
-    const inTime = new AbortController();
-    const over = setTimeout(this.lastAnswersMs, void 0, { signal: inTime.signal });
-    await Promise.race([Promise.all(answering), over]);
-    inTime.abort();
-  }
-  /** Once, however often a program says that it is ready. Why there is no offer it was told before. */
-  async #watch(...chat) {
-    const offer = await this.#offer?.catch(() => void 0);
-    if (this.#watches || offer === void 0)
-      return;
-    this.#watches = true;
-    offer.watch?.(...chat);
-  }
-  async #answer(line, watch) {
-    let message;
-    try {
-      message = JSON.parse(line);
-    } catch {
-      return { id: null, error: { code: PARSE_ERROR, message: "Not JSON." } };
-    }
-    if (!isMessage(message)) {
-      return { id: null, error: { code: INVALID_REQUEST, message: "Not one message." } };
-    }
-    const { id, method, params } = message;
-    if (method === "notifications/initialized")
-      await watch();
-    if (id === void 0 || method === void 0)
-      return void 0;
-    try {
-      return { id, result: await this.#resultOf(method, params ?? {}) };
-    } catch (error2) {
-      const code = error2 instanceof Refusal ? error2.code : INTERNAL_ERROR;
-      return { id, error: { code, message: messageOf(error2) } };
-    }
-  }
-  async #resultOf(method, params) {
-    switch (method) {
-      case "ping":
-        return {};
-      case "initialize":
-        return this.#initialize(params);
-      case "tools/list": {
-        const { tools } = await this.#offered();
-        return { tools: tools.map(({ run: _run, ...tool }) => this.#listed(tool)) };
-      }
-      case "tools/call":
-        return this.#call((await this.#offered()).tools, params);
-      case "resources/list": {
-        const resources = await this.#resources();
-        return { resources: resources.map(({ content: _content, ...resource }) => resource) };
-      }
-      case "resources/templates/list":
-        return { resourceTemplates: [] };
-      case "resources/read":
-        return this.#read(await this.#resources(), params.uri);
-      default:
-        throw new Refusal(METHOD_NOT_FOUND, `This server has no ${method}.`);
-    }
-  }
-  #offered() {
-    return this.#offer ??= this.offerTo(void 0);
-  }
-  async #resources() {
-    return (await this.#offered()).resources();
-  }
-  async #initialize({ clientInfo, protocolVersion }) {
-    const name = clientInfo?.name;
-    this.#offer = this.offerTo(typeof name === "string" ? name : void 0);
-    const { version: version2, instructions } = await this.#offer;
-    return {
-      protocolVersion: VERSIONS.find((known) => known === protocolVersion) ?? VERSIONS[0],
-      capabilities: {
-        tools: {},
-        resources: { listChanged: true },
-        // Codex then says with each call where its chat is.
-        experimental: { [CODEX_CALL_STATE]: {} }
-      },
-      serverInfo: { name: "tektu", version: version2 },
-      instructions
-    };
-  }
-  #listed({ changesNothing, ...tool }) {
-    return {
-      ...tool,
-      annotations: { readOnlyHint: changesNothing === true, openWorldHint: false }
-    };
-  }
-  async #call(tools, params) {
-    const tool = tools.find((each) => each.name === params.name);
-    if (tool === void 0) {
-      throw new Refusal(INVALID_PARAMS, `This server has no tool ${String(params.name)}.`);
-    }
-    try {
-      return {
-        content: [{ type: "text", text: await tool.run(params.arguments, params._meta ?? {}) }]
-      };
-    } catch (error2) {
-      return { content: [{ type: "text", text: messageOf(error2) }], isError: true };
-    }
-  }
-  #read(resources, uri) {
-    const found = resources.find((resource) => resource.uri === uri);
-    if (found === void 0) {
-      throw new Refusal(RESOURCE_NOT_FOUND, `The active Profile has no resource ${String(uri)}.`);
-    }
-    return { contents: [{ uri: found.uri, mimeType: found.mimeType, text: found.content }] };
-  }
-}
 const CLI_NODE_FLOOR = "20.0.0";
 const CLI_PROXY_NODE_FLOOR = "22.21.0";
 function nodeReaches(version2, floor) {
@@ -9575,9 +9339,10 @@ const SyncPlanAcceptsSchema = _enum([
   // Its files are only its harness's to read, so what is on in that harness alone may be among them.
   "places"
 ]);
+const PlainLineSchema = string().regex(new RegExp("^\\P{Cc}{1,512}$", "u"));
 const ChatPlaceSchema = object({
-  repository: string().min(1).max(512).optional(),
-  folder: string().min(1).max(512).optional()
+  repository: PlainLineSchema.optional(),
+  folder: PlainLineSchema.optional()
 }).strict();
 object({
   accepts: array(SyncPlanAcceptsSchema).max(8).optional(),
@@ -10480,6 +10245,7 @@ const LISTS_PER_CHANGE_LIMIT = 64;
 const HARNESS = `(?:${HARNESS_IDS.join("|")})`;
 const OWN_PLACE = new RegExp(`^(?:harness:${HARNESS}|project:\\P{Cc}{1,512}|chat:${HARNESS}/\\P{Cc}{1,128})$`, "u");
 const OwnPlaceIdSchema = custom((value) => typeof value === "string" && OWN_PLACE.test(value), "that is no place");
+const PlaceNameSchema = string().trim().min(1).max(64);
 const ChangedListShape = {
   /** What the list was at when it was read; a place that nothing was on in is at 0. */
   expectedRevision: number().int().nonnegative(),
@@ -10528,7 +10294,12 @@ const CatalogProfileCollectionReadSchema = object({
 }).strict().superRefine((collection, context) => validateProfileCollection(collection, context, { requireSingleDefault: true }));
 const PlaceReadSchema = object({
   place: OwnPlaceIdSchema,
-  revision: number().int().positive(),
+  /** What the person calls it, where they gave it a name of its own. */
+  name: PlaceNameSchema.optional(),
+  /** At 0 nothing was ever on there. */
+  revision: number().int().nonnegative(),
+  /** When a chat was last there, for a project that one was in. */
+  seenAt: number().int().nonnegative().optional(),
   /** Each says how it stands whatever the harness, as in a Profile. */
   items: array(CatalogProfileRootReadSchema).max(ITEMS_PER_LIST_LIMIT)
 }).strict();
@@ -10539,7 +10310,7 @@ object({
   stateVersion: CatalogAppStateVersionValueSchema,
   viewer: CatalogViewerSchema,
   profiles: CatalogProfileCollectionReadSchema,
-  /** The places that something was ever on in; what is on in any other is nothing, at 0. */
+  /** The places that something is kept of; what is on in any other is nothing, at 0. */
   places: array(PlaceReadSchema),
   catalog: CatalogBrowseResponseSchema,
   library: UserLibraryReadResponseSchema,
@@ -10736,6 +10507,242 @@ CATALOG_ITEM_KINDS.flatMap((from) => [
     }
   ]
 ]);
+const LONGEST = 512;
+const WITH_PROTOCOL = /^(?:https?|ssh|git):\/\//iu;
+const LIKE_SCP = /^(?:[^@/\s]+@)?([^:/\s]{2,}):(?!\/\/)(.+)$/u;
+const NOT_IN_A_NAME = /[:@?#\s]/u;
+function repositoryOf(address) {
+  const [host, path] = WITH_PROTOCOL.test(address) ? fromUrl(address) : fromScp(address);
+  const name = path?.replace(/^\/+|\/+$/gu, "").replace(/\.git$/iu, "");
+  if (!host || !name || NOT_IN_A_NAME.test(host + name))
+    return void 0;
+  return sayable(`${host}/${name}`.toLowerCase());
+}
+function fromUrl(address) {
+  if (!URL.canParse(address))
+    return [];
+  const { hostname: hostname2, pathname } = new URL(address);
+  return [hostname2, pathname];
+}
+const fromScp = (address) => LIKE_SCP.exec(address)?.slice(1) ?? [];
+const sayable = (name) => name.length > LONGEST || new RegExp("\\p{Cc}", "u").test(name) ? void 0 : name;
+const run$2 = promisify(execFile);
+const STAND_IN = "/usr/bin/git";
+const GIT = process.platform === "win32" ? "git.exe" : "git";
+async function gitProgram(env) {
+  for (const folder of (env.PATH ?? env.Path ?? "").split(delimiter)) {
+    const candidate = join(folder, GIT);
+    try {
+      accessSync(candidate, constants.X_OK);
+    } catch {
+      continue;
+    }
+    if (process.platform !== "darwin" || candidate !== STAND_IN)
+      return candidate;
+    return run$2("/usr/bin/xcode-select", ["-p"], { env, timeout: 5e3 }).then(() => candidate, () => void 0);
+  }
+  return void 0;
+}
+const run$1 = promisify(execFile);
+const GIT_MS = 2e3;
+async function projectOf(folder, env) {
+  const [here, home] = await Promise.all([folder, env.HOME ?? homedir()].map(whereItIs));
+  const repository = await repositoryAt(here, env);
+  const spoken = sayable(inHome(here, home));
+  return { ...repository && { repository }, ...spoken && { folder: spoken } };
+}
+const whereItIs = (folder) => realpath(folder).catch(() => folder);
+async function repositoryAt(folder, env) {
+  if (!isInRepository(folder))
+    return void 0;
+  const git = await gitProgram(env);
+  if (git === void 0)
+    return void 0;
+  const own2 = Object.entries(env).filter(([name]) => !name.startsWith("GIT_"));
+  return run$1(git, ["-C", folder, "remote", "get-url", "origin"], {
+    env: Object.fromEntries(own2),
+    timeout: GIT_MS,
+    killSignal: "SIGKILL"
+  }).then(
+    ({ stdout }) => repositoryOf(stdout.trim()),
+    // One that was never pushed has no address: it is known by its folder.
+    () => void 0
+  );
+}
+function isInRepository(folder) {
+  if (existsSync(join(folder, ".git")))
+    return true;
+  const above = dirname(folder);
+  return above !== folder && isInRepository(above);
+}
+function inHome(folder, home) {
+  const inside = relative(home, folder);
+  const isOutside = inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside);
+  const path = isOutside ? folder : join("~", inside);
+  return path.split(sep).join("/");
+}
+const CODEX_CALL_STATE = "codex/sandbox-state-meta";
+const FOLDERS = {
+  // A chat's `cwd` goes with its commands; this one stays.
+  "claude-code": ({ cwd }, env) => env.CLAUDE_PROJECT_DIR ?? cwd,
+  codex: ({ [CODEX_CALL_STATE]: state }) => {
+    const folder = state?.sandboxCwd;
+    return typeof folder === "string" && folder.startsWith("file:") ? fileURLToPath(folder) : folder;
+  },
+  copilot: ({ cwd }, env) => cwd ?? env.COPILOT_SESSION_CWD,
+  opencode: ({ cwd }) => cwd ?? process.cwd()
+};
+async function placeOfChat(harnessId, told, env) {
+  const folder = FOLDERS[harnessId]?.(told, env);
+  return typeof folder === "string" && folder !== "" ? projectOf(folder, env) : void 0;
+}
+const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+const LAST_ANSWERS_MS = 5e3;
+const PARSE_ERROR = -32700;
+const INVALID_REQUEST = -32600;
+const METHOD_NOT_FOUND = -32601;
+const INVALID_PARAMS = -32602;
+const INTERNAL_ERROR = -32603;
+const RESOURCE_NOT_FOUND = -32002;
+class Refusal extends Error {
+  code;
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+const isMessage = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+const messageOf = (error2) => error2 instanceof Error ? error2.message : String(error2);
+class LocalServer {
+  offerTo;
+  lastAnswersMs;
+  #offer;
+  #watches = false;
+  constructor(offerTo, lastAnswersMs = LAST_ANSWERS_MS) {
+    this.offerTo = offerTo;
+    this.lastAnswersMs = lastAnswersMs;
+  }
+  /** Answer each message as it is ready, until the program closes `input`. */
+  async serve(input, output) {
+    output.on("error", () => void 0);
+    const send = (message) => new Promise((sent) => output.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}
+`, () => sent()));
+    const open2 = new AbortController();
+    const watch = () => this.#watch(() => void send({ method: "notifications/resources/list_changed" }), open2.signal);
+    const answering = /* @__PURE__ */ new Set();
+    for await (const line of createInterface({ input })) {
+      const answer = this.#answer(line, watch).then((reply) => reply && send(reply)).finally(() => answering.delete(answer));
+      answering.add(answer);
+    }
+    open2.abort();
+    const inTime = new AbortController();
+    const over = setTimeout(this.lastAnswersMs, void 0, { signal: inTime.signal });
+    await Promise.race([Promise.all(answering), over]);
+    inTime.abort();
+  }
+  /** Once, however often a program says that it is ready. Why there is no offer it was told before. */
+  async #watch(...chat) {
+    const offer = await this.#offer?.catch(() => void 0);
+    if (this.#watches || offer === void 0)
+      return;
+    this.#watches = true;
+    offer.watch?.(...chat);
+  }
+  async #answer(line, watch) {
+    let message;
+    try {
+      message = JSON.parse(line);
+    } catch {
+      return { id: null, error: { code: PARSE_ERROR, message: "Not JSON." } };
+    }
+    if (!isMessage(message)) {
+      return { id: null, error: { code: INVALID_REQUEST, message: "Not one message." } };
+    }
+    const { id, method, params } = message;
+    if (method === "notifications/initialized")
+      await watch();
+    if (id === void 0 || method === void 0)
+      return void 0;
+    try {
+      return { id, result: await this.#resultOf(method, params ?? {}) };
+    } catch (error2) {
+      const code = error2 instanceof Refusal ? error2.code : INTERNAL_ERROR;
+      return { id, error: { code, message: messageOf(error2) } };
+    }
+  }
+  async #resultOf(method, params) {
+    switch (method) {
+      case "ping":
+        return {};
+      case "initialize":
+        return this.#initialize(params);
+      case "tools/list": {
+        const { tools } = await this.#offered();
+        return { tools: tools.map(({ run: _run, ...tool }) => this.#listed(tool)) };
+      }
+      case "tools/call":
+        return this.#call((await this.#offered()).tools, params);
+      case "resources/list": {
+        const resources = await this.#resources();
+        return { resources: resources.map(({ content: _content, ...resource }) => resource) };
+      }
+      case "resources/templates/list":
+        return { resourceTemplates: [] };
+      case "resources/read":
+        return this.#read(await this.#resources(), params.uri);
+      default:
+        throw new Refusal(METHOD_NOT_FOUND, `This server has no ${method}.`);
+    }
+  }
+  #offered() {
+    return this.#offer ??= this.offerTo(void 0);
+  }
+  async #resources() {
+    return (await this.#offered()).resources();
+  }
+  async #initialize({ clientInfo, protocolVersion }) {
+    const name = clientInfo?.name;
+    this.#offer = this.offerTo(typeof name === "string" ? name : void 0);
+    const { version: version2, instructions } = await this.#offer;
+    return {
+      protocolVersion: VERSIONS.find((known) => known === protocolVersion) ?? VERSIONS[0],
+      capabilities: {
+        tools: {},
+        resources: { listChanged: true },
+        // Codex then says with each call where its chat is.
+        experimental: { [CODEX_CALL_STATE]: {} }
+      },
+      serverInfo: { name: "tektu", version: version2 },
+      instructions
+    };
+  }
+  #listed({ changesNothing, ...tool }) {
+    return {
+      ...tool,
+      annotations: { readOnlyHint: changesNothing === true, openWorldHint: false }
+    };
+  }
+  async #call(tools, params) {
+    const tool = tools.find((each) => each.name === params.name);
+    if (tool === void 0) {
+      throw new Refusal(INVALID_PARAMS, `This server has no tool ${String(params.name)}.`);
+    }
+    try {
+      return {
+        content: [{ type: "text", text: await tool.run(params.arguments, params._meta ?? {}) }]
+      };
+    } catch (error2) {
+      return { content: [{ type: "text", text: messageOf(error2) }], isError: true };
+    }
+  }
+  #read(resources, uri) {
+    const found = resources.find((resource) => resource.uri === uri);
+    if (found === void 0) {
+      throw new Refusal(RESOURCE_NOT_FOUND, `The active Profile has no resource ${String(uri)}.`);
+    }
+    return { contents: [{ uri: found.uri, mimeType: found.mimeType, text: found.content }] };
+  }
+}
 const CLI_VERSION = "0.1.0";
 const INSTRUCTIONS = "Tektu keeps one set of skills, workflows and tools in every coding agent on this machine. What it brought is named tektu-…, and the person changes it in the web catalog.";
 const OPENS = "Open the Tektu catalog in the person's browser, where they switch, write and edit their items. On a machine that is not signed in, it opens the page to sign in instead: tell them the address and the code it answers with. It also brings this machine up to date.";
