@@ -9080,6 +9080,35 @@ const EditedItemSchema = object({
   choice: EditChoiceSchema.optional()
 });
 const ChosenEditSchema = object({ itemId: EditedItemSchema.shape.itemId, choice: EditChoiceSchema }).strict();
+const MACHINE_SKILL_LIMIT = 256;
+const WhySchema = string().min(1).max(512);
+const FolderNameSchema = string().min(1).max(255);
+const SkillOnMachineSchema = object({
+  /** What the machine knows it by: another one as soon as something in its folder changes. */
+  key: Sha256ContentHashSchema,
+  /** What its folder is called, which is what a person types to start it. */
+  name: FolderNameSchema,
+  /** Where it is, as a person types it: `~/.claude/skills/report`. Harnesses may each have it. */
+  folders: array(string().min(1).max(1024)).min(1).max(32),
+  /** How much there is beside its SKILL.md. */
+  files: number().int().nonnegative(),
+  /** Why Tektu cannot hold it. */
+  problem: WhySchema.optional()
+}).strict();
+const LeftBySchema = object({
+  server: string().min(1).max(255),
+  itemId: string().min(1).max(256),
+  /** The person changed it since. */
+  changed: literal(true).optional()
+});
+const FoundSkillSchema = SkillOnMachineSchema.extend({
+  /** What it says it is for, or how that begins. */
+  description: string().min(1).max(200).optional(),
+  leftBy: LeftBySchema.optional()
+}).strip();
+const FoundOnMachineSchema = FoundSkillSchema.extend({
+  harnesses: array(HarnessIdSchema$1).min(1)
+});
 const PLUGIN_BUILD_HEADER = "tektu-plugin-build";
 const PLUGIN_BUILD_FILE = "plugin-build";
 const PluginBuildSchema = string().regex(/^[0-9a-f]{64}$/u);
@@ -9439,7 +9468,9 @@ object({
   /** The harness whose plugin synced, where that is another one. */
   syncedBy: HarnessIdSchema$1.optional(),
   /** The secrets this machine keeps for this harness, by name and scope, never their values. */
-  secrets: array(ReportedSecretSchema).max(VARIABLE_LIMIT).optional()
+  secrets: array(ReportedSecretSchema).max(VARIABLE_LIMIT).optional(),
+  /** The skills this harness finds that are not of this Tektu. An earlier CLI does not say. */
+  found: array(FoundSkillSchema).max(MACHINE_SKILL_LIMIT).optional()
 }).strict();
 object({
   revision: string().min(1).max(256),
@@ -9447,6 +9478,9 @@ object({
   checks: array(SyncCheckResultSchema).max(SYNC_CHECK_LIMIT),
   edited: array(EditedItemSchema).max(EDITED_ITEM_LIMIT).optional(),
   secrets: array(ReportedSecretSchema).max(VARIABLE_LIMIT).optional(),
+  found: array(FoundSkillSchema).max(MACHINE_SKILL_LIMIT).optional(),
+  /** How many it found beside those, for which there was no room. */
+  foundMore: number().int().positive().optional(),
   outdatedPlugin: OutdatedPluginSchema.optional()
 });
 const SyncReportReplySchema = object({
@@ -9492,21 +9526,6 @@ function stateOf(facts, since, now) {
     return "not-synced-yet";
   return facts.holdsLatest ? "up-to-date" : "sync-pending";
 }
-const MACHINE_SKILL_LIMIT = 256;
-const WhySchema = string().min(1).max(512);
-const FolderNameSchema = string().min(1).max(255);
-const SkillOnMachineSchema = object({
-  /** What the machine knows it by: another one as soon as something in its folder changes. */
-  key: Sha256ContentHashSchema,
-  /** What its folder is called, which is what a person types to start it. */
-  name: FolderNameSchema,
-  /** Where it is, as a person types it: `~/.claude/skills/report`. Harnesses may each have it. */
-  folders: array(string().min(1).max(1024)).min(1).max(32),
-  /** How much there is beside its SKILL.md. */
-  files: number().int().nonnegative(),
-  /** Why Tektu cannot hold it. */
-  problem: WhySchema.optional()
-}).strict();
 const FoundSchema = array(SkillOnMachineSchema).max(MACHINE_SKILL_LIMIT);
 object({ keys: array(Sha256ContentHashSchema).min(1).max(MACHINE_SKILL_LIMIT) }).strict();
 const MachineSkillsStateSchema = discriminatedUnion("state", [
@@ -9594,7 +9613,9 @@ const MachineHarnessSchema = object({
   olderPlugin: boolean(),
   checks: array(MachineCheckSchema).max(SYNC_CHECK_LIMIT),
   /** The items whose files the person changed there. */
-  edited: array(EditedItemSchema).max(EDITED_ITEM_LIMIT)
+  edited: array(EditedItemSchema).max(EDITED_ITEM_LIMIT),
+  /** How many skills it finds that are not of this Tektu. Absent until its plugin has said so. */
+  ownSkills: number().int().nonnegative().optional()
 }).strict();
 const MachineRefSchema = OpaqueIdSchema;
 const MachineSchema = object({
@@ -9605,6 +9626,8 @@ const MachineSchema = object({
   harnesses: array(MachineHarnessSchema).min(1),
   /** The tools the person stopped there. */
   stoppedTools: array(CatalogItemIdSchema).max(PLAN_TOOL_LIMIT),
+  /** The skills there that are not of this Tektu, as many as the server had room for. */
+  found: array(FoundOnMachineSchema),
   /** How far it is with bringing in the skills it has, once the person asked for them. */
   skills: MachineSkillsStateSchema.optional()
 }).strict();
