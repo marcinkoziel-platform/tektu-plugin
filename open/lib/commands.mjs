@@ -1,13 +1,14 @@
-import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as HARNESS_IDS, T as isPlainRecord, U as CatalogItemIdSchema, n as nodeReaches, V as CLI_PROXY_NODE_FLOOR, W as thisCli, X as rootDirectory, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as SOURCE_READ_LIMITS, aj as importerManifests, ak as importerEntries, al as importerSkillFiles, am as isMoved, an as withHome, h as harnessHome, ao as readPluginBuild, ap as PLUGIN_BUILD_FILE, aq as machineHealth, ar as movedSkills, t as tektuFolderOf, as as CLI_VERSION, a as spokenNode, at as syncedFolders, au as HARNESS_CHOICE, av as HOME_VARIABLES, aw as skillsFolders, ax as SKILL_TEXT, ay as isProgram, az as SkillFilesSchema, aA as isLeftBehind, aB as SKILL_FILE_LIMITS, aC as pathIn, aD as mayBeSecret, aE as showInBrowser, aF as machineReadFailureSentence, aG as COMMAND_PLACEHOLDER, aH as MACHINE_SKILL_LIMIT, aI as offerOf, b as hasStartHook, L as LocalServer, aJ as startedAs, c as answerHook } from "./shared.mjs";
+import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as HARNESS_IDS, T as isPlainRecord, U as CatalogItemIdSchema, n as nodeReaches, V as CLI_PROXY_NODE_FLOOR, W as thisCli, X as rootDirectory, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as gitProgram, aj as SOURCE_READ_LIMITS, ak as importerManifests, al as importerEntries, am as importerSkillFiles, an as isMoved, ao as withHome, h as harnessHome, ap as readPluginBuild, aq as PLUGIN_BUILD_FILE, ar as machineHealth, as as movedSkills, t as tektuFolderOf, at as CLI_VERSION, a as spokenNode, au as syncedFolders, av as HARNESS_CHOICE, aw as HOME_VARIABLES, ax as placeOfChat, ay as CHAT_TOOLS, az as skillsFolders, aA as SKILL_TEXT, aB as isProgram, aC as SkillFilesSchema, aD as isLeftBehind, aE as SKILL_FILE_LIMITS, aF as pathIn, aG as mayBeSecret, aH as showInBrowser, aI as machineReadFailureSentence, aJ as projectOf, aK as COMMAND_PLACEHOLDER, aL as MACHINE_SKILL_LIMIT, aM as offerOf, b as hasStartHook, L as LocalServer, aN as startedAs, c as answerHook } from "./shared.mjs";
 import { constants, homedir, hostname } from "node:os";
 import { relative, isAbsolute, join, resolve, dirname, delimiter, parse, basename } from "node:path";
 import { spawnSync, execFile, spawn } from "node:child_process";
 import { randomBytes, createHash, randomUUID } from "node:crypto";
-import { appendFile, mkdir, writeFile, rm, rename, link, readFile, mkdtemp, stat, open, symlink, access, constants as constants$2, readlink, lstat, rmdir, realpath, readdir, unlink } from "node:fs/promises";
+import { appendFile, mkdir, writeFile, rm, rename, link, readFile, mkdtemp, stat, open, symlink, access, constants as constants$1, readlink, lstat, rmdir, realpath, readdir, unlink } from "node:fs/promises";
 import { promisify, parseArgs } from "node:util";
-import { existsSync, accessSync, constants as constants$1, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { setTimeout as setTimeout$1 } from "node:timers/promises";
 import { emitKeypressEvents } from "node:readline";
+import "node:url";
 const _checks = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   endsWith: _endsWith,
@@ -1705,8 +1706,8 @@ class TektuApiClient {
     await this.#postJson("/api/cli/machine", accessToken, { harnesses }, this.defaultTimeoutMs);
   }
   /** Request this machine's sync plan (`POST /api/cli/sync/plan`). */
-  async syncPlan(accessToken, { harness, machineId: machineId2, resources }, timeoutMs = this.defaultTimeoutMs) {
-    const raw = await this.#postJson("/api/cli/sync/plan", accessToken, { harness, machineId: machineId2, accepts: resources ? [...PLAN_ACCEPTS, "resources"] : PLAN_ACCEPTS }, timeoutMs, "plan");
+  async syncPlan(accessToken, { resources, ...asked }) {
+    const raw = await this.#postJson("/api/cli/sync/plan", accessToken, { ...asked, accepts: resources ? [...PLAN_ACCEPTS, "resources"] : PLAN_ACCEPTS }, this.defaultTimeoutMs, "plan");
     const parsed = SyncPlanSchema.safeParse(raw);
     if (!parsed.success)
       throw new UnreadableReply("plan", { cause: parsed.error });
@@ -2224,7 +2225,7 @@ class GitSourceReader {
   }
   /** Read a repository HTTPS first, then SSH, returning only what the server imports of it. */
   async readRepository(request) {
-    const git = await this.#resolveGit(request.env);
+    const git = await gitProgram(request.env);
     if (git === void 0)
       return { ok: false, failure: "git_not_installed" };
     const env = {
@@ -2315,21 +2316,6 @@ class GitSourceReader {
       return this.sandbox.isSandboxed() ? "read_sandboxed" : "read_failed";
     }
     return "read_failed";
-  }
-  async #resolveGit(env) {
-    for (const folder of (env.PATH ?? "").split(delimiter)) {
-      const candidate = join(folder, "git");
-      try {
-        accessSync(candidate, constants$1.X_OK);
-      } catch {
-        continue;
-      }
-      if (process.platform !== "darwin" || candidate !== "/usr/bin/git")
-        return candidate;
-      const tools = await this.#run("/usr/bin/xcode-select", ["-p"], { env, timeoutMs: 5e3 });
-      return tools.code === 0 ? candidate : void 0;
-    }
-    return void 0;
   }
   #run(file, args, options) {
     return new Promise((resolve2, reject) => {
@@ -2898,7 +2884,7 @@ class TerminalCommand {
   async #firstInTerminal() {
     for (const folder of (this.layout.env.PATH ?? "").split(delimiter)) {
       const file = join(folder, "tektu");
-      const runs = await access(file, constants$2.X_OK).then(() => true, () => false);
+      const runs = await access(file, constants$1.X_OK).then(() => true, () => false);
       if (runs)
         return file;
     }
@@ -3424,11 +3410,12 @@ class UsageParser {
       "  status                Say whether this machine is signed in, and for each harness how it",
       "                        stands and how many files Tektu holds. Changes nothing and needs no",
       "                        network.",
-      "  check <id>            Run a check on this machine now, as the last sync",
-      "                        planned them. Changes nothing; only a web check needs the network.",
-      "                        Its exit status is 0 when all of them pass, and 1 when one does not.",
-      "  call <id> '<json>'    Run a tool of your active Profile, with its input as one JSON",
-      "                        object. It asks Tektu first for the tool at its current version,",
+      "  check <id>            Run a check on this machine now, as the last sync planned it, or as",
+      "                        Tektu has it for the project you are in. Changes nothing. Its exit",
+      "                        status is 0 when all of it passes, and 1 when something does not.",
+      "  call <id> '<json>'    Run a tool that is on here, in your active Profile or in the project",
+      "                        you are in, with its input as one JSON object. It asks Tektu first",
+      "                        for the tool at its current version,",
       "                        then runs its command, with no shell, within its time limit, and",
       "                        with the variables and secrets that apply here. It ends as the",
       "                        command ends: 124 when it ran past its limit, and 125 when Tektu",
@@ -3676,6 +3663,91 @@ class FolderFiles {
     throw new ServerUnreachable("the files of your skills did not arrive in time");
   }
 }
+const NOTHING$1 = { kind: "nothing" };
+function underRoot(rootDir, path) {
+  const segments = path.split("/");
+  if (path === "" || path.startsWith("/") || path.includes("\\") || segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
+    throw new Error(`refusing a path that could leave its folder: ${path}`);
+  }
+  const absolute = resolve(rootDir, ...segments);
+  if (relative(rootDir, absolute).startsWith("..")) {
+    throw new Error(`refusing a path that leaves its folder: ${path}`);
+  }
+  return absolute;
+}
+async function lookAt(rootDir, path) {
+  const file = underRoot(rootDir, path);
+  const segments = path.split("/");
+  try {
+    for (let depth = 1; depth < segments.length; depth += 1) {
+      const folder = await lstat(join(rootDir, ...segments.slice(0, depth)));
+      if (folder.isSymbolicLink())
+        return { kind: "link" };
+      if (!folder.isDirectory())
+        return { kind: "other" };
+    }
+    const found = await lstat(file);
+    if (found.isSymbolicLink())
+      return { kind: "link" };
+    if (!found.isFile())
+      return { kind: "other" };
+    const executable = process.platform === "win32" ? void 0 : (found.mode & 64) !== 0;
+    return { kind: "file", hash: contentHash(await readFile(file)), executable };
+  } catch (error) {
+    if (errnoOf(error)?.code === "ENOENT")
+      return NOTHING$1;
+    throw error;
+  }
+}
+async function isSameFile(rootDir, one, other) {
+  const [first, second] = await Promise.all([one, other].map((path) => lstat(underRoot(rootDir, path), { bigint: true }).catch(() => void 0)));
+  return first !== void 0 && first.ino === second?.ino && first.dev === second.dev;
+}
+async function putFile(rootDir, path, was, content, executable = false) {
+  if (!await isStill(was, rootDir, path))
+    return false;
+  const file = underRoot(rootDir, path);
+  await mkdir(dirname(file), { recursive: true, mode: 493 });
+  const temporary = join(dirname(file), `.tektu-tmp-${randomBytes(6).toString("hex")}`);
+  try {
+    await writeFile(temporary, content, { mode: executable ? 493 : 420, flag: "wx" });
+    if (!await isStill(was, rootDir, path))
+      return false;
+    await (was.kind === "nothing" ? link : rename)(temporary, file);
+    return true;
+  } catch (error) {
+    if (errnoOf(error)?.code === "EEXIST")
+      return false;
+    throw error;
+  } finally {
+    await rm(temporary, { force: true });
+  }
+}
+async function takeFile(rootDir, path, was) {
+  if (!await isStill(was, rootDir, path))
+    return false;
+  await rm(underRoot(rootDir, path), { force: true });
+  const segments = path.split("/");
+  for (let depth = segments.length - 1; depth >= 1; depth -= 1) {
+    try {
+      await rmdir(join(rootDir, ...segments.slice(0, depth)));
+    } catch (error) {
+      const code = errnoOf(error)?.code;
+      if (code === "ENOENT")
+        continue;
+      if (code === "ENOTEMPTY" || code === "EEXIST" || code === "ENOTDIR")
+        break;
+      throw error;
+    }
+  }
+  return true;
+}
+async function isStill(was, rootDir, path) {
+  const now = await lookAt(rootDir, path);
+  if (was.kind !== "file" || now.kind !== "file")
+    return was.kind === now.kind;
+  return was.hash === now.hash;
+}
 class Originals {
   target;
   #folder;
@@ -3770,91 +3842,6 @@ async function move(from, to) {
   await rename(from, to);
 }
 const isFree$1 = (path) => lstat(path).then(() => false, (error) => ["ENOENT", "ENOTDIR"].includes(errnoOf(error)?.code ?? ""));
-const NOTHING$1 = { kind: "nothing" };
-function underRoot(rootDir, path) {
-  const segments = path.split("/");
-  if (path === "" || path.startsWith("/") || path.includes("\\") || segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
-    throw new Error(`refusing a path that could leave its folder: ${path}`);
-  }
-  const absolute = resolve(rootDir, ...segments);
-  if (relative(rootDir, absolute).startsWith("..")) {
-    throw new Error(`refusing a path that leaves its folder: ${path}`);
-  }
-  return absolute;
-}
-async function lookAt(rootDir, path) {
-  const file = underRoot(rootDir, path);
-  const segments = path.split("/");
-  try {
-    for (let depth = 1; depth < segments.length; depth += 1) {
-      const folder = await lstat(join(rootDir, ...segments.slice(0, depth)));
-      if (folder.isSymbolicLink())
-        return { kind: "link" };
-      if (!folder.isDirectory())
-        return { kind: "other" };
-    }
-    const found = await lstat(file);
-    if (found.isSymbolicLink())
-      return { kind: "link" };
-    if (!found.isFile())
-      return { kind: "other" };
-    const executable = process.platform === "win32" ? void 0 : (found.mode & 64) !== 0;
-    return { kind: "file", hash: contentHash(await readFile(file)), executable };
-  } catch (error) {
-    if (errnoOf(error)?.code === "ENOENT")
-      return NOTHING$1;
-    throw error;
-  }
-}
-async function isSameFile(rootDir, one, other) {
-  const [first, second] = await Promise.all([one, other].map((path) => lstat(underRoot(rootDir, path), { bigint: true }).catch(() => void 0)));
-  return first !== void 0 && first.ino === second?.ino && first.dev === second.dev;
-}
-async function putFile(rootDir, path, was, content, executable = false) {
-  if (!await isStill(was, rootDir, path))
-    return false;
-  const file = underRoot(rootDir, path);
-  await mkdir(dirname(file), { recursive: true, mode: 493 });
-  const temporary = join(dirname(file), `.tektu-tmp-${randomBytes(6).toString("hex")}`);
-  try {
-    await writeFile(temporary, content, { mode: executable ? 493 : 420, flag: "wx" });
-    if (!await isStill(was, rootDir, path))
-      return false;
-    await (was.kind === "nothing" ? link : rename)(temporary, file);
-    return true;
-  } catch (error) {
-    if (errnoOf(error)?.code === "EEXIST")
-      return false;
-    throw error;
-  } finally {
-    await rm(temporary, { force: true });
-  }
-}
-async function takeFile(rootDir, path, was) {
-  if (!await isStill(was, rootDir, path))
-    return false;
-  await rm(underRoot(rootDir, path), { force: true });
-  const segments = path.split("/");
-  for (let depth = segments.length - 1; depth >= 1; depth -= 1) {
-    try {
-      await rmdir(join(rootDir, ...segments.slice(0, depth)));
-    } catch (error) {
-      const code = errnoOf(error)?.code;
-      if (code === "ENOENT")
-        continue;
-      if (code === "ENOTEMPTY" || code === "EEXIST" || code === "ENOTDIR")
-        break;
-      throw error;
-    }
-  }
-  return true;
-}
-async function isStill(was, rootDir, path) {
-  const now = await lookAt(rootDir, path);
-  if (was.kind !== "file" || now.kind !== "file")
-    return was.kind === now.kind;
-  return was.hash === now.hash;
-}
 const isPut = (step) => step.kind === "write" || step.kind === "replace";
 const isAsPlanned = (file, found, entry) => found.hash === file.contentHash && (file.executable === true ? found.executable !== false : found.executable !== true || entry?.executable !== true);
 const mayBeOurs = (file, found) => isAsPlanned(file, found) && (file.executable === true || found.executable !== true);
@@ -4040,15 +4027,24 @@ class SyncEngine {
   constructor(context) {
     this.context = context;
   }
-  /** The active Profile's plan for this harness, as the server has it now. */
-  async plan(also = {}) {
+  /** The plan for this harness, or for a `chat` in it, as the server has it now. */
+  async plan({ chat, ...also } = {}) {
     const { api, harnessId, signIn, tektuFolder } = this.context;
-    const asked = { harness: harnessId, machineId: await machineId(tektuFolder), ...also };
-    return this.readPlan(await signIn.use((access2) => api.syncPlan(access2, asked)));
+    const harness = { harness: harnessId, machineId: await machineId(tektuFolder), ...also };
+    const ask = (asked) => signIn.use((access2) => api.syncPlan(access2, asked));
+    if (chat === void 0)
+      return this.readPlan(await ask(harness));
+    const reply = await ask({ ...harness, chat }).catch((error) => {
+      if (error instanceof ServerRefusal && error.code === "invalid_cli_request") {
+        return ask(harness);
+      }
+      throw error;
+    });
+    return this.readPlan(reply);
   }
-  /** The resources the active Profile delivers to this harness, as the server has them now. */
-  async resources() {
-    return (await this.plan({ resources: true })).resources ?? [];
+  /** The resources that are on in this harness, and where the `chat` is, as the server has them now. */
+  async resources(chat) {
+    return (await this.plan({ chat, resources: true })).resources ?? [];
   }
   /** Validate a server sync plan reply against the contract and this harness's known roots. */
   readPlan(reply) {
@@ -4188,6 +4184,117 @@ class SyncEngine {
     };
   }
 }
+const ON_HERE = `On in this project from Tektu. Before you do what one of these is about, call ${CHAT_TOOLS.use} with its name and follow what it says:`;
+const ON_REQUEST = "Only when the person asks for it:";
+const NOTHING_HERE = "Nothing is on in this project beside what is on everywhere.";
+const ASK_FIRST = `Before you start on a task, call ${CHAT_TOOLS.use} without a name: it lists the instructions that are on for this project. Then call it with the name of each one that fits the task, and follow it.`;
+const ASK_FIRST_MS = 2500;
+const ROOM = 6e3;
+const usedItemsFolder = ({ server, tektuFolder }) => join(tektuFolder, "items", server.host);
+class ChatItems {
+  context;
+  askFirstMs;
+  #engine;
+  constructor(context, askFirstMs = ASK_FIRST_MS) {
+    this.context = context;
+    this.askFirstMs = askFirstMs;
+    this.#engine = new SyncEngine(context);
+  }
+  /** What a chat's model should know of its project from the start. */
+  async told(told) {
+    if (await this.context.signIn.known() === void 0)
+      return [];
+    const chat = await this.#placeOf(told);
+    if (chat === void 0)
+      return [];
+    const { chatItems = [] } = await this.#engine.plan({ chat });
+    return linesOf(chatItems.filter(({ personStarts }) => !personStarts), ON_HERE);
+  }
+  /** What to say first to a model whose harness does not say where it is, where any project has items. */
+  async askFirst() {
+    const over = setTimeout$1(this.askFirstMs, void 0, { ref: false });
+    return await Promise.race([this.#hasProjects(), over]) ? ASK_FIRST : void 0;
+  }
+  /** The item that a model asks for by its name, or what there is to ask for. */
+  async use(told, asked) {
+    const chat = await this.#placeOf(told);
+    if (chat === void 0) {
+      const harness = harnessName(this.context.harnessId);
+      throw new Error(`${harness} does not say which folder this chat is in, so Tektu cannot tell what is on here.`);
+    }
+    const plan = await this.#engine.plan({ chat, resources: true });
+    const { chatItems = [] } = plan;
+    if (asked === void 0)
+      return listOf(chatItems);
+    const item = chatItems.find(({ itemId, name }) => isCalled(asked, name, itemId));
+    if (item === void 0) {
+      const names = chatItems.map(({ name }) => name);
+      const others = names.length === 0 ? NOTHING_HERE : `On here: ${listed(names)}.`;
+      throw new Error(`No ${asked} is on in this project alone. What is on everywhere is among your skills. ${others}`);
+    }
+    return [this.#textOf(plan, item), ...await this.#filesOf(plan, item)];
+  }
+  async #hasProjects() {
+    if (await this.context.signIn.known() === void 0)
+      return false;
+    return (await this.#engine.plan({ chat: {} })).hasProjects === true;
+  }
+  #placeOf(told) {
+    return placeOfChat(this.context.harnessId, told, this.context.env);
+  }
+  #textOf({ files, resources = [] }, { itemId, name }) {
+    const resource = resources.find((each) => each.name === itemId);
+    if (resource !== void 0)
+      return resource.content;
+    const entries = [`${name}/SKILL.md`, `${name}.md`];
+    const its = files.filter((file) => file.itemId === itemId && entries.includes(file.path));
+    const [entry] = this.context.layout.withThisMachinesLauncher(its);
+    if (entry === void 0)
+      throw new Error(`Tektu sent no text of ${name}.`);
+    return entry.content;
+  }
+  /** Have the files that come with an item on this machine, and say where. */
+  async #filesOf({ folderFiles = [] }, { itemId, name }) {
+    const its = folderFiles.filter((file) => file.itemId === itemId);
+    if (its.length === 0)
+      return [];
+    const root = join(usedItemsFolder(this.context), versionOf(its));
+    const lacking = [];
+    for (const file of its) {
+      const found = await lookAt(root, file.path);
+      if (found.kind !== "file" || found.hash !== file.contentHash)
+        lacking.push({ file, found });
+    }
+    const bytes = await new FolderFiles(this.context).bytesOf(lacking.map(({ file }) => file.contentHash));
+    for (const { file, found } of lacking) {
+      await putFile(root, file.path, found, bytes.get(file.contentHash), file.executable);
+    }
+    return ["", `The files it names are in ${spoken(join(root, name), this.context.env)}.`];
+  }
+}
+const versionOf = (files) => createHash("sha256").update(JSON.stringify(files.map((file) => [file.path, file.contentHash, file.executable]))).digest("hex").slice(0, 16);
+function isCalled(asked, name, itemId) {
+  const word = asked.trim().replace(/^[/$@]/u, "");
+  return word === itemId || word === name || `tektu-${word}` === name;
+}
+function listOf(items) {
+  if (items.length === 0)
+    return [NOTHING_HERE];
+  const either = items.filter(({ personStarts }) => !personStarts);
+  const onRequest = items.filter(({ personStarts }) => personStarts);
+  return [...linesOf(either, ON_HERE), ...linesOf(onRequest, ON_REQUEST)];
+}
+function linesOf(items, heading) {
+  if (items.length === 0)
+    return [];
+  let room = ROOM;
+  const lines = items.map(({ description, name }) => {
+    const about = description.replace(/\s+/gu, " ").trim();
+    room -= about.length;
+    return room < 0 ? `- ${name}` : `- ${name}: ${about}`;
+  });
+  return [heading, ...lines];
+}
 const failureOf = ({ failed }, harnessId) => failed.find((failure) => failure.harnessId === harnessId);
 class Machine {
   context;
@@ -4233,6 +4340,7 @@ class Machine {
   /** Take away every file Tektu wrote here, and name the ones that stay: a person changed them. */
   async clean() {
     const kept = await Promise.all(HARNESS_IDS.map(async (harnessId) => new SyncEngine(await this.#contextOf(harnessId)).clean()));
+    await rm(usedItemsFolder(this.context), { recursive: true, force: true });
     await this.#terminal.remove();
     return kept.flat();
   }
@@ -4997,7 +5105,7 @@ class ExecCommands {
   }
   /** `tektu call <id> '<json>'`: verify tool against live plan, bind args, and execute. */
   async call(itemId, input) {
-    const plan = await this.#engine.plan();
+    const plan = await this.#planHere();
     const tool = plan.tools?.find((each) => each.itemId === itemId);
     if (tool === void 0) {
       return fail(this.#notCallable(plan, itemId), CALL_REFUSED, this.context.io.stderr);
@@ -5012,11 +5120,13 @@ class ExecCommands {
       limitSeconds: tool.timeoutSeconds
     }));
   }
-  /** `tektu check <id>`: run one check as the last sync planned it; 1 unless all are met. */
+  /** `tektu check <id>`: run one check as the last sync planned it, or as it is on in this project. */
   async check(itemId) {
-    const checks = (await this.context.envResolver.keptChecks()).filter((each) => each.prerequisiteItemId === itemId);
+    const isIt = (each) => each.prerequisiteItemId === itemId;
+    const kept = (await this.context.envResolver.keptChecks()).filter(isIt);
+    const checks = kept.length > 0 ? kept : ((await this.#planHere()).checks ?? []).filter(isIt);
     if (checks.length === 0) {
-      this.context.print(`The last sync brought no check ${itemId}. If it is one in your active Profile, sync first: ${this.context.command} sync`);
+      this.context.print(`No check ${itemId} is on here. Its page in the Tektu catalog shows its id, and where it is on.`);
       return 1;
     }
     const results = await this.context.envResolver.checkNow(checks);
@@ -5073,11 +5183,15 @@ class ExecCommands {
       throw error;
     }
   }
+  /** What is on in the project that this runs in, as the server has it now. */
+  async #planHere() {
+    return this.#engine.plan({ chat: await projectOf(process.cwd(), this.context.env) });
+  }
   #notCallable(plan, itemId) {
     if (plan.stoppedTools?.includes(itemId) === true) {
       return `${itemId} is stopped on this machine. Undo the stop from the tool's page in the Tektu catalog (\`${this.context.command} open --item ${itemId}\` opens it there), then call it again.`;
     }
-    return `your active Profile has no tool ${itemId} that runs a command. Check the id, as the tool's page in the Tektu catalog shows it.`;
+    return `no tool ${itemId} that runs a command is on here. Check the id, as the tool's page in the Tektu catalog shows it, and where it is on.`;
   }
   #spawnChild(argv, env, tool) {
     const [program, ...args] = argv;
@@ -5755,9 +5869,11 @@ class ChatTools {
   #trouble;
   /** The sync beside this chat. */
   #syncing = Promise.resolve();
+  #items;
   constructor(context, errors = new ErrorFormatter()) {
     this.context = context;
     this.errors = errors;
+    this.#items = new ChatItems(context);
   }
   /** What to offer this chat, which from then on has what changes in Tektu while it is open. */
   async offer() {
@@ -5767,12 +5883,18 @@ class ChatTools {
     return offerOf({
       open: (input) => said(this.#open(input)),
       share: (input) => said(this.#share(input)),
+      use: (input, told) => said(this.#use(input, told)),
       status: () => this.#status(),
       resources: () => said(this.#resources()),
       watch: (changed, open2) => void this.#watch(changed).run(open2)
-    }, hasStartHook(this.context.harnessId) ? [] : await this.#orWhy(this.#start()));
+    }, hasStartHook(this.context.harnessId) ? {} : await this.#atStart());
   }
-  /** What a hook would tell this chat's model as it starts, as far as this machine knows it. */
+  /** What a hook would tell this chat's model as it starts. */
+  async #atStart() {
+    const first = this.#items.askFirst().catch(() => void 0);
+    return { told: await this.#orWhy(this.#start()), first: await first };
+  }
+  /** What this machine itself knows to tell it. */
   async #start() {
     const { harnessId, signIn, syncRecord } = this.context;
     if (await signIn.known() === void 0) {
@@ -5804,6 +5926,10 @@ class ChatTools {
     const skills = new SkillsCommand(this.#sayingTo(lines));
     await skills.share({ stop: stop === true, inChat: true });
     return lines;
+  }
+  async #use(input, told) {
+    const { name } = input ?? {};
+    return this.#items.use(told, typeof name === "string" && name !== "" ? name : void 0);
   }
   /** Open the page to continue on. What waits for the person, and then syncs, goes on beside the chat. */
   async #signIn() {
@@ -5884,9 +6010,10 @@ class ChatTools {
     return layout.deliveryLines(await envResolver.applyingNow(), false);
   }
   async #resources() {
-    if (await this.context.signIn.current() === void 0)
+    const { env, harnessId, signIn } = this.context;
+    if (await signIn.current() === void 0)
       return [];
-    return new SyncEngine(this.context).resources();
+    return new SyncEngine(this.context).resources(await placeOfChat(harnessId, {}, env));
   }
   #orWhy(lines) {
     return lines.catch((error) => [this.#why(error)]);
@@ -5928,8 +6055,8 @@ function hookInput(stdin) {
     stdin.on("error", () => done({}));
   });
 }
-async function chatOfHook(env, stdin) {
-  const chat = env.CLAUDE_CODE_SESSION_ID ?? (await hookInput(stdin)).session_id;
+function chatOfHook({ session_id }, env) {
+  const chat = env.CLAUDE_CODE_SESSION_ID ?? session_id;
   return typeof chat === "string" && CHAT_ID.test(chat) ? chat : void 0;
 }
 const LAST_WORK_MS = 5e3;
@@ -5963,7 +6090,7 @@ ${this.#usage.helpText(command)}`, failed);
     }
     const server = this.#parseServerUrl(address);
     if (server === void 0) {
-      return fail(`the Tektu server's address is not a URL: ${address}`, failed);
+      return fail(`the Tektu server's address is not one of a server: ${address}`, failed);
     }
     if (!isHarnessId(harness)) {
       return fail(`name the harness with --harness or TEKTU_HARNESS: ${HARNESS_CHOICE}.`, failed);
@@ -5996,12 +6123,10 @@ ${this.#usage.helpText(command)}`, failed);
 `);
     return 0;
   }
+  /** Its host names folders of Tektu's own, so it is none that leads out of one. */
   #parseServerUrl(address) {
-    try {
-      return new URL(address);
-    } catch {
-      return void 0;
-    }
+    const url = URL.canParse(address) ? new URL(address) : void 0;
+    return url === void 0 || ["", ".", ".."].includes(url.host) ? void 0 : url;
   }
   #refusable(asked) {
     if (asked.kind === "env")
@@ -6091,28 +6216,33 @@ ${this.#usage.helpText(command)}`, failed);
     return CliContext.create(server, harnessId, startedAs(harnessId, env), io, sandbox);
   }
   /**
-   * Session-start hook sync: deliver sync lines to the model, and to the person check
-   * hints and, once in a chat, why it could not sync. It never stops the chat.
+   * Session-start hook sync: deliver sync lines and what is on in the chat's project to the model, and
+   * to the person check hints and, once in a chat, why it could not sync. It never stops the chat.
    */
   async #hookSync(harness, context, said) {
     const lines = [...said];
     const hook = { envFile: context.env.CLAUDE_ENV_FILE, notices: [] };
-    const chat = await chatOfHook(context.env, process.stdin);
+    const told = await hookInput(process.stdin);
     const hookContext = context.with({ print: (line) => lines.push(line) });
-    try {
-      await new SyncCommand(hookContext, this.#errors).sync(hook);
-    } catch (error) {
-      const where = {
-        host: context.server.host,
-        command: context.command,
-        hook: true,
-        harness
-      };
-      const failure = this.#errors.failureText(error, where);
-      const why = error instanceof NotSignedIn ? failure : `Tektu could not sync: ${failure}`;
+    const [synced, here] = await Promise.allSettled([
+      new SyncCommand(hookContext, this.#errors).sync(hook),
+      new ChatItems(context).told(told)
+    ]);
+    const { command, server } = context;
+    const whyNot = (error) => this.#errors.failureText(error, { host: server.host, command, hook: true, harness });
+    if (synced.status === "rejected") {
+      const failure = whyNot(synced.reason);
+      const isSignedOut = synced.reason instanceof NotSignedIn;
+      const why = isSignedOut ? failure : `Tektu could not sync: ${failure}`;
       lines.push(why);
+      const chat = chatOfHook(told, context.env);
       if (await this.#toBeTold(hookContext, chat))
         hook.notices.push(why);
+    }
+    if (here.status === "fulfilled")
+      lines.push(...here.value);
+    else if (synced.status === "fulfilled") {
+      lines.push(`Tektu cannot tell what is on in this project: ${whyNot(here.reason)}`);
     }
     return answerHook(harness, lines.join("\n"), hook.notices);
   }

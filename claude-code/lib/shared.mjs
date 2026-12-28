@@ -1,10 +1,101 @@
 import { createInterface } from "node:readline";
 import { setTimeout } from "node:timers/promises";
-import { existsSync } from "node:fs";
-import { homedir } from "node:os";
-import { join, dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { execFile, spawn } from "node:child_process";
+import { accessSync, constants, existsSync } from "node:fs";
+import { realpath } from "node:fs/promises";
+import { homedir } from "node:os";
+import { delimiter, join, relative, sep, isAbsolute, dirname, resolve } from "node:path";
 import { promisify } from "node:util";
+const run$2 = promisify(execFile);
+const STAND_IN = "/usr/bin/git";
+const GIT = process.platform === "win32" ? "git.exe" : "git";
+async function gitProgram(env) {
+  for (const folder of (env.PATH ?? env.Path ?? "").split(delimiter)) {
+    const candidate = join(folder, GIT);
+    try {
+      accessSync(candidate, constants.X_OK);
+    } catch {
+      continue;
+    }
+    if (process.platform !== "darwin" || candidate !== STAND_IN)
+      return candidate;
+    return run$2("/usr/bin/xcode-select", ["-p"], { env, timeout: 5e3 }).then(() => candidate, () => void 0);
+  }
+  return void 0;
+}
+const run$1 = promisify(execFile);
+const GIT_MS = 2e3;
+const LONGEST = 512;
+const WITH_PROTOCOL = /^(?:https?|ssh|git):\/\//iu;
+const LIKE_SCP = /^(?:[^@/\s]+@)?([^:/\s]{2,}):(?!\/\/)(.+)$/u;
+const NOT_IN_A_NAME = /[:@?#\s]/u;
+function repositoryOf(address) {
+  const [host, path] = WITH_PROTOCOL.test(address) ? fromUrl(address) : fromScp(address);
+  const name = path?.replace(/^\/+|\/+$/gu, "").replace(/\.git$/iu, "");
+  if (!host || !name || NOT_IN_A_NAME.test(host + name))
+    return void 0;
+  return sayable(`${host}/${name}`.toLowerCase());
+}
+function fromUrl(address) {
+  if (!URL.canParse(address))
+    return [];
+  const { hostname: hostname2, pathname } = new URL(address);
+  return [hostname2, pathname];
+}
+const fromScp = (address) => LIKE_SCP.exec(address)?.slice(1) ?? [];
+async function projectOf(folder, env) {
+  const [here, home] = await Promise.all([folder, env.HOME ?? homedir()].map(whereItIs));
+  const repository = await repositoryAt(here, env);
+  const spoken = sayable(inHome(here, home));
+  return { ...repository && { repository }, ...spoken && { folder: spoken } };
+}
+const whereItIs = (folder) => realpath(folder).catch(() => folder);
+async function repositoryAt(folder, env) {
+  if (!isInRepository(folder))
+    return void 0;
+  const git = await gitProgram(env);
+  if (git === void 0)
+    return void 0;
+  const own2 = Object.entries(env).filter(([name]) => !name.startsWith("GIT_"));
+  return run$1(git, ["-C", folder, "remote", "get-url", "origin"], {
+    env: Object.fromEntries(own2),
+    timeout: GIT_MS,
+    killSignal: "SIGKILL"
+  }).then(
+    ({ stdout }) => repositoryOf(stdout.trim()),
+    // One that was never pushed has no address: it is known by its folder.
+    () => void 0
+  );
+}
+function isInRepository(folder) {
+  if (existsSync(join(folder, ".git")))
+    return true;
+  const above = dirname(folder);
+  return above !== folder && isInRepository(above);
+}
+function inHome(folder, home) {
+  const inside = relative(home, folder);
+  const isOutside = inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside);
+  const path = isOutside ? folder : join("~", inside);
+  return path.split(sep).join("/");
+}
+const sayable = (name) => name.length > LONGEST || new RegExp("\\p{Cc}", "u").test(name) ? void 0 : name;
+const CODEX_CALL_STATE = "codex/sandbox-state-meta";
+const FOLDERS = {
+  // A chat's `cwd` goes with its commands; this one stays.
+  "claude-code": ({ cwd }, env) => env.CLAUDE_PROJECT_DIR ?? cwd,
+  codex: ({ [CODEX_CALL_STATE]: state }) => {
+    const folder = state?.sandboxCwd;
+    return typeof folder === "string" && folder.startsWith("file:") ? fileURLToPath(folder) : folder;
+  },
+  copilot: ({ cwd }, env) => cwd ?? env.COPILOT_SESSION_CWD,
+  opencode: ({ cwd }) => cwd ?? process.cwd()
+};
+async function placeOfChat(harnessId, told, env) {
+  const folder = FOLDERS[harnessId]?.(told, env);
+  return typeof folder === "string" && folder !== "" ? projectOf(folder, env) : void 0;
+}
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const LAST_ANSWERS_MS = 5e3;
 const PARSE_ERROR = -32700;
@@ -115,7 +206,12 @@ class LocalServer {
     const { version: version2, instructions } = await this.#offer;
     return {
       protocolVersion: VERSIONS.find((known) => known === protocolVersion) ?? VERSIONS[0],
-      capabilities: { tools: {}, resources: { listChanged: true } },
+      capabilities: {
+        tools: {},
+        resources: { listChanged: true },
+        // Codex then says with each call where its chat is.
+        experimental: { [CODEX_CALL_STATE]: {} }
+      },
       serverInfo: { name: "tektu", version: version2 },
       instructions
     };
@@ -132,7 +228,9 @@ class LocalServer {
       throw new Refusal(INVALID_PARAMS, `This server has no tool ${String(params.name)}.`);
     }
     try {
-      return { content: [{ type: "text", text: await tool.run(params.arguments) }] };
+      return {
+        content: [{ type: "text", text: await tool.run(params.arguments, params._meta ?? {}) }]
+      };
     } catch (error2) {
       return { content: [{ type: "text", text: messageOf(error2) }], isError: true };
     }
@@ -1160,8 +1258,8 @@ function emoji$1() {
 }
 const ipv4$1 = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/;
 const ipv6$1 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/;
-const mac$1 = (delimiter) => {
-  const escapedDelim = escapeRegex(delimiter ?? ":");
+const mac$1 = (delimiter2) => {
+  const escapedDelim = escapeRegex(delimiter2 ?? ":");
   return new RegExp(`^(?:[0-9A-F]{2}${escapedDelim}){5}[0-9A-F]{2}$|^(?:[0-9a-f]{2}${escapedDelim}){5}[0-9a-f]{2}$`);
 };
 const cidrv4$1 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
@@ -10573,6 +10671,7 @@ object({
 const CHAT_TOOLS = {
   open: "tektu_open",
   share: "tektu_share",
+  use: "tektu_use",
   status: "tektu_status"
 };
 discriminatedUnion("op", [
@@ -10641,6 +10740,7 @@ const CLI_VERSION = "0.1.0";
 const INSTRUCTIONS = "Tektu keeps one set of skills, workflows and tools in every coding agent on this machine. What it brought is named tektu-…, and the person changes it in the web catalog.";
 const OPENS = "Open the Tektu catalog in the person's browser, where they switch, write and edit their items. On a machine that is not signed in, it opens the page to sign in instead: tell them the address and the code it answers with. It also brings this machine up to date.";
 const SHARES = "Have the skills that the person made or installed in one coding agent in every coding agent on this machine: each other one gets a link to the original folder. It needs no account, and nothing leaves the machine. Skills that come later are shared as well, until `stop` takes the links away. Call it only when the person asks for it.";
+const USES = "Read one of the person's items that are on in this project, such as a skill or a workflow, and follow what it says. Call it before you do what the item is about. Without a name it lists them.";
 const SAYS_STATUS = "Say whether this machine is signed in to Tektu, how each coding agent on it stands, and what the person has to do, if anything.";
 const AT_START = "\n\nAs this chat started:";
 const SAYS_THE_REST = "\nThis tool says the rest.";
@@ -10663,10 +10763,19 @@ const SHARE_INPUT = {
   },
   additionalProperties: false
 };
-function offerOf(answers, told = []) {
+const USE_INPUT = {
+  type: "object",
+  properties: {
+    name: { type: "string", description: "The item's name, such as tektu-write-standup." }
+  },
+  additionalProperties: false
+};
+function offerOf(answers, { first, told = [] } = {}) {
   return {
     version: CLI_VERSION,
-    instructions: INSTRUCTIONS,
+    instructions: first === void 0 ? INSTRUCTIONS : `${first}
+
+${INSTRUCTIONS}`,
     tools: [
       {
         name: CHAT_TOOLS.open,
@@ -10684,6 +10793,16 @@ function offerOf(answers, told = []) {
         run: async (input) => (await answers.share(input)).join("\n")
       },
       {
+        name: CHAT_TOOLS.use,
+        title: "Use a Tektu item",
+        description: USES,
+        inputSchema: USE_INPUT,
+        changesNothing: true,
+        // Claude Code would have its model search for the tool first.
+        _meta: { "anthropic/alwaysLoad": true },
+        run: async (input, told2) => (await answers.use(input, told2)).join("\n")
+      },
+      {
         name: CHAT_TOOLS.status,
         title: "Tektu status",
         description: SAYS_STATUS + atStart(told, LONGEST_DESCRIPTION - SAYS_STATUS.length),
@@ -10698,8 +10817,8 @@ function offerOf(answers, told = []) {
 }
 function refusedOffer(why) {
   const refuse2 = () => Promise.reject(new Error(why));
-  const answers = { open: refuse2, share: refuse2, status: refuse2 };
-  return offerOf({ ...answers, resources: () => Promise.resolve([]) }, [why]);
+  const answers = { open: refuse2, share: refuse2, use: refuse2, status: refuse2 };
+  return offerOf({ ...answers, resources: () => Promise.resolve([]) }, { told: [why] });
 }
 function atStart(told, room) {
   if (told.length === 0)
@@ -10902,16 +11021,20 @@ export {
   MachineSkillsReplySchema as a7,
   MachineItemsReplySchema as a8,
   SyncReportReplySchema as a9,
-  isLeftBehind as aA,
-  SKILL_FILE_LIMITS as aB,
-  pathIn as aC,
-  mayBeSecret as aD,
-  showInBrowser as aE,
-  machineReadFailureSentence as aF,
-  COMMAND_PLACEHOLDER as aG,
-  MACHINE_SKILL_LIMIT as aH,
-  offerOf as aI,
-  startedAs as aJ,
+  SKILL_TEXT as aA,
+  isProgram as aB,
+  SkillFilesSchema as aC,
+  isLeftBehind as aD,
+  SKILL_FILE_LIMITS as aE,
+  pathIn as aF,
+  mayBeSecret as aG,
+  showInBrowser as aH,
+  machineReadFailureSentence as aI,
+  projectOf as aJ,
+  COMMAND_PLACEHOLDER as aK,
+  MACHINE_SKILL_LIMIT as aL,
+  offerOf as aM,
+  startedAs as aN,
   SourceReadToolResponseSchema as aa,
   PLUGIN_BUILD_HEADER as ab,
   VariableNameSchema as ac,
@@ -10920,24 +11043,24 @@ export {
   SyncPlanVariableSchema as af,
   PrerequisiteProbeSchema as ag,
   SCOPE_RANK as ah,
-  SOURCE_READ_LIMITS as ai,
-  importerManifests as aj,
-  importerEntries as ak,
-  importerSkillFiles as al,
-  isMoved as am,
-  withHome as an,
-  readPluginBuild as ao,
-  PLUGIN_BUILD_FILE as ap,
-  machineHealth as aq,
-  movedSkills as ar,
-  CLI_VERSION as as,
-  syncedFolders as at,
-  HARNESS_CHOICE as au,
-  HOME_VARIABLES as av,
-  skillsFolders as aw,
-  SKILL_TEXT as ax,
-  isProgram as ay,
-  SkillFilesSchema as az,
+  gitProgram as ai,
+  SOURCE_READ_LIMITS as aj,
+  importerManifests as ak,
+  importerEntries as al,
+  importerSkillFiles as am,
+  isMoved as an,
+  withHome as ao,
+  readPluginBuild as ap,
+  PLUGIN_BUILD_FILE as aq,
+  machineHealth as ar,
+  movedSkills as as,
+  CLI_VERSION as at,
+  syncedFolders as au,
+  HARNESS_CHOICE as av,
+  HOME_VARIABLES as aw,
+  placeOfChat as ax,
+  CHAT_TOOLS as ay,
+  skillsFolders as az,
   hasStartHook as b,
   answerHook as c,
   _gt as d,

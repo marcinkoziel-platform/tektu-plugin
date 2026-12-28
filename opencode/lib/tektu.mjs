@@ -6,6 +6,7 @@ import { dirname, join, basename } from "node:path";
 import { promisify } from "node:util";
 import "node:readline";
 import "node:timers/promises";
+import "node:url";
 import "node:fs";
 import "node:os";
 const run = promisify(execFile);
