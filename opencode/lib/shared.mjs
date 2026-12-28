@@ -10513,10 +10513,26 @@ const CHAT_TOOLS = {
   use: "tektu_use",
   status: "tektu_status"
 };
+const PROJECT = "project:";
+const CHAT = "chat:";
+function projectIn({ folder, repository }) {
+  const address = repository ?? folder;
+  return address === void 0 ? void 0 : `${PROJECT}${address}`;
+}
+function chatIn({ chatId, harnessId }) {
+  if (harnessId === void 0 || chatId === void 0)
+    return void 0;
+  return `${CHAT}${harnessId}/${chatId}`;
+}
+const isProject = (place) => place.startsWith(PROJECT);
+const isChat = (place) => place.startsWith(CHAT);
+const harnessOf = (place) => place.slice(place.indexOf(":") + 1).split("/")[0];
+const PlaceInTerminalSchema = OwnPlaceIdSchema.refine((place) => !isChat(place), "that is a chat").optional();
 discriminatedUnion("op", [
-  object({ op: literal("list") }).strict(),
+  object({ op: literal("list"), place: PlaceInTerminalSchema }).strict(),
   object({
     op: literal("turn"),
+    place: PlaceInTerminalSchema,
     /** The Profile that the person was shown. */
     profileId: StableResourceIdSchema,
     itemId: CatalogItemIdSchema,
@@ -10529,9 +10545,12 @@ const MachineItemsReplySchema = object({
     id: CatalogItemIdSchema,
     name: string(),
     description: string(),
+    /** On in the very place that was asked for. */
     on: boolean(),
-    /** Names of what is on and brings it, or does not work without it. */
-    broughtBy: array(string())
+    /** Names of what is on there and brings it, or does not work without it. */
+    broughtBy: array(string()),
+    /** The wider places that have it on, so that it is on there too. */
+    from: array(union([literal("everywhere"), OwnPlaceIdSchema])).optional()
   }))
 });
 const MACHINE_CLIENT_ID = "tektu-machine";
@@ -10593,6 +10612,8 @@ function fromUrl(address) {
   return [hostname2, pathname];
 }
 const fromScp = (address) => LIKE_SCP.exec(address)?.slice(1) ?? [];
+const addressOf = (project) => project.slice("project:".length);
+const lastPartOf = (project) => addressOf(project).split("/").at(-1) || addressOf(project);
 const sayable = (name) => name.length > LONGEST || new RegExp("\\p{Cc}", "u").test(name) ? void 0 : name;
 const run$2 = promisify(execFile);
 const STAND_IN = "/usr/bin/git";
@@ -11376,7 +11397,7 @@ export {
   MachineIdSchema as Z,
   _endsWith as _,
   spokenNode as a,
-  COMMAND_PLACEHOLDER as a$,
+  ensureWritable as a$,
   TOKEN_EXCHANGE_GRANT as a0,
   MACHINE_CLIENT_ID as a1,
   SyncPlanSchema as a2,
@@ -11399,21 +11420,21 @@ export {
   contentHash as aJ,
   rootDirectory as aK,
   placeOfChat as aL,
-  listed as aM,
-  CHAT_TOOLS as aN,
-  runningChatsFolder as aO,
-  skillsFolders as aP,
-  SKILL_TEXT as aQ,
-  isProgram as aR,
-  SkillFilesSchema as aS,
-  isLeftBehind as aT,
-  SKILL_FILE_LIMITS as aU,
-  pathIn as aV,
-  mayBeSecret as aW,
-  ensureWritable as aX,
-  showInBrowser as aY,
-  machineReadFailureSentence as aZ,
-  placeOfCommand as a_,
+  chatIn as aM,
+  listed as aN,
+  CHAT_TOOLS as aO,
+  runningChatsFolder as aP,
+  skillsFolders as aQ,
+  SKILL_TEXT as aR,
+  isProgram as aS,
+  SkillFilesSchema as aT,
+  isLeftBehind as aU,
+  SKILL_FILE_LIMITS as aV,
+  pathIn as aW,
+  mayBeSecret as aX,
+  addressOf as aY,
+  projectIn as aZ,
+  projectOf as a_,
   SourceReadToolResponseSchema as aa,
   PLUGIN_BUILD_HEADER as ab,
   VariableNameSchema as ac,
@@ -11441,13 +11462,20 @@ export {
   CLI_VERSION as ay,
   RUN_AGAIN_OUTSIDE as az,
   hasStartHook as b,
-  MACHINE_SKILL_LIMIT as b0,
-  offerOf as b1,
-  commandWord as b2,
-  harnessOfClient as b3,
-  startedAs as b4,
-  chatIdOf as b5,
-  noteRunningChat as b6,
+  showInBrowser as b0,
+  machineReadFailureSentence as b1,
+  placeOfCommand as b2,
+  COMMAND_PLACEHOLDER as b3,
+  isProject as b4,
+  lastPartOf as b5,
+  harnessOf as b6,
+  MACHINE_SKILL_LIMIT as b7,
+  offerOf as b8,
+  commandWord as b9,
+  harnessOfClient as ba,
+  startedAs as bb,
+  chatIdOf as bc,
+  noteRunningChat as bd,
   answerHook as c,
   _gt as d,
   _gte as e,

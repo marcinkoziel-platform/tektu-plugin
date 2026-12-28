@@ -1,4 +1,4 @@
-import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as isPlainRecord, T as pluginUpdate, U as openCommand, V as CatalogItemIdSchema, W as writeIfAbsent, X as writeAtomically, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as gitProgram, aj as SOURCE_READ_LIMITS, ak as importerManifests, al as importerEntries, am as importerSkillFiles, an as errnoOf, ao as refusedCall, ap as isMoved, aq as withHome, ar as HARNESS_IDS, h as harnessHome, as as readPluginBuild, at as PLUGIN_BUILD_FILE, au as machineHealth, av as HarnessLayout, aw as SandboxGuard, ax as movedSkills, t as tektuFolderOf, ay as CLI_VERSION, az as RUN_AGAIN_OUTSIDE, a as spokenNode, aA as CLI_PROXY_NODE_FLOOR, aB as syncedFolders, aC as spoken, aD as sandboxSettings, aE as harnessName, aF as within, aG as shareCommand, aH as HARNESS_CHOICE, aI as HOME_VARIABLES, aJ as contentHash, aK as rootDirectory, aL as placeOfChat, aM as listed, aN as CHAT_TOOLS, aO as runningChatsFolder, aP as skillsFolders, aQ as SKILL_TEXT, aR as isProgram, aS as SkillFilesSchema, aT as isLeftBehind, aU as SKILL_FILE_LIMITS, aV as pathIn, aW as mayBeSecret, aX as ensureWritable, aY as showInBrowser, aZ as machineReadFailureSentence, a_ as placeOfCommand, a$ as COMMAND_PLACEHOLDER, b0 as MACHINE_SKILL_LIMIT, b1 as offerOf, b as hasStartHook, b2 as commandWord, L as LocalServer, b3 as harnessOfClient, b4 as startedAs, b5 as chatIdOf, c as answerHook, b6 as noteRunningChat } from "./shared.mjs";
+import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as isPlainRecord, T as pluginUpdate, U as openCommand, V as CatalogItemIdSchema, W as writeIfAbsent, X as writeAtomically, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as gitProgram, aj as SOURCE_READ_LIMITS, ak as importerManifests, al as importerEntries, am as importerSkillFiles, an as errnoOf, ao as refusedCall, ap as isMoved, aq as withHome, ar as HARNESS_IDS, h as harnessHome, as as readPluginBuild, at as PLUGIN_BUILD_FILE, au as machineHealth, av as HarnessLayout, aw as SandboxGuard, ax as movedSkills, t as tektuFolderOf, ay as CLI_VERSION, az as RUN_AGAIN_OUTSIDE, a as spokenNode, aA as CLI_PROXY_NODE_FLOOR, aB as syncedFolders, aC as spoken, aD as sandboxSettings, aE as harnessName, aF as within, aG as shareCommand, aH as HARNESS_CHOICE, aI as HOME_VARIABLES, aJ as contentHash, aK as rootDirectory, aL as placeOfChat, aM as chatIn, aN as listed, aO as CHAT_TOOLS, aP as runningChatsFolder, aQ as skillsFolders, aR as SKILL_TEXT, aS as isProgram, aT as SkillFilesSchema, aU as isLeftBehind, aV as SKILL_FILE_LIMITS, aW as pathIn, aX as mayBeSecret, aY as addressOf, aZ as projectIn, a_ as projectOf, a$ as ensureWritable, b0 as showInBrowser, b1 as machineReadFailureSentence, b2 as placeOfCommand, b3 as COMMAND_PLACEHOLDER, b4 as isProject, b5 as lastPartOf, b6 as harnessOf, b7 as MACHINE_SKILL_LIMIT, b8 as offerOf, b as hasStartHook, b9 as commandWord, L as LocalServer, ba as harnessOfClient, bb as startedAs, bc as chatIdOf, c as answerHook, bd as noteRunningChat } from "./shared.mjs";
 import { homedir, hostname, constants as constants$1 } from "node:os";
 import { join, isAbsolute, dirname, resolve, delimiter, relative, parse, basename } from "node:path";
 import { execFile, spawn } from "node:child_process";
@@ -1031,12 +1031,6 @@ function openAtFragment({ chat, itemId, profileId }) {
   }
   return fragment.toString();
 }
-const CHAT = "chat:";
-function chatIn({ chatId, harnessId }) {
-  if (harnessId === void 0 || chatId === void 0)
-    return void 0;
-  return `${CHAT}${harnessId}/${chatId}`;
-}
 const run = promisify(execFile);
 const SECURITY_LINE_LIMIT = 4095;
 function sealed(codec, value) {
@@ -1455,9 +1449,9 @@ class TektuApiClient {
       throw new UnreadableReply("answer", { cause: parsed.error });
     return parsed.data;
   }
-  /** The items of the active Profile, after one was turned on or off (`POST /api/cli/items`). */
-  async items(accessToken, call) {
-    const raw = await this.#postJson("/api/cli/items", accessToken, call, this.defaultTimeoutMs);
+  /** The items as they are in a place, after one was turned on or off (`POST /api/cli/items`). */
+  async items(accessToken, call, timeoutMs = this.defaultTimeoutMs) {
+    const raw = await this.#postJson("/api/cli/items", accessToken, call, timeoutMs);
     const parsed = MachineItemsReplySchema.safeParse(raw);
     if (!parsed.success)
       throw new UnreadableReply("answer", { cause: parsed.error });
@@ -3111,16 +3105,17 @@ class UsageParser {
       `Usage: ${command} [<command>] [flags]`,
       "",
       "With no command, in a terminal, it lists what you have, to turn on and off: the items of your",
-      "active Profile or, without an account, your own skills in every harness on this machine.",
+      "active Profile, of the project you are in and of each harness or, without an account, your",
+      "own skills in every harness on this machine.",
       "",
       "Commands:",
       "  sync                  Bring every harness on this machine up to date with your active",
       "                        Profile.",
       "  login                 Sign this machine in, once for every harness on it: it opens a page",
       "                        in your browser, waits while you continue there, then syncs.",
-      "  status                Say whether this machine is signed in, and for each harness how it",
-      "                        stands and how many files Tektu holds. Changes nothing and needs no",
-      "                        network.",
+      "  status                Say whether this machine is signed in, for each harness how it",
+      "                        stands and how many files Tektu holds, and what is on in the project",
+      "                        you are in. Changes nothing, and answers without a network too.",
       "  check <id>            Run a check on this machine now, as the last sync planned it, or as",
       "                        Tektu has it for the project you are in. Changes nothing. Its exit",
       "                        status is 0 when all of it passes, and 1 when something does not.",
@@ -4433,6 +4428,23 @@ async function isThere({ path, to }) {
   }
 }
 const isFree = (path) => lstat(path).then(() => false, (error) => errnoOf(error)?.code === "ENOENT");
+const ANSWER_MS = 2500;
+const projectHere = async (env) => projectIn(await projectOf(process.cwd(), env));
+async function folderWords({ api, env, signIn }) {
+  const place = await signIn.known() && await projectHere(env);
+  if (place === void 0)
+    return void 0;
+  const address = addressOf(place);
+  try {
+    const { items } = await signIn.use((accessToken) => api.items(accessToken, { op: "list", place }, ANSWER_MS));
+    const here = items.filter(({ from = [], on }) => !from.includes("everywhere") && (on || from.length > 0));
+    if (here.length === 0)
+      return address;
+    return `${address}, where chats also get ${listed(here.map(({ name }) => name))}`;
+  } catch {
+    return `${address} (Tektu did not say what is on there)`;
+  }
+}
 function syncLine(health) {
   return health === void 0 ? "Updating, not synced yet" : `${machineStateLabel(health.state)}, ${machineStateDetail(health, Date.now())}`;
 }
@@ -4555,9 +4567,13 @@ class SyncCommand {
     }
     return 0;
   }
-  /** `tektu status`: offline status summary from local store and manifest. */
+  /**
+   * `tektu status`: how this machine stands, from what it holds itself, and what the chats in this
+   * folder get, which a chat hears from `tektu_use`.
+   */
   async status({ inChat = false } = {}) {
     const { command, harnessId, machineLabel, print, server, signIn } = this.context;
+    const folder = inChat ? void 0 : await folderWords(this.context);
     const kept = await signIn.known();
     const harnesses = await this.#machine.state();
     const shared = await this.#shared.names();
@@ -4569,7 +4585,8 @@ class SyncCommand {
       ...harnesses.map(({ harnessId: id, health, held }) => [
         harnessName(id),
         [...kept === void 0 ? [] : [syncLine(health)], this.#heldWords(held)].join(", ")
-      ])
+      ]),
+      ...folder === void 0 ? [] : [["This folder", folder]]
     ];
     const width = Math.max(...rows.map(([label]) => label.length)) + 1;
     print("Tektu on this machine");
@@ -4970,6 +4987,7 @@ class ExecCommands {
   }
 }
 const KEYS = "↑↓ move · space on or off · o open in the browser · q quit";
+const KEYS_WITH_PLACES = `←→ where · ${KEYS}`;
 const WIDEST_NAME = 32;
 const OTHER_LINES = 4;
 const ENDINGS = ["SIGINT", "SIGTERM", "SIGHUP"];
@@ -4986,6 +5004,13 @@ const isQuit = ({ ctrl, name }) => name === "q" || ctrl === true && ["c", "d"].i
 function fitted(text, width) {
   const characters = [...text];
   return characters.length <= width ? text : `${characters.slice(0, Math.max(0, width - 1)).join("")}…`;
+}
+function placesLine({ at, names }, width) {
+  const said = names.map((name, place) => place === at ? `[${plain(name)}]` : ` ${plain(name)} `);
+  let first = 0;
+  while (first < at && [...said.slice(first, at + 1).join(" ")].length > width)
+    first += 1;
+  return fitted(said.slice(first).join(" "), width);
 }
 async function showSwitchList(terminal, source, whatWentWrong) {
   const list = new SwitchList(terminal, source, whatWentWrong, await source.read());
@@ -5021,7 +5046,7 @@ class SwitchList {
   #changed = false;
   #said = "";
   #top = 0;
-  /** What the last key started. Another one that starts something waits for it to be done. */
+  /** What the last key started, and is not done. */
   #work;
   constructor(terminal, source, whatWentWrong, shown) {
     this.terminal = terminal;
@@ -5058,6 +5083,7 @@ class SwitchList {
   }
   #press(key) {
     const row = this.shown.rows[this.#at];
+    const isFree2 = this.#work === void 0;
     if (key === "up" || key === "k")
       this.#at -= 1;
     else if (key === "down" || key === "j")
@@ -5066,9 +5092,13 @@ class SwitchList {
       this.#at -= this.#height;
     else if (key === "pagedown")
       this.#at += this.#height;
-    else if (key === "space" && row !== void 0)
+    else if (key === "left" || key === "h")
+      this.#go(-1);
+    else if (key === "right" || key === "l")
+      this.#go(1);
+    else if (key === "space" && isFree2 && row !== void 0)
       this.#start(() => this.#turn(row));
-    else if (key === "o") {
+    else if (key === "o" && isFree2) {
       this.#start(async () => {
         this.#said = await this.source.open(row);
       });
@@ -5076,13 +5106,26 @@ class SwitchList {
       return;
     this.#draw();
   }
+  /** On to the place beside this one, and from the last to the first; pressed twice, two on. */
+  #go(step) {
+    if (this.shown.places === void 0)
+      return;
+    this.#start(async () => {
+      const { at, names } = this.shown.places;
+      this.shown = await this.source.go((at + step + names.length) % names.length);
+      this.#said = "";
+    });
+  }
+  /** Does it, once what goes on is done. */
   #start(work) {
-    this.#work ??= work().catch((error) => {
+    const done = (this.#work === void 0 ? work() : this.#work.then(work)).catch((error) => {
       this.#said = `${this.whatWentWrong(error)}.`;
     }).finally(() => {
-      this.#work = void 0;
+      if (this.#work === done)
+        this.#work = void 0;
       this.#draw();
     });
+    this.#work = done;
   }
   async #turn(row) {
     this.#said = `Turning ${row.name} ${row.on ? "off" : "on"}…`;
@@ -5092,11 +5135,12 @@ class SwitchList {
     this.#said = said;
   }
   get #height() {
-    return Math.max(1, (this.terminal.output.rows || SIZE.rows) - OTHER_LINES);
+    const others = OTHER_LINES + (this.shown.places === void 0 ? 0 : 1);
+    return Math.max(1, (this.terminal.output.rows || SIZE.rows) - others);
   }
   #draw() {
     const { output } = this.terminal;
-    const { head, none, rows } = this.shown;
+    const { head, none, places, rows } = this.shown;
     const width = output.columns || SIZE.columns;
     const last = Math.max(0, rows.length - this.#height);
     this.#at = Math.max(0, Math.min(this.#at, rows.length - 1));
@@ -5111,10 +5155,11 @@ class SwitchList {
     });
     const lines = [
       dim(fitted(plain(head), width)),
+      ...places === void 0 ? [] : [placesLine(places, width)],
       ...drawn.length === 0 ? [fitted(none, width)] : drawn,
       "",
       fitted(plain(this.#said), width),
-      dim(fitted(KEYS, width))
+      dim(fitted(places === void 0 ? KEYS : KEYS_WITH_PLACES, width))
     ].slice(0, output.rows || SIZE.rows);
     output.write(`${HOME}${lines.map((line) => `${line}${REST_OF_LINE}`).join("\r\n")}${REST_OF_SCREEN}`);
   }
@@ -5132,62 +5177,125 @@ class ListCommand {
   async show(terminal) {
     const { server, signIn } = this.context;
     const kept = await signIn.current();
-    const source = kept === void 0 ? new OwnSkillSwitches(this.context) : new ItemSwitches(this.context, accountOf(kept));
+    const source = kept === void 0 ? new OwnSkillSwitches(this.context) : new ItemSwitches(this.context, accountOf(kept), await this.#places());
     const changed = await showSwitchList(terminal, source, (error) => this.errors.whatHappened(error, { host: server.host }));
     return changed && kept !== void 0 ? this.syncCommand.sync() : 0;
   }
+  /** Where the person may want something on, who is in a folder of this machine. */
+  async #places() {
+    const here = await projectHere(this.context.env);
+    const harnesses = await new Machine(this.context).harnesses();
+    return [
+      "everywhere",
+      ...here === void 0 ? [] : [here],
+      ...harnesses.map((harnessId) => `harness:${harnessId}`)
+    ];
+  }
 }
-async function openCatalog({ env, server }, fragment = "") {
+async function openCatalog({ env, server }, { itemId, place = "everywhere" } = {}) {
   const url = new URL("/", server.origin);
-  url.hash = fragment;
+  url.hash = openAtFragment({ itemId });
+  if (place !== "everywhere")
+    url.searchParams.set("in", place);
   return await showInBrowser(url, env) ? "Your browser shows it now." : `No browser opener was found on this machine: open ${url.href} yourself.`;
 }
 class ItemSwitches {
   context;
   account;
-  /** The Profile that is shown: the server refuses a change once the machines use another. */
-  #profile;
-  constructor(context, account) {
+  places;
+  /** What is shown: the server refuses a change once the machines use another Profile. */
+  #reply;
+  #at = 0;
+  constructor(context, account, places) {
     this.context = context;
     this.account = account;
+    this.places = places;
   }
   async read() {
-    return this.#shown(await this.#ask({ op: "list" }));
+    return this.#shown(await this.#ask({ op: "list", ...this.#where }));
+  }
+  async go(place) {
+    const before = this.#at;
+    this.#at = place;
+    try {
+      return await this.read();
+    } catch (error) {
+      this.#at = before;
+      throw error;
+    }
   }
   async turn(row) {
-    const on = !row.on;
+    const { items, profile } = this.#reply;
+    const item = items.find(({ id }) => id === row.id);
+    const wider = this.#widerOf(item);
+    if (!item.on && wider !== void 0) {
+      const said = `${row.name} is on from ${wider}. Turn it off there.`;
+      return { now: this.#shown(this.#reply), said };
+    }
+    const on = !item.on;
     try {
-      const profileId = this.#profile.id;
-      const reply = await this.#ask({ op: "turn", profileId, itemId: row.id, on });
-      return { now: this.#shown(reply), said: became(row, on, reply) };
+      const reply = await this.#ask({
+        op: "turn",
+        ...this.#where,
+        profileId: profile.id,
+        itemId: row.id,
+        on
+      });
+      return { now: this.#shown(reply), said: this.#became(row, on, reply) };
     } catch (error) {
       if (!(error instanceof ServerRefusal) || error.code !== "profile_changed")
         throw error;
       const now = await this.read();
-      return { now, said: `Your machines use ${this.#profile.name} now. This is what it holds.` };
+      const { name } = this.#reply.profile;
+      return { now, said: `Your machines use ${name} now. This is what it holds.` };
     }
   }
   open(row) {
-    return openCatalog(this.context, row && openAtFragment({ itemId: row.id }));
+    const place = this.places[this.#at];
+    return openCatalog(this.context, { place, ...row === void 0 ? {} : { itemId: row.id } });
+  }
+  get #where() {
+    const place = this.places[this.#at];
+    return place === "everywhere" ? {} : { place };
   }
   #ask(call) {
     const { api, signIn } = this.context;
     return signIn.use((accessToken) => api.items(accessToken, call));
   }
-  #shown({ items, profile }) {
-    this.#profile = profile;
+  #shown(reply) {
+    this.#reply = reply;
+    const names = this.places.map((place) => isProject(place) ? `${lastPartOf(place)} (this folder)` : this.#nameOf(place));
     return {
-      head: `${profile.name} · ${this.context.machineLabel} · signed in as ${this.account}`,
-      rows: items.map(({ description, id, name, on }) => ({ id, name, on, about: description })),
+      head: `${this.context.machineLabel} · signed in as ${this.account}`,
+      places: { names, at: this.#at },
+      rows: reply.items.map((item) => {
+        const { description, id, name, on } = item;
+        const wider = on ? void 0 : this.#widerOf(item);
+        const about = wider === void 0 ? description : `from ${wider} · ${description}`;
+        return { id, name, on: on || wider !== void 0, about };
+      }),
       none: "Your catalog is empty."
     };
   }
-}
-function became(row, on, { items }) {
-  const item = items.find(({ id }) => id === row.id);
-  if (item === void 0)
-    return `${row.name} is not in your catalog any more.`;
-  return item.on && !on ? `${row.name} stays on, needed by ${listed(item.broughtBy)}.` : `${row.name} is ${item.on ? "on" : "off"}.`;
+  #nameOf(place) {
+    if (place === "everywhere")
+      return this.#reply.profile.name;
+    return isProject(place) ? lastPartOf(place) : harnessName(harnessOf(place));
+  }
+  #widerOf({ from = [] }) {
+    return from.length === 0 ? void 0 : listed(from.map((place) => this.#nameOf(place)));
+  }
+  #became(row, on, { items }) {
+    const item = items.find(({ id }) => id === row.id);
+    if (item === void 0)
+      return `${row.name} is not in your catalog any more.`;
+    if (item.on && !on)
+      return `${row.name} stays on, needed by ${listed(item.broughtBy)}.`;
+    const wider = this.#widerOf(item);
+    if (!on && wider !== void 0)
+      return `${row.name} stays on, from ${wider}.`;
+    return `${row.name} is ${on ? "on" : "off"}.`;
+  }
 }
 class OwnSkillSwitches {
   context;
