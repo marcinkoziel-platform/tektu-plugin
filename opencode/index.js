@@ -8,17 +8,17 @@ const commands = [
   {
     "name": "tektu:open",
     "description": "Open your Tektu catalog. It also brings this machine up to date, or signs it in.",
-    "text": "Call `tektu_open` on the `tektu` MCP server.\nThen tell me in one or two sentences what it answered, with any address and any code in it word for word. Do nothing else.\n\nIf you have no such tool, tell me that Tektu's program did not start here, and that it needs\nNode.js 20 or later.\n"
+    "text": "Call `tektu_open` on the `tektu` MCP server.\nThen tell me in one or two sentences what it answered, with any address and any code in it word for word. Do nothing else.\n\nIf you have no such tool, tell me that Tektu's program did not start in this chat, and that you\ncannot see why. Add that a new chat starts it again, and that it needs Node.js 20 or later.\n"
   },
   {
     "name": "tektu:share",
     "description": "Have your own skills in every harness on this machine, without an account. Say stop to end it.",
-    "text": "Call `tektu_share` on the `tektu` MCP server, with `stop` only if I ask to stop.\nThen tell me in one or two sentences what it answered, with any address and any code in it word for word. Do nothing else.\n\nIf you have no such tool, tell me that Tektu's program did not start here, and that it needs\nNode.js 20 or later.\n"
+    "text": "Call `tektu_share` on the `tektu` MCP server, with `stop` only if I ask to stop.\nThen tell me in one or two sentences what it answered, with any address and any code in it word for word. Do nothing else.\n\nIf you have no such tool, tell me that Tektu's program did not start in this chat, and that you\ncannot see why. Add that a new chat starts it again, and that it needs Node.js 20 or later.\n"
   },
   {
     "name": "tektu:use",
     "description": "Use an item that is on in this project or chat, by its name, or see what is on here.",
-    "text": "Call `tektu_use` on the `tektu` MCP server, with the name that I give, if any.\nThen follow what it says. If it lists items instead, show me the list and ask me which one.\n\nIf you have no such tool, tell me that Tektu's program did not start here, and that it needs\nNode.js 20 or later.\n"
+    "text": "Call `tektu_use` on the `tektu` MCP server, with the name that I give, if any.\nThen follow what it says. If it lists items instead, show me the list and ask me which one.\n\nIf you have no such tool, tell me that Tektu's program did not start in this chat, and that you\ncannot see why. Add that a new chat starts it again, and that it needs Node.js 20 or later.\n"
   }
 ];
 // Direct, and not through OpenCode's Code Mode, so a model sees each tool by the name Tektu says.
