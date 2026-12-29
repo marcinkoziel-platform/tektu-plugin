@@ -9083,7 +9083,8 @@ const ChosenEditSchema = object({ itemId: EditedItemSchema.shape.itemId, choice:
 const MACHINE_SKILL_LIMIT = 256;
 const WhySchema = string().min(1).max(512);
 const FolderNameSchema = string().min(1).max(255);
-const FoldersSchema = array(string().min(1).max(1024)).min(1).max(32);
+const FolderPathSchema = string().min(1).max(1024);
+const FoldersSchema = array(FolderPathSchema).min(1).max(32);
 const LeftBySchema = object({
   server: string().min(1).max(255),
   itemId: string().min(1).max(256),
@@ -9122,6 +9123,21 @@ const SkillPutAsideSchema = object({
   harnesses: array(HarnessIdSchema$1).optional()
 });
 const isDeletedThere = ({ itemId }) => itemId === void 0;
+const MACHINE_FOLDER_LIMIT = 32;
+const MachineFolderSchema = object({
+  path: FolderPathSchema,
+  /** What made it one in use: it is its harness's usual one, or a chat ran there. */
+  origin: _enum(["usual", "chat"]).optional().catch(void 0),
+  /** The folders with skills that its harness finds from here, in it or not. */
+  looksIn: array(FolderPathSchema).max(16),
+  /** How many of Tektu's files are in it. */
+  files: number().int().nonnegative().optional(),
+  /** What stopped Tektu there. */
+  problem: WhySchema.optional()
+});
+const FolderShownSchema = MachineFolderSchema.extend({
+  ownSkills: number().int().nonnegative().optional()
+});
 const PLUGIN_BUILD_HEADER = "tektu-plugin-build";
 const PLUGIN_BUILD_FILE = "plugin-build";
 const PluginBuildSchema = string().regex(/^[0-9a-f]{64}$/u);
@@ -9485,7 +9501,9 @@ object({
   /** The skills this harness finds that are not of this Tektu. An earlier CLI does not say. */
   found: array(FoundSkillSchema).max(MACHINE_SKILL_LIMIT).optional(),
   /** The skills that were put aside on the machine, the last one first. */
-  putAside: array(SkillPutAsideSchema).max(MACHINE_SKILL_LIMIT).optional()
+  putAside: array(SkillPutAsideSchema).max(MACHINE_SKILL_LIMIT).optional(),
+  /** The folders that this harness uses there, the usual one first. An earlier CLI does not say. */
+  folders: array(MachineFolderSchema).max(MACHINE_FOLDER_LIMIT).optional()
 });
 object({
   revision: string().min(1).max(256),
@@ -9497,6 +9515,7 @@ object({
   /** How many it found beside those, for which there was no room. */
   foundMore: number().int().positive().optional(),
   putAside: array(SkillPutAsideSchema).max(MACHINE_SKILL_LIMIT).optional(),
+  folders: array(FolderShownSchema).max(MACHINE_FOLDER_LIMIT).optional(),
   outdatedPlugin: OutdatedPluginSchema.optional()
 });
 const SyncReportReplySchema = object({
@@ -9512,6 +9531,7 @@ const PLUGIN_BEHIND_AFTER_MS = 3 * DAY_MS;
 const MACHINE_STATES = [
   "not-syncing",
   "plugin-behind",
+  "folder-stopped",
   "not-synced-yet",
   "sync-pending",
   "up-to-date",
@@ -9538,6 +9558,8 @@ function stateOf(facts, since, now) {
     return "not-syncing";
   if (pluginBehind)
     return "plugin-behind";
+  if (facts.folderStopped === true)
+    return "folder-stopped";
   if (!synced)
     return "not-synced-yet";
   return facts.holdsLatest ? "up-to-date" : "sync-pending";
@@ -9981,7 +10003,9 @@ const MachineHarnessSchema = object({
   /** The items whose files the person changed there. */
   edited: array(EditedItemSchema).max(EDITED_ITEM_LIMIT),
   /** How many skills it finds that are not of this Tektu. Absent until its plugin has said so. */
-  ownSkills: number().int().nonnegative().optional()
+  ownSkills: number().int().nonnegative().optional(),
+  /** The folders that it uses there, the usual one first. Absent until its plugin has said so. */
+  folders: array(FolderShownSchema).max(MACHINE_FOLDER_LIMIT).optional()
 }).strict();
 const MachineRefSchema = OpaqueIdSchema;
 const MachineSchema = object({
@@ -11456,7 +11480,7 @@ export {
   commandAvailable as Z,
   _endsWith as _,
   spokenNode as a,
-  addressOf as a$,
+  runningChatsFolder as a$,
   DEVICE_CODE_GRANT as a0,
   TOKEN_EXCHANGE_GRANT as a1,
   MACHINE_CLIENT_ID as a2,
@@ -11484,16 +11508,16 @@ export {
   SKILL_FILE_LIMITS as aO,
   mayBeSecret as aP,
   pathIn as aQ,
-  placeOfChat as aR,
-  chatIn as aS,
-  listed as aT,
-  CHAT_TOOLS as aU,
-  TektuError as aV,
-  FROM_THE_ITEM as aW,
-  SkillHeaderSchema as aX,
-  MACHINE_SKILL_LIMIT as aY,
-  passesBy as aZ,
-  runningChatsFolder as a_,
+  MACHINE_FOLDER_LIMIT as aR,
+  placeOfChat as aS,
+  chatIn as aT,
+  listed as aU,
+  CHAT_TOOLS as aV,
+  TektuError as aW,
+  FROM_THE_ITEM as aX,
+  SkillHeaderSchema as aY,
+  MACHINE_SKILL_LIMIT as aZ,
+  passesBy as a_,
   SyncReportReplySchema as aa,
   SourceReadToolResponseSchema as ab,
   PLUGIN_BUILD_HEADER as ac,
@@ -11521,23 +11545,24 @@ export {
   SandboxGuard as ay,
   CLI_VERSION as az,
   answerHook as b,
-  projectIn as b0,
-  projectOf as b1,
-  ensureWritable as b2,
-  showInBrowser as b3,
-  machineReadFailureSentence as b4,
-  placeOfCommand as b5,
-  COMMAND_PLACEHOLDER as b6,
-  isProject as b7,
-  lastPartOf as b8,
-  harnessOf as b9,
-  isDeletedThere as ba,
-  offerOf as bb,
-  commandWord as bc,
-  harnessOfClient as bd,
-  startedAs as be,
-  chatIdOf as bf,
-  noteRunningChat as bg,
+  addressOf as b0,
+  projectIn as b1,
+  projectOf as b2,
+  ensureWritable as b3,
+  showInBrowser as b4,
+  machineReadFailureSentence as b5,
+  placeOfCommand as b6,
+  COMMAND_PLACEHOLDER as b7,
+  isProject as b8,
+  lastPartOf as b9,
+  harnessOf as ba,
+  isDeletedThere as bb,
+  offerOf as bc,
+  commandWord as bd,
+  harnessOfClient as be,
+  startedAs as bf,
+  chatIdOf as bg,
+  noteRunningChat as bh,
   _gt as c,
   _gte as d,
   _includes as e,

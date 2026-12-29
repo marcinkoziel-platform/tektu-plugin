@@ -1,4 +1,4 @@
-import { _ as _endsWith, c as _gt, d as _gte, e as _includes, f as _length, g as _lowercase, i as _lt, j as _lte, k as _maxLength, l as _maxSize, o as _mime, p as _minLength, q as _minSize, v as _multipleOf, w as _negative, x as _nonnegative, y as _nonpositive, z as _normalize, A as _overwrite, B as _positive, D as _properties, E as _property, F as _regex, G as _size, H as _slugify, I as _startsWith, J as _toLowerCase, K as _toUpperCase, M as _trim, N as _uppercase, O as _schemas, P as _iso, Q as assignProp, R as isPlainObject, S as globalRegistry, T as isPlainRecord, U as pluginUpdate, V as openCommand, W as CatalogItemIdSchema, X as writeIfAbsent, Y as writeAtomically, Z as commandAvailable, $ as MachineIdSchema, a0 as DEVICE_CODE_GRANT, a1 as TOKEN_EXCHANGE_GRANT, a2 as MACHINE_CLIENT_ID, a3 as SyncPlanSchema, a4 as FILES_ASKED_LIMIT, a5 as FilesReplySchema, a6 as VERSION_WAIT_LIMIT_MS, a7 as MachineVersionSchema, a8 as MachineSkillsReplySchema, a9 as MachineItemsReplySchema, aa as SyncReportReplySchema, ab as SourceReadToolResponseSchema, ac as PLUGIN_BUILD_HEADER, ad as VariableNameSchema, ae as isHarnessId, af as refusedVariableName, ag as SyncPlanVariableSchema, ah as PrerequisiteProbeSchema, ai as SCOPE_RANK, aj as gitProgram, ak as SOURCE_READ_LIMITS, al as importerManifests, am as importerEntries, an as importerSkillFiles, ao as errnoOf, ap as refusedCall, aq as placesOf, u as usualHome, ar as userHome, as as HARNESS_IDS, m as movedHome, at as homeOfPlugin, au as readPluginBuild, av as PLUGIN_BUILD_FILE, aw as machineHealth, ax as HarnessLayout, ay as SandboxGuard, t as tektuFolderOf, az as CLI_VERSION, aA as RUN_AGAIN_OUTSIDE, a as spokenNode, aB as CLI_PROXY_NODE_FLOOR, aC as spoken, aD as sandboxSettings, aE as harnessName, aF as within, aG as shareCommand, aH as HARNESS_CHOICE, aI as HOME_VARIABLES, aJ as contentHash, aK as SKILL_TEXT, aL as isProgram, aM as SkillFilesSchema, aN as isLeftBehind, aO as SKILL_FILE_LIMITS, aP as mayBeSecret, aQ as pathIn$1, aR as placeOfChat, aS as chatIn, aT as listed, aU as CHAT_TOOLS, aV as TektuError, aW as FROM_THE_ITEM, aX as SkillHeaderSchema, aY as MACHINE_SKILL_LIMIT, aZ as passesBy, a_ as runningChatsFolder, a$ as addressOf, b0 as projectIn, b1 as projectOf, b2 as ensureWritable, b3 as showInBrowser, b4 as machineReadFailureSentence, b5 as placeOfCommand, b6 as COMMAND_PLACEHOLDER, b7 as isProject, b8 as lastPartOf, b9 as harnessOf, ba as isDeletedThere, bb as offerOf, h as hasStartHook, bc as commandWord, L as LocalServer, bd as harnessOfClient, be as startedAs, bf as chatIdOf, b as answerHook, bg as noteRunningChat } from "./shared.mjs";
+import { _ as _endsWith, c as _gt, d as _gte, e as _includes, f as _length, g as _lowercase, i as _lt, j as _lte, k as _maxLength, l as _maxSize, o as _mime, p as _minLength, q as _minSize, v as _multipleOf, w as _negative, x as _nonnegative, y as _nonpositive, z as _normalize, A as _overwrite, B as _positive, D as _properties, E as _property, F as _regex, G as _size, H as _slugify, I as _startsWith, J as _toLowerCase, K as _toUpperCase, M as _trim, N as _uppercase, O as _schemas, P as _iso, Q as assignProp, R as isPlainObject, S as globalRegistry, T as isPlainRecord, U as pluginUpdate, V as openCommand, W as CatalogItemIdSchema, X as writeIfAbsent, Y as writeAtomically, Z as commandAvailable, $ as MachineIdSchema, a0 as DEVICE_CODE_GRANT, a1 as TOKEN_EXCHANGE_GRANT, a2 as MACHINE_CLIENT_ID, a3 as SyncPlanSchema, a4 as FILES_ASKED_LIMIT, a5 as FilesReplySchema, a6 as VERSION_WAIT_LIMIT_MS, a7 as MachineVersionSchema, a8 as MachineSkillsReplySchema, a9 as MachineItemsReplySchema, aa as SyncReportReplySchema, ab as SourceReadToolResponseSchema, ac as PLUGIN_BUILD_HEADER, ad as VariableNameSchema, ae as isHarnessId, af as refusedVariableName, ag as SyncPlanVariableSchema, ah as PrerequisiteProbeSchema, ai as SCOPE_RANK, aj as gitProgram, ak as SOURCE_READ_LIMITS, al as importerManifests, am as importerEntries, an as importerSkillFiles, ao as errnoOf, ap as refusedCall, aq as placesOf, u as usualHome, ar as userHome, as as HARNESS_IDS, m as movedHome, at as homeOfPlugin, au as readPluginBuild, av as PLUGIN_BUILD_FILE, aw as machineHealth, ax as HarnessLayout, ay as SandboxGuard, t as tektuFolderOf, az as CLI_VERSION, aA as RUN_AGAIN_OUTSIDE, a as spokenNode, aB as CLI_PROXY_NODE_FLOOR, aC as spoken, aD as sandboxSettings, aE as harnessName, aF as within, aG as shareCommand, aH as HARNESS_CHOICE, aI as HOME_VARIABLES, aJ as contentHash, aK as SKILL_TEXT, aL as isProgram, aM as SkillFilesSchema, aN as isLeftBehind, aO as SKILL_FILE_LIMITS, aP as mayBeSecret, aQ as pathIn$1, aR as MACHINE_FOLDER_LIMIT, aS as placeOfChat, aT as chatIn, aU as listed, aV as CHAT_TOOLS, aW as TektuError, aX as FROM_THE_ITEM, aY as SkillHeaderSchema, aZ as MACHINE_SKILL_LIMIT, a_ as passesBy, a$ as runningChatsFolder, b0 as addressOf, b1 as projectIn, b2 as projectOf, b3 as ensureWritable, b4 as showInBrowser, b5 as machineReadFailureSentence, b6 as placeOfCommand, b7 as COMMAND_PLACEHOLDER, b8 as isProject, b9 as lastPartOf, ba as harnessOf, bb as isDeletedThere, bc as offerOf, h as hasStartHook, bd as commandWord, L as LocalServer, be as harnessOfClient, bf as startedAs, bg as chatIdOf, b as answerHook, bh as noteRunningChat } from "./shared.mjs";
 import { homedir, hostname, constants as constants$1 } from "node:os";
 import { join, isAbsolute, dirname, resolve, delimiter, relative, basename, parse, sep } from "node:path";
 import { execFile, spawn } from "node:child_process";
@@ -984,6 +984,12 @@ const WORDS = {
     label: "Needs you",
     since: (elapsed2) => `its plugin is old, ${lastSync(elapsed2)}`,
     next: (harness) => `${pluginUpdate(harness)} Then start a new chat.`,
+    needsYou: true
+  },
+  "folder-stopped": {
+    label: "Needs you",
+    since: lastSync,
+    next: () => "Tektu could not write in one of its folders. The machine's page in the catalog has it under Harnesses, with why.",
     needsYou: true
   },
   "not-synced-yet": {
@@ -2288,6 +2294,8 @@ function isRunning(pid) {
 class HarnessFolder {
   harnessId;
   path;
+  /** Whether its harness uses it unless something says otherwise. */
+  isUsual;
   /** Names what Tektu keeps for this folder. The usual one has the name that its harness has. */
   key;
   /** The folders that a sync writes in, by the ids that plans have for them. */
@@ -2307,8 +2315,8 @@ class HarnessFolder {
     this.skills = [Object.values(roots)[0], ...alsoFinds].map(at);
     this.commands = commands === void 0 ? [] : [at(commands)];
     this.formerSkills = formerSkills && at(formerSkills);
-    const isUsual = path === usualHome(harnessId, env);
-    this.key = isUsual ? harnessId : `${harnessId}@${hashOf(path)}`;
+    this.isUsual = path === usualHome(harnessId, env);
+    this.key = this.isUsual ? harnessId : `${harnessId}@${hashOf(path)}`;
   }
   static usual(harnessId, env) {
     return new HarnessFolder(harnessId, usualHome(harnessId, env), env);
@@ -3098,7 +3106,7 @@ class ErrorFormatter {
     return folder === void 0 ? void 0 : { what: `write \`${spoken(folder.folder, where.env)}\``, why: folder.holds, errno };
   }
 }
-const COMMANDS = [
+const COMMANDS$1 = [
   "sync",
   "login",
   "status",
@@ -3128,7 +3136,7 @@ const FLAGS = {
 };
 const NO_COMMAND = "no command was given.";
 const misunderstood = (problem) => ({ kind: "misunderstood", problem });
-const isCommand$1 = (word) => COMMANDS.includes(word);
+const isCommand$1 = (word) => COMMANDS$1.includes(word);
 const isFlag = (name) => Object.hasOwn(FLAGS, name);
 class UsageParser {
   /**
@@ -4095,12 +4103,13 @@ function inEveryFolder({ outcomes }) {
   const files = first.files.filter((file) => !left.has(fileKey(file)));
   return { files, conflicts: [...left.values()] };
 }
+const firstError = ([first]) => first?.[1];
 class EveryFolder {
   context;
   folders;
   /** Those that nothing stopped it in yet. */
   #going;
-  #stopped;
+  #stopped = [];
   constructor(context, folders) {
     this.context = context;
     this.folders = folders;
@@ -4125,11 +4134,13 @@ class EveryFolder {
         done.push([its.folder, await work(its)]);
         going.push(its);
       } catch (error) {
-        this.#stopped ??= error;
+        if (error instanceof LockLost)
+          throw error;
+        this.#stopped.push([its.folder, error]);
       }
     }
     if (going.length === 0)
-      throw this.#stopped;
+      throw firstError(this.#stopped);
     this.#going = going;
     return done;
   }
@@ -4146,6 +4157,24 @@ class EveryFolder {
       folderFiles: lists.flatMap(({ folderFiles }) => folderFiles)
     };
   }
+}
+const LOOKS_IN_LIMIT = 16;
+function foldersSaid(folders, { outcomes, stopped }, { env, looksIn }) {
+  const files = new Map(outcomes.map(([{ key }, outcome]) => [key, outcome.files.length]));
+  const errors2 = new Map(stopped.map(([{ key }, error]) => [key, error]));
+  return folders.slice(0, MACHINE_FOLDER_LIMIT).map(({ isUsual, key, path }) => ({
+    path: spoken(path, env),
+    origin: isUsual ? "usual" : "chat",
+    looksIn: (looksIn.get(key) ?? []).slice(0, LOOKS_IN_LIMIT).map((each) => spoken(each, env)),
+    ...files.has(key) && { files: files.get(key) },
+    ...errors2.has(key) && { problem: whyStopped(errors2.get(key)) }
+  }));
+}
+function whyStopped(error) {
+  const code = errnoOf(error)?.code;
+  if (code !== void 0)
+    return `Tektu could not write there (${code}).`;
+  return error instanceof Error ? error.message.slice(0, 512) : "Something stopped Tektu there.";
 }
 const TURNS = 5;
 function wholeItems({ files, folderFiles = [] }, { conflicts }) {
@@ -4194,7 +4223,7 @@ class SyncEngine {
   }
   /** Execute one complete sync cycle for this harness. */
   async sync(run2) {
-    const { effects, hook, skills, syncedBy } = run2;
+    const { effects, folders, hook, looksIn, skills, syncedBy } = run2;
     await this.context.syncRecord.tried();
     const { plan, ...done } = await this.#bring(run2);
     const { outcomes, stopped } = done;
@@ -4204,15 +4233,18 @@ class SyncEngine {
     const checks = plan.checks ?? [];
     const results = await EnvironmentResolver.runChecks(checks, effects, await this.context.envResolver.suppliedFor(checks, applied));
     const inChat = hook !== void 0 && await this.context.layout.deliverToChat(hook.envFile, applied);
-    if (stopped !== void 0)
-      throw stopped;
     const ran = { plan, files, results, secrets };
     const report = {
       ...await this.#reportOf(ran),
       ...syncedBy && { syncedBy },
-      ...skills
+      ...skills,
+      ...looksIn && {
+        folders: foldersSaid(folders, done, { env: this.context.env, looksIn })
+      }
     };
     const { outdatedPluginSince } = await this.context.signIn.use((access2) => this.context.api.syncReport(access2, report));
+    if (stopped.length > 0)
+      throw firstError(stopped);
     await this.context.syncRecord.synced(files.conflicts.length, outdatedPluginSince);
     const kept = chosenAs(plan, "mine");
     const total2 = (count) => outcomes.reduce((sum, [, outcome]) => sum + outcome[count], 0);
@@ -4247,8 +4279,8 @@ class SyncEngine {
       const cleared = await its.bringTo({ files: [] }, /* @__PURE__ */ new Map(), still);
       if (cleared.lacking !== void 0)
         throw new Error("nothing is to be fetched for no files");
-      if (cleared.stopped !== void 0)
-        throw cleared.stopped;
+      if (cleared.stopped.length > 0)
+        throw firstError(cleared.stopped);
       const kept = [layout.launcherPath(), envResolver.variablesPath(), envResolver.checksPath()];
       for (const path of kept)
         await rm(path, { force: true });
@@ -11938,6 +11970,17 @@ class OwnSkills {
     const places = await skillPlaces(await this.#folders.list());
     return places.filter(({ name }) => !name.startsWith("tektu-"));
   }
+  /** Where the harnesses here find skills and commands, by the folder of theirs that leads there. */
+  async looksIn() {
+    const folders = await this.#folders.list();
+    const all = await Promise.all([byRealPath(folders, SKILLS), byRealPath(folders, COMMANDS)]);
+    const byKey = /* @__PURE__ */ new Map();
+    for (const { finders, folder } of all.flatMap((places) => [...places.values()])) {
+      for (const { key } of finders)
+        byKey.set(key, [...byKey.get(key) ?? [], folder]);
+    }
+    return byKey;
+  }
   /** Without what a Tektu wrote that is signed in here, which looks after its own. */
   async #withoutSignedIn(places) {
     const { server, store } = this.context;
@@ -11950,8 +11993,10 @@ class OwnSkills {
     return places.filter(({ wrote }) => wrote === void 0 || !signedIn.get(wrote.server));
   }
 }
-const skillPlaces = (folders) => placesIn(folders, ({ skills }) => skills, skillsIn);
-const commandPlaces = (folders) => placesIn(folders, ({ commands }) => commands, commandsIn, "when-asked");
+const SKILLS = ({ skills }) => skills;
+const COMMANDS = ({ commands }) => commands;
+const skillPlaces = (folders) => placesIn(folders, SKILLS, skillsIn);
+const commandPlaces = (folders) => placesIn(folders, COMMANDS, commandsIn, "when-asked");
 async function placesIn(folders, looksIn, those, starts) {
   const places = [];
   for (const [real, { finders, folder }] of await byRealPath(folders, looksIn)) {
@@ -12032,13 +12077,15 @@ class Machine {
     const effects = EnvironmentResolver.nodeProbeEffects(this.context.env);
     const folderFiles = new FolderFiles(this.context, hook && HOOK_FILES_MS);
     const run2 = { effects, folderFiles };
-    const [found, putAside] = await Promise.all([
+    const [found, looksIn, putAside] = await Promise.all([
       this.#own.list().catch(() => void 0),
+      this.#own.looksIn().catch(() => void 0),
       this.#originals.skills().catch(() => void 0)
     ]);
     const ended = await Promise.allSettled(harnesses.map((harnessId) => new SyncEngine(this.context.with({ harnessId })).sync({
       ...run2,
       folders: folders.filter((folder) => folder.harnessId === harnessId),
+      looksIn,
       ...harnessId === running ? { hook } : { syncedBy: running },
       skills: {
         ...found && { found: foundBy(harnessId, found, this.context.env) },
