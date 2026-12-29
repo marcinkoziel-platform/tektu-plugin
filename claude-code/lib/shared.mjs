@@ -9127,8 +9127,11 @@ const MACHINE_FOLDER_LIMIT = 32;
 const FolderUseSchema = _enum(["items", "skills", "none"]);
 const MachineFolderSchema = object({
   path: FolderPathSchema,
-  /** What made it one in use: it is its harness's usual one, a chat ran there, or its person said so. */
-  origin: _enum(["usual", "chat", "person"]).optional().catch(void 0),
+  /**
+   * Why it is one: it is its harness's usual one, a chat ran there, the harness's settings have it look
+   * there, it is named like the usual one and has skills, or its person said so.
+   */
+  origin: _enum(["usual", "chat", "settings", "alike", "person"]).optional().catch(void 0),
   /** An earlier CLI does not say it, and uses each for all. */
   use: FolderUseSchema.optional().catch(void 0),
   /** Its person chose it, and it is not there now. */
@@ -11392,7 +11395,12 @@ const PROGRAMS = {
     home: ".copilot",
     movedBy: [{ variable: "COPILOT_HOME" }],
     roots: SKILLS,
-    alsoFinds: [AGENT_SKILLS]
+    alsoFinds: [AGENT_SKILLS],
+    names: {
+      files: ["settings.json"],
+      inSettings: ({ skillDirectories }) => skillDirectories,
+      variable: "COPILOT_SKILLS_DIRS"
+    }
   },
   cursor: {
     home: ".cursor",
@@ -11400,9 +11408,19 @@ const PROGRAMS = {
     // The last two for as long as it has other programs' settings on, as it comes.
     alsoFinds: [AGENT_SKILLS, CLAUDE_SKILLS, CODEX_SKILLS],
     commands: { under: "user-home", path: join(".claude", "commands") },
+    needsItsOwn: true,
     passesBy: ({ text }) => text.includes(NOT_FOR_CURSOR)
   },
-  antigravity: { home: join(".gemini", "config"), roots: SKILLS },
+  antigravity: {
+    home: join(".gemini", "config"),
+    roots: SKILLS,
+    alsoFinds: [AGENT_SKILLS],
+    names: {
+      files: ["skills.json"],
+      inSettings: ({ entries }) => Array.isArray(entries) && entries.map((entry) => entry?.path),
+      fromItsFolder: true
+    }
+  },
   opencode: {
     home: join(".config", "opencode"),
     movedBy: [
@@ -11411,6 +11429,10 @@ const PROGRAMS = {
     ],
     roots: SKILLS,
     alsoFinds: [CLAUDE_SKILLS, AGENT_SKILLS],
+    names: {
+      files: ["opencode.json", "opencode.jsonc"],
+      inSettings: ({ skills }) => skills?.paths
+    },
     // What its plugin hides (`OpenCodeAdapter.ts`).
     passesBy: ({ folder }) => /[\\/]\.(?:claude|agents)[\\/]skills[\\/]tektu-/u.test(folder)
   }
@@ -11435,6 +11457,7 @@ function hasStartHook(value) {
 }
 const HOME_VARIABLES = Object.values(PROGRAMS).flatMap(({ movedBy = [] }) => movedBy.map(({ variable }) => variable));
 const placesOf = (harnessId) => PROGRAMS[harnessId];
+const namesFoldersIn = (harnessId) => PROGRAMS[harnessId].names;
 function answerHook(harnessId, context, notices, out = process) {
   const { answer, showsWarnings } = HOOKS[harnessId];
   out.stdout.write(`${JSON.stringify(answer(context, notices))}
@@ -11465,6 +11488,10 @@ function startedAs(harnessId, env) {
   const its = { ...env, TEKTU_HARNESS: harnessId };
   const file2 = join(dirname(env.TEKTU_COMMAND ?? ""), harnessId);
   return env.TEKTU_COMMAND && existsSync(file2) ? { ...its, TEKTU_COMMAND: file2 } : its;
+}
+function goesBefore(harnessId, other) {
+  const turn = (id) => PROGRAMS[id].needsItsOwn ? -1 : HARNESS_IDS.indexOf(id);
+  return turn(harnessId) < turn(other);
 }
 const passesBy = (harnessId, skill) => PROGRAMS[harnessId].passesBy?.(skill) ?? false;
 function tektuFolderOf(env) {
@@ -11500,7 +11527,7 @@ export {
   commandAvailable as Z,
   _endsWith as _,
   spokenNode as a,
-  MACHINE_SKILL_LIMIT as a$,
+  FROM_THE_ITEM as a$,
   DEVICE_CODE_GRANT as a0,
   TOKEN_EXCHANGE_GRANT as a1,
   MACHINE_CLIENT_ID as a2,
@@ -11511,33 +11538,33 @@ export {
   MachineVersionSchema as a7,
   MachineSkillsReplySchema as a8,
   MachineItemsReplySchema as a9,
-  PLUGIN_BUILD_FILE as aA,
-  machineHealth as aB,
-  HarnessLayout as aC,
-  SandboxGuard as aD,
-  CLI_VERSION as aE,
-  RUN_AGAIN_OUTSIDE as aF,
-  CLI_PROXY_NODE_FLOOR as aG,
-  sandboxSettings as aH,
-  shareCommand as aI,
-  HARNESS_CHOICE as aJ,
-  HOME_VARIABLES as aK,
-  contentHash as aL,
-  SKILL_TEXT as aM,
-  isProgram as aN,
-  SkillFilesSchema as aO,
-  isLeftBehind as aP,
-  SKILL_FILE_LIMITS as aQ,
-  mayBeSecret as aR,
-  pathIn as aS,
-  MACHINE_FOLDER_LIMIT as aT,
-  placeOfChat as aU,
-  chatIn as aV,
-  listed as aW,
-  CHAT_TOOLS as aX,
-  TektuError as aY,
-  FROM_THE_ITEM as aZ,
-  SkillHeaderSchema as a_,
+  mayBeSecret as aA,
+  pathIn as aB,
+  namesFoldersIn as aC,
+  absolute as aD,
+  goesBefore as aE,
+  within as aF,
+  spoken as aG,
+  harnessName as aH,
+  homeOfPlugin as aI,
+  readPluginBuild as aJ,
+  PLUGIN_BUILD_FILE as aK,
+  machineHealth as aL,
+  HarnessLayout as aM,
+  SandboxGuard as aN,
+  CLI_VERSION as aO,
+  RUN_AGAIN_OUTSIDE as aP,
+  CLI_PROXY_NODE_FLOOR as aQ,
+  sandboxSettings as aR,
+  shareCommand as aS,
+  HARNESS_CHOICE as aT,
+  HOME_VARIABLES as aU,
+  MACHINE_FOLDER_LIMIT as aV,
+  placeOfChat as aW,
+  chatIn as aX,
+  listed as aY,
+  CHAT_TOOLS as aZ,
+  TektuError as a_,
   SyncReportReplySchema as aa,
   SourceReadToolResponseSchema as ab,
   PLUGIN_BUILD_HEADER as ac,
@@ -11558,33 +11585,35 @@ export {
   userHome as ar,
   HARNESS_IDS as as,
   FolderUseSchema as at,
-  absolute as au,
-  within as av,
-  spoken as aw,
-  harnessName as ax,
-  homeOfPlugin as ay,
-  readPluginBuild as az,
+  SKILL_TEXT as au,
+  isProgram as av,
+  contentHash as aw,
+  SkillFilesSchema as ax,
+  isLeftBehind as ay,
+  SKILL_FILE_LIMITS as az,
   answerHook as b,
-  passesBy as b0,
-  runningChatsFolder as b1,
-  addressOf as b2,
-  projectIn as b3,
-  projectOf as b4,
-  ensureWritable as b5,
-  showInBrowser as b6,
-  machineReadFailureSentence as b7,
-  placeOfCommand as b8,
-  COMMAND_PLACEHOLDER as b9,
-  isProject as ba,
-  lastPartOf as bb,
-  harnessOf as bc,
-  isDeletedThere as bd,
-  offerOf as be,
-  commandWord as bf,
-  harnessOfClient as bg,
-  startedAs as bh,
-  chatIdOf as bi,
-  noteRunningChat as bj,
+  SkillHeaderSchema as b0,
+  MACHINE_SKILL_LIMIT as b1,
+  passesBy as b2,
+  runningChatsFolder as b3,
+  addressOf as b4,
+  projectIn as b5,
+  projectOf as b6,
+  ensureWritable as b7,
+  showInBrowser as b8,
+  machineReadFailureSentence as b9,
+  placeOfCommand as ba,
+  COMMAND_PLACEHOLDER as bb,
+  isProject as bc,
+  lastPartOf as bd,
+  harnessOf as be,
+  isDeletedThere as bf,
+  offerOf as bg,
+  commandWord as bh,
+  harnessOfClient as bi,
+  startedAs as bj,
+  chatIdOf as bk,
+  noteRunningChat as bl,
   _gt as c,
   _gte as d,
   _includes as e,
