@@ -9124,10 +9124,15 @@ const SkillPutAsideSchema = object({
 });
 const isDeletedThere = ({ itemId }) => itemId === void 0;
 const MACHINE_FOLDER_LIMIT = 32;
+const FolderUseSchema = _enum(["items", "skills", "none"]);
 const MachineFolderSchema = object({
   path: FolderPathSchema,
-  /** What made it one in use: it is its harness's usual one, or a chat ran there. */
-  origin: _enum(["usual", "chat"]).optional().catch(void 0),
+  /** What made it one in use: it is its harness's usual one, a chat ran there, or its person said so. */
+  origin: _enum(["usual", "chat", "person"]).optional().catch(void 0),
+  /** An earlier CLI does not say it, and uses each for all. */
+  use: FolderUseSchema.optional().catch(void 0),
+  /** Its person chose it, and it is not there now. */
+  missing: literal(true).optional(),
   /** The folders with skills that its harness finds from here, in it or not. */
   looksIn: array(FolderPathSchema).max(16),
   /** How many of Tektu's files are in it. */
@@ -9136,8 +9141,15 @@ const MachineFolderSchema = object({
   problem: WhySchema.optional()
 });
 const FolderShownSchema = MachineFolderSchema.extend({
-  ownSkills: number().int().nonnegative().optional()
+  ownSkills: number().int().nonnegative().optional(),
+  /** What its person wants of it, until the machine says that it is so. */
+  asked: FolderUseSchema.optional()
 });
+const ChosenPathSchema = FolderPathSchema.transform((path) => path.trim().replace(/[\s/]+$/u, "")).refine((path) => /^~?(?:\/[^/\p{Cc}]+)+$/u.test(path) && !/\/\.{1,2}(?:\/|$)/u.test(path), {
+  message: "Write a folder as ~/.claude-work, from ~ or /."
+});
+const ChosenFolderSchema = object({ harness: HarnessIdSchema$1, path: ChosenPathSchema, use: FolderUseSchema }).strict();
+const FolderChoiceSchema = ChosenFolderSchema.omit({ harness: true });
 const PLUGIN_BUILD_HEADER = "tektu-plugin-build";
 const PLUGIN_BUILD_FILE = "plugin-build";
 const PluginBuildSchema = string().regex(/^[0-9a-f]{64}$/u);
@@ -9503,7 +9515,9 @@ object({
   /** The skills that were put aside on the machine, the last one first. */
   putAside: array(SkillPutAsideSchema).max(MACHINE_SKILL_LIMIT).optional(),
   /** The folders that this harness uses there, the usual one first. An earlier CLI does not say. */
-  folders: array(MachineFolderSchema).max(MACHINE_FOLDER_LIMIT).optional()
+  folders: array(MachineFolderSchema).max(MACHINE_FOLDER_LIMIT).optional(),
+  /** What its person chose for folders in their browser, and is done from this sync on. */
+  chosen: array(FolderChoiceSchema).max(MACHINE_FOLDER_LIMIT).optional()
 });
 object({
   revision: string().min(1).max(256),
@@ -9948,7 +9962,9 @@ const MachineWantsSchema = object({
 const MachineVersionSchema = object({
   /** One version of all that the machine is to hold: another one says that it is to sync. */
   version: Sha256ContentHashSchema,
-  wants: MachineWantsSchema.optional()
+  wants: MachineWantsSchema.optional(),
+  /** What its person wants of folders there, and is not so yet. Only for a CLI that accepts `folders`. */
+  folders: array(ChosenFolderSchema).optional()
 });
 const MachineSkillsCallSchema = discriminatedUnion("op", [
   /** A file of a skill that is about to be sent. Answered with its hash. */
@@ -10815,6 +10831,10 @@ function spoken(path, env) {
   const inside = relative(home, path);
   return inside === "" || inside.startsWith("..") || isAbsolute(inside) ? path : `~/${inside}`;
 }
+function absolute(path, env) {
+  const home = env.HOME ?? homedir();
+  return path === "~" || path.startsWith("~/") ? resolve(home, path.slice(2)) : resolve(path);
+}
 function listed(items) {
   if (items.length <= 1)
     return items.join("");
@@ -11480,7 +11500,7 @@ export {
   commandAvailable as Z,
   _endsWith as _,
   spokenNode as a,
-  runningChatsFolder as a$,
+  MACHINE_SKILL_LIMIT as a$,
   DEVICE_CODE_GRANT as a0,
   TOKEN_EXCHANGE_GRANT as a1,
   MACHINE_CLIENT_ID as a2,
@@ -11491,33 +11511,33 @@ export {
   MachineVersionSchema as a7,
   MachineSkillsReplySchema as a8,
   MachineItemsReplySchema as a9,
-  RUN_AGAIN_OUTSIDE as aA,
-  CLI_PROXY_NODE_FLOOR as aB,
-  spoken as aC,
-  sandboxSettings as aD,
-  harnessName as aE,
-  within as aF,
-  shareCommand as aG,
-  HARNESS_CHOICE as aH,
-  HOME_VARIABLES as aI,
-  contentHash as aJ,
-  SKILL_TEXT as aK,
-  isProgram as aL,
-  SkillFilesSchema as aM,
-  isLeftBehind as aN,
-  SKILL_FILE_LIMITS as aO,
-  mayBeSecret as aP,
-  pathIn as aQ,
-  MACHINE_FOLDER_LIMIT as aR,
-  placeOfChat as aS,
-  chatIn as aT,
-  listed as aU,
-  CHAT_TOOLS as aV,
-  TektuError as aW,
-  FROM_THE_ITEM as aX,
-  SkillHeaderSchema as aY,
-  MACHINE_SKILL_LIMIT as aZ,
-  passesBy as a_,
+  PLUGIN_BUILD_FILE as aA,
+  machineHealth as aB,
+  HarnessLayout as aC,
+  SandboxGuard as aD,
+  CLI_VERSION as aE,
+  RUN_AGAIN_OUTSIDE as aF,
+  CLI_PROXY_NODE_FLOOR as aG,
+  sandboxSettings as aH,
+  shareCommand as aI,
+  HARNESS_CHOICE as aJ,
+  HOME_VARIABLES as aK,
+  contentHash as aL,
+  SKILL_TEXT as aM,
+  isProgram as aN,
+  SkillFilesSchema as aO,
+  isLeftBehind as aP,
+  SKILL_FILE_LIMITS as aQ,
+  mayBeSecret as aR,
+  pathIn as aS,
+  MACHINE_FOLDER_LIMIT as aT,
+  placeOfChat as aU,
+  chatIn as aV,
+  listed as aW,
+  CHAT_TOOLS as aX,
+  TektuError as aY,
+  FROM_THE_ITEM as aZ,
+  SkillHeaderSchema as a_,
   SyncReportReplySchema as aa,
   SourceReadToolResponseSchema as ab,
   PLUGIN_BUILD_HEADER as ac,
@@ -11537,32 +11557,34 @@ export {
   placesOf as aq,
   userHome as ar,
   HARNESS_IDS as as,
-  homeOfPlugin as at,
-  readPluginBuild as au,
-  PLUGIN_BUILD_FILE as av,
-  machineHealth as aw,
-  HarnessLayout as ax,
-  SandboxGuard as ay,
-  CLI_VERSION as az,
+  FolderUseSchema as at,
+  absolute as au,
+  within as av,
+  spoken as aw,
+  harnessName as ax,
+  homeOfPlugin as ay,
+  readPluginBuild as az,
   answerHook as b,
-  addressOf as b0,
-  projectIn as b1,
-  projectOf as b2,
-  ensureWritable as b3,
-  showInBrowser as b4,
-  machineReadFailureSentence as b5,
-  placeOfCommand as b6,
-  COMMAND_PLACEHOLDER as b7,
-  isProject as b8,
-  lastPartOf as b9,
-  harnessOf as ba,
-  isDeletedThere as bb,
-  offerOf as bc,
-  commandWord as bd,
-  harnessOfClient as be,
-  startedAs as bf,
-  chatIdOf as bg,
-  noteRunningChat as bh,
+  passesBy as b0,
+  runningChatsFolder as b1,
+  addressOf as b2,
+  projectIn as b3,
+  projectOf as b4,
+  ensureWritable as b5,
+  showInBrowser as b6,
+  machineReadFailureSentence as b7,
+  placeOfCommand as b8,
+  COMMAND_PLACEHOLDER as b9,
+  isProject as ba,
+  lastPartOf as bb,
+  harnessOf as bc,
+  isDeletedThere as bd,
+  offerOf as be,
+  commandWord as bf,
+  harnessOfClient as bg,
+  startedAs as bh,
+  chatIdOf as bi,
+  noteRunningChat as bj,
   _gt as c,
   _gte as d,
   _includes as e,
