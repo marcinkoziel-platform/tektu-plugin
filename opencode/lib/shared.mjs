@@ -10861,128 +10861,6 @@ class SandboxGuard {
     return spoken(path, this.env);
   }
 }
-const WARNING = 2;
-const SKILLS = { skills: { under: "harness-home", path: "skills" } };
-const AGENT_SKILLS = { under: "user-home", path: join(".agents", "skills") };
-const CLAUDE_SKILLS = { under: "user-home", path: join(".claude", "skills") };
-const CODEX_SKILLS = { under: "user-home", path: join(".codex", "skills") };
-const COMMANDS = { under: "harness-home", path: "commands" };
-const PROGRAMS = {
-  "claude-code": {
-    home: ".claude",
-    homeVariable: "CLAUDE_CONFIG_DIR",
-    roots: { ...SKILLS, commands: COMMANDS },
-    commands: COMMANDS
-  },
-  codex: {
-    home: ".codex",
-    homeVariable: "CODEX_HOME",
-    // The name is from when it was the folder that several harnesses read.
-    roots: { "agent-skills": SKILLS.skills },
-    alsoFinds: [AGENT_SKILLS],
-    formerSkills: AGENT_SKILLS
-  },
-  copilot: {
-    home: ".copilot",
-    homeVariable: "COPILOT_HOME",
-    roots: SKILLS,
-    alsoFinds: [AGENT_SKILLS]
-  },
-  cursor: {
-    home: ".cursor",
-    roots: SKILLS,
-    // The last two for as long as it has other programs' settings on, as it comes.
-    alsoFinds: [AGENT_SKILLS, CLAUDE_SKILLS, CODEX_SKILLS],
-    commands: { under: "user-home", path: join(".claude", "commands") },
-    passesBy: ({ text }) => text.includes(NOT_FOR_CURSOR)
-  },
-  antigravity: { home: join(".gemini", "config"), roots: SKILLS },
-  opencode: {
-    home: join(".config", "opencode"),
-    homeVariable: "XDG_CONFIG_HOME",
-    folderInVariable: "opencode",
-    roots: SKILLS,
-    alsoFinds: [CLAUDE_SKILLS, AGENT_SKILLS],
-    // What its plugin hides (`OpenCodeAdapter.ts`).
-    passesBy: ({ folder }) => /[\\/]\.(?:claude|agents)[\\/]skills[\\/]tektu-/u.test(folder)
-  }
-};
-const HOOKS = {
-  "claude-code": {
-    answer: (additionalContext, notices) => ({
-      hookSpecificOutput: { hookEventName: "SessionStart", additionalContext },
-      ...notices.length === 0 ? {} : { systemMessage: notices.join("\n") }
-    })
-  },
-  copilot: { answer: (additionalContext) => ({ additionalContext }), showsWarnings: true },
-  cursor: { answer: (context) => ({ additional_context: context }) },
-  antigravity: { answer: (userMessage) => ({ injectSteps: [{ userMessage }] }) },
-  opencode: { answer: (additionalContext) => ({ additionalContext }) }
-};
-function isHarnessId(value) {
-  return HARNESS_IDS.includes(value);
-}
-function hasStartHook(value) {
-  return isHarnessId(value) && value in HOOKS;
-}
-const HOME_VARIABLES = Object.values(PROGRAMS).flatMap(({ homeVariable }) => homeVariable ?? []);
-function answerHook(harnessId, context, notices, out = process) {
-  const { answer, showsWarnings } = HOOKS[harnessId];
-  out.stdout.write(`${JSON.stringify(answer(context, notices))}
-`);
-  if (showsWarnings !== true || notices.length === 0)
-    return 0;
-  out.stderr.write(`${notices.join("\n")}
-`);
-  return WARNING;
-}
-function userHome(env) {
-  return (process.platform === "win32" ? env.USERPROFILE : env.HOME) ?? homedir();
-}
-function harnessHome(harnessId, env) {
-  const { home, homeVariable, folderInVariable = "" } = PROGRAMS[harnessId];
-  const moved = homeVariable === void 0 ? void 0 : env[homeVariable];
-  return moved === void 0 ? join(userHome(env), home) : join(moved, folderInVariable);
-}
-const isMoved = (harnessId, env) => env[PROGRAMS[harnessId].homeVariable ?? ""] !== void 0;
-function withHome(harnessId, env, home) {
-  const { homeVariable, folderInVariable } = PROGRAMS[harnessId];
-  if (homeVariable === void 0)
-    return env;
-  return { ...env, [homeVariable]: folderInVariable === void 0 ? home : dirname(home) };
-}
-function startedAs(harnessId, env) {
-  const its = { ...env, TEKTU_HARNESS: harnessId };
-  const file2 = join(dirname(env.TEKTU_COMMAND ?? ""), harnessId);
-  return env.TEKTU_COMMAND && existsSync(file2) ? { ...its, TEKTU_COMMAND: file2 } : its;
-}
-function rootDirectory(harnessId, rootId, env = process.env) {
-  const folder = PROGRAMS[harnessId].roots[rootId];
-  return folder && directoryOf(folder, harnessId, env);
-}
-function movedSkills(harnessId, env) {
-  const { formerSkills } = PROGRAMS[harnessId];
-  if (formerSkills === void 0)
-    return void 0;
-  const from = directoryOf(formerSkills, harnessId, env);
-  return { from, to: skillsFolders(harnessId, env)[0] };
-}
-const passesBy = (harnessId, skill) => PROGRAMS[harnessId].passesBy?.(skill) ?? false;
-function skillsFolders(harnessId, env) {
-  const { alsoFinds = [], roots } = PROGRAMS[harnessId];
-  const [own2] = Object.values(roots);
-  return [own2, ...alsoFinds].map((folder) => directoryOf(folder, harnessId, env));
-}
-function commandsFolders(harnessId, env) {
-  const { commands } = PROGRAMS[harnessId];
-  return commands === void 0 ? [] : [directoryOf(commands, harnessId, env)];
-}
-function directoryOf({ path, under }, harnessId, env) {
-  return resolve(under === "user-home" ? userHome(env) : harnessHome(harnessId, env), path);
-}
-function syncedFolders(harnessId, env) {
-  return Object.keys(PROGRAMS[harnessId].roots).map((rootId) => rootDirectory(harnessId, rootId, env)).filter((folder) => folder !== void 0);
-}
 function commandWord(path, platform = process.platform) {
   if (path === void 0 || path === "")
     return "tektu";
@@ -11061,9 +10939,6 @@ class HarnessLayout {
       return commandWord(env.TEKTU_COMMAND);
     }
     return [argv[0] ?? process.execPath, argv[1] ?? ""].map((word) => commandWord(word)).join(" ");
-  }
-  rootDirectory(rootId) {
-    return rootDirectory(this.harnessId, rootId, this.env);
   }
   /** Path of a harness's launcher for this server: `~/.tektu/bin/<host>/<harness>/tektu`. */
   launcherPath(harnessId = this.harnessId) {
@@ -11447,135 +11322,233 @@ ${line}`;
   }
   return text + SAYS_THE_REST;
 }
+const WARNING = 2;
+const SKILLS = { skills: { under: "harness-home", path: "skills" } };
+const AGENT_SKILLS = { under: "user-home", path: join(".agents", "skills") };
+const CLAUDE_SKILLS = { under: "user-home", path: join(".claude", "skills") };
+const CODEX_SKILLS = { under: "user-home", path: join(".codex", "skills") };
+const COMMANDS = { under: "harness-home", path: "commands" };
+const PROGRAMS = {
+  "claude-code": {
+    home: ".claude",
+    movedBy: [{ variable: "CLAUDE_CONFIG_DIR" }],
+    roots: { ...SKILLS, commands: COMMANDS },
+    commands: COMMANDS
+  },
+  codex: {
+    home: ".codex",
+    movedBy: [{ variable: "CODEX_HOME" }],
+    pluginsIn: join("plugins", "cache"),
+    // The name is from when it was the folder that several harnesses read.
+    roots: { "agent-skills": SKILLS.skills },
+    alsoFinds: [AGENT_SKILLS],
+    formerSkills: AGENT_SKILLS
+  },
+  copilot: {
+    home: ".copilot",
+    movedBy: [{ variable: "COPILOT_HOME" }],
+    roots: SKILLS,
+    alsoFinds: [AGENT_SKILLS]
+  },
+  cursor: {
+    home: ".cursor",
+    roots: SKILLS,
+    // The last two for as long as it has other programs' settings on, as it comes.
+    alsoFinds: [AGENT_SKILLS, CLAUDE_SKILLS, CODEX_SKILLS],
+    commands: { under: "user-home", path: join(".claude", "commands") },
+    passesBy: ({ text }) => text.includes(NOT_FOR_CURSOR)
+  },
+  antigravity: { home: join(".gemini", "config"), roots: SKILLS },
+  opencode: {
+    home: join(".config", "opencode"),
+    movedBy: [
+      { variable: "OPENCODE_CONFIG_DIR" },
+      { variable: "XDG_CONFIG_HOME", folder: "opencode" }
+    ],
+    roots: SKILLS,
+    alsoFinds: [CLAUDE_SKILLS, AGENT_SKILLS],
+    // What its plugin hides (`OpenCodeAdapter.ts`).
+    passesBy: ({ folder }) => /[\\/]\.(?:claude|agents)[\\/]skills[\\/]tektu-/u.test(folder)
+  }
+};
+const HOOKS = {
+  "claude-code": {
+    answer: (additionalContext, notices) => ({
+      hookSpecificOutput: { hookEventName: "SessionStart", additionalContext },
+      ...notices.length === 0 ? {} : { systemMessage: notices.join("\n") }
+    })
+  },
+  copilot: { answer: (additionalContext) => ({ additionalContext }), showsWarnings: true },
+  cursor: { answer: (context) => ({ additional_context: context }) },
+  antigravity: { answer: (userMessage) => ({ injectSteps: [{ userMessage }] }) },
+  opencode: { answer: (additionalContext) => ({ additionalContext }) }
+};
+function isHarnessId(value) {
+  return HARNESS_IDS.includes(value);
+}
+function hasStartHook(value) {
+  return isHarnessId(value) && value in HOOKS;
+}
+const HOME_VARIABLES = Object.values(PROGRAMS).flatMap(({ movedBy = [] }) => movedBy.map(({ variable }) => variable));
+const placesOf = (harnessId) => PROGRAMS[harnessId];
+function answerHook(harnessId, context, notices, out = process) {
+  const { answer, showsWarnings } = HOOKS[harnessId];
+  out.stdout.write(`${JSON.stringify(answer(context, notices))}
+`);
+  if (showsWarnings !== true || notices.length === 0)
+    return 0;
+  out.stderr.write(`${notices.join("\n")}
+`);
+  return WARNING;
+}
+function userHome(env) {
+  return (process.platform === "win32" ? env.USERPROFILE : env.HOME) ?? homedir();
+}
+const usualHome = (harnessId, env) => resolve(userHome(env), PROGRAMS[harnessId].home);
+function movedHome(harnessId, env) {
+  const { movedBy = [] } = PROGRAMS[harnessId];
+  const by = movedBy.find(({ variable }) => env[variable]);
+  return by && resolve(env[by.variable], by.folder ?? "");
+}
+function homeOfPlugin(harnessId, env) {
+  const { pluginsIn } = PROGRAMS[harnessId];
+  if (pluginsIn === void 0)
+    return void 0;
+  const [home, plugin] = (env.TEKTU_COMMAND ?? "").split(`${sep}${pluginsIn}${sep}`);
+  return plugin === void 0 ? void 0 : home;
+}
+function startedAs(harnessId, env) {
+  const its = { ...env, TEKTU_HARNESS: harnessId };
+  const file2 = join(dirname(env.TEKTU_COMMAND ?? ""), harnessId);
+  return env.TEKTU_COMMAND && existsSync(file2) ? { ...its, TEKTU_COMMAND: file2 } : its;
+}
+const passesBy = (harnessId, skill) => PROGRAMS[harnessId].passesBy?.(skill) ?? false;
 function tektuFolderOf(env) {
   return env.TEKTU_HOME ?? join(env.HOME ?? homedir(), ".tektu");
 }
 export {
-  DEVICE_CODE_GRANT as $,
-  _positive as A,
-  _properties as B,
+  MachineIdSchema as $,
+  _overwrite as A,
+  _positive as B,
   CLI_NODE_FLOOR as C,
-  _property as D,
-  _regex as E,
-  _size as F,
-  _slugify as G,
-  _startsWith as H,
-  _toLowerCase as I,
-  _toUpperCase as J,
-  _trim as K,
+  _properties as D,
+  _property as E,
+  _regex as F,
+  _size as G,
+  _slugify as H,
+  _startsWith as I,
+  _toLowerCase as J,
+  _toUpperCase as K,
   LocalServer as L,
-  _uppercase as M,
-  _schemas as N,
-  _iso as O,
-  assignProp as P,
-  isPlainObject as Q,
-  globalRegistry as R,
-  isPlainRecord as S,
-  pluginUpdate as T,
-  openCommand as U,
-  CatalogItemIdSchema as V,
-  writeIfAbsent as W,
-  writeAtomically as X,
-  commandAvailable as Y,
-  MachineIdSchema as Z,
+  _trim as M,
+  _uppercase as N,
+  _schemas as O,
+  _iso as P,
+  assignProp as Q,
+  isPlainObject as R,
+  globalRegistry as S,
+  isPlainRecord as T,
+  pluginUpdate as U,
+  openCommand as V,
+  CatalogItemIdSchema as W,
+  writeIfAbsent as X,
+  writeAtomically as Y,
+  commandAvailable as Z,
   _endsWith as _,
   spokenNode as a,
-  skillsFolders as a$,
-  TOKEN_EXCHANGE_GRANT as a0,
-  MACHINE_CLIENT_ID as a1,
-  SyncPlanSchema as a2,
-  FILES_ASKED_LIMIT as a3,
-  FilesReplySchema as a4,
-  VERSION_WAIT_LIMIT_MS as a5,
-  MachineVersionSchema as a6,
-  MachineSkillsReplySchema as a7,
-  MachineItemsReplySchema as a8,
-  SyncReportReplySchema as a9,
-  CLI_VERSION as aA,
-  RUN_AGAIN_OUTSIDE as aB,
-  CLI_PROXY_NODE_FLOOR as aC,
-  syncedFolders as aD,
-  spoken as aE,
-  sandboxSettings as aF,
-  harnessName as aG,
-  within as aH,
-  shareCommand as aI,
-  HARNESS_CHOICE as aJ,
-  HOME_VARIABLES as aK,
-  contentHash as aL,
-  pathIn as aM,
-  isProgram as aN,
-  SkillFilesSchema as aO,
-  isLeftBehind as aP,
-  SKILL_FILE_LIMITS as aQ,
-  mayBeSecret as aR,
-  placeOfChat as aS,
-  chatIn as aT,
-  listed as aU,
-  CHAT_TOOLS as aV,
-  TektuError as aW,
-  FROM_THE_ITEM as aX,
-  SkillHeaderSchema as aY,
-  MACHINE_SKILL_LIMIT as aZ,
-  passesBy as a_,
-  SourceReadToolResponseSchema as aa,
-  PLUGIN_BUILD_HEADER as ab,
-  VariableNameSchema as ac,
-  isHarnessId as ad,
-  refusedVariableName as ae,
-  SyncPlanVariableSchema as af,
-  PrerequisiteProbeSchema as ag,
-  SCOPE_RANK as ah,
-  gitProgram as ai,
-  SOURCE_READ_LIMITS as aj,
-  importerManifests as ak,
-  importerEntries as al,
-  importerSkillFiles as am,
-  errnoOf as an,
-  refusedCall as ao,
-  isMoved as ap,
-  withHome as aq,
-  HARNESS_IDS as ar,
-  readPluginBuild as as,
-  PLUGIN_BUILD_FILE as at,
-  SKILL_TEXT as au,
-  movedSkills as av,
-  rootDirectory as aw,
-  machineHealth as ax,
-  HarnessLayout as ay,
-  SandboxGuard as az,
-  hasStartHook as b,
-  commandsFolders as b0,
-  runningChatsFolder as b1,
-  addressOf as b2,
-  projectIn as b3,
-  projectOf as b4,
-  ensureWritable as b5,
-  showInBrowser as b6,
-  machineReadFailureSentence as b7,
-  placeOfCommand as b8,
-  COMMAND_PLACEHOLDER as b9,
-  isProject as ba,
-  lastPartOf as bb,
-  harnessOf as bc,
-  isDeletedThere as bd,
-  offerOf as be,
-  commandWord as bf,
-  harnessOfClient as bg,
-  startedAs as bh,
-  chatIdOf as bi,
-  noteRunningChat as bj,
-  answerHook as c,
-  _gt as d,
-  _gte as e,
-  _includes as f,
-  _length as g,
-  harnessHome as h,
-  _lowercase as i,
-  _lt as j,
-  _lte as k,
-  _maxLength as l,
-  _maxSize as m,
+  addressOf as a$,
+  DEVICE_CODE_GRANT as a0,
+  TOKEN_EXCHANGE_GRANT as a1,
+  MACHINE_CLIENT_ID as a2,
+  SyncPlanSchema as a3,
+  FILES_ASKED_LIMIT as a4,
+  FilesReplySchema as a5,
+  VERSION_WAIT_LIMIT_MS as a6,
+  MachineVersionSchema as a7,
+  MachineSkillsReplySchema as a8,
+  MachineItemsReplySchema as a9,
+  RUN_AGAIN_OUTSIDE as aA,
+  CLI_PROXY_NODE_FLOOR as aB,
+  spoken as aC,
+  sandboxSettings as aD,
+  harnessName as aE,
+  within as aF,
+  shareCommand as aG,
+  HARNESS_CHOICE as aH,
+  HOME_VARIABLES as aI,
+  contentHash as aJ,
+  SKILL_TEXT as aK,
+  isProgram as aL,
+  SkillFilesSchema as aM,
+  isLeftBehind as aN,
+  SKILL_FILE_LIMITS as aO,
+  mayBeSecret as aP,
+  pathIn as aQ,
+  placeOfChat as aR,
+  chatIn as aS,
+  listed as aT,
+  CHAT_TOOLS as aU,
+  TektuError as aV,
+  FROM_THE_ITEM as aW,
+  SkillHeaderSchema as aX,
+  MACHINE_SKILL_LIMIT as aY,
+  passesBy as aZ,
+  runningChatsFolder as a_,
+  SyncReportReplySchema as aa,
+  SourceReadToolResponseSchema as ab,
+  PLUGIN_BUILD_HEADER as ac,
+  VariableNameSchema as ad,
+  isHarnessId as ae,
+  refusedVariableName as af,
+  SyncPlanVariableSchema as ag,
+  PrerequisiteProbeSchema as ah,
+  SCOPE_RANK as ai,
+  gitProgram as aj,
+  SOURCE_READ_LIMITS as ak,
+  importerManifests as al,
+  importerEntries as am,
+  importerSkillFiles as an,
+  errnoOf as ao,
+  refusedCall as ap,
+  placesOf as aq,
+  userHome as ar,
+  HARNESS_IDS as as,
+  homeOfPlugin as at,
+  readPluginBuild as au,
+  PLUGIN_BUILD_FILE as av,
+  machineHealth as aw,
+  HarnessLayout as ax,
+  SandboxGuard as ay,
+  CLI_VERSION as az,
+  answerHook as b,
+  projectIn as b0,
+  projectOf as b1,
+  ensureWritable as b2,
+  showInBrowser as b3,
+  machineReadFailureSentence as b4,
+  placeOfCommand as b5,
+  COMMAND_PLACEHOLDER as b6,
+  isProject as b7,
+  lastPartOf as b8,
+  harnessOf as b9,
+  isDeletedThere as ba,
+  offerOf as bb,
+  commandWord as bc,
+  harnessOfClient as bd,
+  startedAs as be,
+  chatIdOf as bf,
+  noteRunningChat as bg,
+  _gt as c,
+  _gte as d,
+  _includes as e,
+  _length as f,
+  _lowercase as g,
+  hasStartHook as h,
+  _lt as i,
+  _lte as j,
+  _maxLength as k,
+  _maxSize as l,
+  movedHome as m,
   nodeReaches as n,
   _mime as o,
   _minLength as p,
@@ -11583,10 +11556,10 @@ export {
   refusedOffer as r,
   spawnDetached as s,
   tektuFolderOf as t,
-  _multipleOf as u,
-  _negative as v,
-  _nonnegative as w,
-  _nonpositive as x,
-  _normalize as y,
-  _overwrite as z
+  usualHome as u,
+  _multipleOf as v,
+  _negative as w,
+  _nonnegative as x,
+  _nonpositive as y,
+  _normalize as z
 };

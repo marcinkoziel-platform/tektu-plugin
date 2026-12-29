@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { s as spawnDetached, h as harnessHome, t as tektuFolderOf, n as nodeReaches, a as spokenNode, C as CLI_NODE_FLOOR, b as hasStartHook, r as refusedOffer, L as LocalServer, c as answerHook } from "./shared.mjs";
+import { s as spawnDetached, m as movedHome, u as usualHome, t as tektuFolderOf, n as nodeReaches, a as spokenNode, C as CLI_NODE_FLOOR, h as hasStartHook, r as refusedOffer, L as LocalServer, b as answerHook } from "./shared.mjs";
 import { execFile } from "node:child_process";
 import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join, basename } from "node:path";
@@ -14,7 +14,8 @@ const run = promisify(execFile);
 const UPDATE = 'exec > "$2" 2>&1; "$1" plugin marketplace update tektu && "$1" plugin update tektu@tektu';
 const updateLogPath = (env) => join(tektuFolderOf(env), "logs", "claude-plugin-update.log");
 async function installedFromGit(env) {
-  const path = join(harnessHome("claude-code", env), "plugins", "known_marketplaces.json");
+  const home = movedHome("claude-code", env) ?? usualHome("claude-code", env);
+  const path = join(home, "plugins", "known_marketplaces.json");
   try {
     const known = JSON.parse(await readFile(path, "utf8"));
     return ["git", "github"].includes(String(known.tektu?.source?.source));

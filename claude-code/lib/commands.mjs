@@ -1,9 +1,9 @@
-import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as isPlainRecord, T as pluginUpdate, U as openCommand, V as CatalogItemIdSchema, W as writeIfAbsent, X as writeAtomically, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as gitProgram, aj as SOURCE_READ_LIMITS, ak as importerManifests, al as importerEntries, am as importerSkillFiles, an as errnoOf, ao as refusedCall, ap as isMoved, aq as withHome, ar as HARNESS_IDS, h as harnessHome, as as readPluginBuild, at as PLUGIN_BUILD_FILE, au as SKILL_TEXT, av as movedSkills, aw as rootDirectory, ax as machineHealth, ay as HarnessLayout, az as SandboxGuard, t as tektuFolderOf, aA as CLI_VERSION, aB as RUN_AGAIN_OUTSIDE, a as spokenNode, aC as CLI_PROXY_NODE_FLOOR, aD as syncedFolders, aE as spoken, aF as sandboxSettings, aG as harnessName, aH as within, aI as shareCommand, aJ as HARNESS_CHOICE, aK as HOME_VARIABLES, aL as contentHash, aM as pathIn$1, aN as isProgram, aO as SkillFilesSchema, aP as isLeftBehind, aQ as SKILL_FILE_LIMITS, aR as mayBeSecret, aS as placeOfChat, aT as chatIn, aU as listed, aV as CHAT_TOOLS, aW as TektuError, aX as FROM_THE_ITEM, aY as SkillHeaderSchema, aZ as MACHINE_SKILL_LIMIT, a_ as passesBy, a$ as skillsFolders, b0 as commandsFolders, b1 as runningChatsFolder, b2 as addressOf, b3 as projectIn, b4 as projectOf, b5 as ensureWritable, b6 as showInBrowser, b7 as machineReadFailureSentence, b8 as placeOfCommand, b9 as COMMAND_PLACEHOLDER, ba as isProject, bb as lastPartOf, bc as harnessOf, bd as isDeletedThere, be as offerOf, b as hasStartHook, bf as commandWord, L as LocalServer, bg as harnessOfClient, bh as startedAs, bi as chatIdOf, c as answerHook, bj as noteRunningChat } from "./shared.mjs";
+import { _ as _endsWith, c as _gt, d as _gte, e as _includes, f as _length, g as _lowercase, i as _lt, j as _lte, k as _maxLength, l as _maxSize, o as _mime, p as _minLength, q as _minSize, v as _multipleOf, w as _negative, x as _nonnegative, y as _nonpositive, z as _normalize, A as _overwrite, B as _positive, D as _properties, E as _property, F as _regex, G as _size, H as _slugify, I as _startsWith, J as _toLowerCase, K as _toUpperCase, M as _trim, N as _uppercase, O as _schemas, P as _iso, Q as assignProp, R as isPlainObject, S as globalRegistry, T as isPlainRecord, U as pluginUpdate, V as openCommand, W as CatalogItemIdSchema, X as writeIfAbsent, Y as writeAtomically, Z as commandAvailable, $ as MachineIdSchema, a0 as DEVICE_CODE_GRANT, a1 as TOKEN_EXCHANGE_GRANT, a2 as MACHINE_CLIENT_ID, a3 as SyncPlanSchema, a4 as FILES_ASKED_LIMIT, a5 as FilesReplySchema, a6 as VERSION_WAIT_LIMIT_MS, a7 as MachineVersionSchema, a8 as MachineSkillsReplySchema, a9 as MachineItemsReplySchema, aa as SyncReportReplySchema, ab as SourceReadToolResponseSchema, ac as PLUGIN_BUILD_HEADER, ad as VariableNameSchema, ae as isHarnessId, af as refusedVariableName, ag as SyncPlanVariableSchema, ah as PrerequisiteProbeSchema, ai as SCOPE_RANK, aj as gitProgram, ak as SOURCE_READ_LIMITS, al as importerManifests, am as importerEntries, an as importerSkillFiles, ao as errnoOf, ap as refusedCall, aq as placesOf, u as usualHome, ar as userHome, as as HARNESS_IDS, m as movedHome, at as homeOfPlugin, au as readPluginBuild, av as PLUGIN_BUILD_FILE, aw as machineHealth, ax as HarnessLayout, ay as SandboxGuard, t as tektuFolderOf, az as CLI_VERSION, aA as RUN_AGAIN_OUTSIDE, a as spokenNode, aB as CLI_PROXY_NODE_FLOOR, aC as spoken, aD as sandboxSettings, aE as harnessName, aF as within, aG as shareCommand, aH as HARNESS_CHOICE, aI as HOME_VARIABLES, aJ as contentHash, aK as SKILL_TEXT, aL as isProgram, aM as SkillFilesSchema, aN as isLeftBehind, aO as SKILL_FILE_LIMITS, aP as mayBeSecret, aQ as pathIn$1, aR as placeOfChat, aS as chatIn, aT as listed, aU as CHAT_TOOLS, aV as TektuError, aW as FROM_THE_ITEM, aX as SkillHeaderSchema, aY as MACHINE_SKILL_LIMIT, aZ as passesBy, a_ as runningChatsFolder, a$ as addressOf, b0 as projectIn, b1 as projectOf, b2 as ensureWritable, b3 as showInBrowser, b4 as machineReadFailureSentence, b5 as placeOfCommand, b6 as COMMAND_PLACEHOLDER, b7 as isProject, b8 as lastPartOf, b9 as harnessOf, ba as isDeletedThere, bb as offerOf, h as hasStartHook, bc as commandWord, L as LocalServer, bd as harnessOfClient, be as startedAs, bf as chatIdOf, b as answerHook, bg as noteRunningChat } from "./shared.mjs";
 import { homedir, hostname, constants as constants$1 } from "node:os";
 import { join, isAbsolute, dirname, resolve, delimiter, relative, basename, parse, sep } from "node:path";
 import { execFile, spawn } from "node:child_process";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
-import { readFile, rm, mkdir, mkdtemp, stat, open, link, symlink, rename, access, constants, readlink, realpath, readdir, lstat, writeFile, rmdir, unlink } from "node:fs/promises";
+import { readFile, rm, mkdir, mkdtemp, stat, open, link, realpath, symlink, rename, access, constants, readlink, readdir, lstat, writeFile, rmdir, unlink } from "node:fs/promises";
 import { promisify, parseArgs } from "node:util";
 import { existsSync, readFileSync } from "node:fs";
 import { setTimeout as setTimeout$1 } from "node:timers/promises";
@@ -2285,56 +2285,138 @@ function isRunning(pid) {
     return errnoOf(error)?.code === "EPERM";
   }
 }
-class HarnessHomes {
+class HarnessFolder {
+  harnessId;
+  path;
+  /** Names what Tektu keeps for this folder. The usual one has the name that its harness has. */
+  key;
+  /** The folders that a sync writes in, by the ids that plans have for them. */
+  roots;
+  /** Where its harness finds a person's skills. The first is where Tektu writes. */
+  skills;
+  /** Where its harness finds a person's commands, for one that does. */
+  commands;
+  /** Where an earlier Tektu wrote this harness's skills. */
+  formerSkills;
+  constructor(harnessId, path, env) {
+    this.harnessId = harnessId;
+    this.path = path;
+    const { alsoFinds = [], commands, formerSkills, roots } = placesOf(harnessId);
+    const at = (folder) => resolve(folder.under === "user-home" ? userHome(env) : path, folder.path);
+    this.roots = new Map(Object.entries(roots).map(([id, folder]) => [id, at(folder)]));
+    this.skills = [Object.values(roots)[0], ...alsoFinds].map(at);
+    this.commands = commands === void 0 ? [] : [at(commands)];
+    this.formerSkills = formerSkills && at(formerSkills);
+    const isUsual = path === usualHome(harnessId, env);
+    this.key = isUsual ? harnessId : `${harnessId}@${hashOf(path)}`;
+  }
+  static usual(harnessId, env) {
+    return new HarnessFolder(harnessId, usualHome(harnessId, env), env);
+  }
+}
+const hashOf = (path) => createHash("sha256").update(path).digest("hex").slice(0, 12);
+const harnessesOf = (folders) => [
+  ...new Set(folders.map(({ harnessId }) => harnessId))
+];
+class HarnessFolders {
   target;
+  #list;
   constructor(target) {
     this.target = target;
+    this.#list = join(target.tektuFolder, "folders.json");
   }
-  /** Keep where the harness this runs in has its folder; only its own hook surely knows. */
-  async keep(harnessId) {
-    const home = this.#homeNow(harnessId);
-    if (await this.#kept(harnessId) === home)
+  /** The folders in use here, the usual one of each harness first. */
+  async list() {
+    const kept = await this.#kept();
+    const all = HARNESS_IDS.map(async (id) => {
+      const others = kept.filter(({ harness, use }) => harness === id && use === "items").map(({ path }) => path);
+      const known = [
+        this.#usual(id),
+        ...[...others, await this.#formerly(id), this.#now(id)].flatMap((path) => path === void 0 ? [] : [new HarnessFolder(id, path, this.target.env)])
+      ];
+      const there = await eachOnce(known);
+      return there.length > 0 || id !== this.target.harnessId ? there : known.slice(-1);
+    });
+    return (await Promise.all(all)).flat();
+  }
+  /** Where Tektu may list files: the folders here, and each harness's usual one, though that is gone. */
+  async listed() {
+    const here = await this.list();
+    const known = new Set(here.map(({ key }) => key));
+    return [
+      ...here,
+      ...HARNESS_IDS.map((id) => this.#usual(id)).filter(({ key }) => !known.has(key))
+    ];
+  }
+  /** The harnesses here: each that has a folder, and the one this runs in. */
+  async harnesses() {
+    return harnessesOf(await this.list());
+  }
+  /** Keep the folders in use here that another run could not tell of. */
+  async note() {
+    if ((await this.#unkept()).length === 0)
       return;
-    await writeAtomically(this.#path(harnessId), `${home}
+    await alone(`${this.#list}.lock`, async () => {
+      const added = await this.#unkept();
+      const kept = await this.#kept();
+      const there = await Promise.all(kept.map(({ path }) => folderAt(path)));
+      const folders = [
+        ...kept.filter(({ noticed }, at) => noticed !== true || there[at] !== void 0),
+        ...added.map(({ harnessId, path }) => ({ harness: harnessId, path, use: "items", noticed: true }))
+      ];
+      await writeAtomically(this.#list, `${JSON.stringify(folders, null, 2)}
 `, 384);
+      for (const { harnessId } of added)
+        await rm(this.#formerNote(harnessId), { force: true });
+    });
   }
-  /** Keep where a variable moves these, unless they said it themselves: their files go there now. */
-  async keepMoved(harnesses) {
-    for (const harnessId of harnesses) {
-      if (!isMoved(harnessId, this.target.env))
-        continue;
-      await writeIfAbsent(this.#path(harnessId), `${this.#homeNow(harnessId)}
-`, 384);
-    }
+  async #unkept() {
+    const kept = await this.#kept();
+    return (await this.list()).filter(({ harnessId, path }) => path !== this.#usual(harnessId).path && !kept.some((each) => each.harness === harnessId && each.path === path));
   }
-  /** The environment as the harness itself last had it, as far as its folder goes. */
-  async envOf(harnessId) {
-    const home = await this.#kept(harnessId);
-    return home === void 0 ? this.target.env : withHome(harnessId, this.target.env, home);
+  /** Where this run finds that a harness is now, if anything says so. */
+  #now(harnessId) {
+    const { env, harnessId: running } = this.target;
+    const moved = movedHome(harnessId, env);
+    return moved ?? (harnessId === running ? homeOfPlugin(harnessId, env) : void 0);
   }
-  /** The harnesses on this machine: each whose own folder is there, and the one this runs in. */
-  async here(running) {
-    const here = await Promise.all(HARNESS_IDS.map(async (id) => id === running || await this.#isHere(id)));
-    return HARNESS_IDS.filter((_id, at) => here[at]);
+  /** Where an earlier CLI noted that a harness is. */
+  async #formerly(harnessId) {
+    return (await readUnlessMissing(this.#formerNote(harnessId)))?.trim();
   }
-  async #isHere(harnessId) {
-    return stat(harnessHome(harnessId, await this.envOf(harnessId))).then((found) => found.isDirectory(), () => false);
-  }
-  /** Where this run finds its folder. A variable may say that from the folder a chat is in. */
-  #homeNow(harnessId) {
-    return resolve(harnessHome(harnessId, this.target.env));
-  }
-  #path(harnessId) {
+  #formerNote(harnessId) {
     return join(this.target.tektuFolder, "homes", harnessId);
   }
-  async #kept(harnessId) {
-    try {
-      return (await readFile(this.#path(harnessId), "utf8")).trim();
-    } catch (error) {
-      if (errnoOf(error)?.code === "ENOENT")
-        return void 0;
-      throw error;
-    }
+  #usual(harnessId) {
+    return HarnessFolder.usual(harnessId, this.target.env);
+  }
+  async #kept() {
+    return JSON.parse(await readUnlessMissing(this.#list) ?? "[]");
+  }
+}
+async function eachOnce(folders) {
+  const byRealPath2 = /* @__PURE__ */ new Map();
+  for (const folder of folders) {
+    const real = await folderAt(folder.path);
+    if (real !== void 0 && !byRealPath2.has(real))
+      byRealPath2.set(real, folder);
+  }
+  return [...byRealPath2.values()];
+}
+async function folderAt(path) {
+  try {
+    return (await stat(path)).isDirectory() ? await realpath(path) : void 0;
+  } catch {
+    return void 0;
+  }
+}
+async function readUnlessMissing(path) {
+  try {
+    return await readFile(path, "utf8");
+  } catch (error) {
+    if (errnoOf(error)?.code === "ENOENT")
+      return void 0;
+    throw error;
   }
 }
 const SLOW_DOWN_MS = 5e3;
@@ -2434,11 +2516,11 @@ class MachineSignIn {
     return this.target.store.read(this.#account);
   }
   async #described() {
-    const { harnessId, machineLabel, tektuFolder } = this.target;
+    const { machineLabel, tektuFolder } = this.target;
     return {
       label: machineLabel,
       machineId: await machineId(tektuFolder),
-      harnesses: await new HarnessHomes(this.target).here(harnessId)
+      harnesses: await new HarnessFolders(this.target).harnesses()
     };
   }
   async #finish(code) {
@@ -2624,6 +2706,17 @@ function ownPluginBuild() {
     throw error;
   }
 }
+const recordsFolder = (tektuFolder) => join(tektuFolder, "manifests");
+async function everyRecordsFolder(tektuFolder) {
+  const folder = recordsFolder(tektuFolder);
+  try {
+    return (await readdir(folder)).map((server) => join(folder, server));
+  } catch (error) {
+    if (errnoOf(error)?.code === "ENOENT")
+      return [];
+    throw error;
+  }
+}
 const fileKey = ({ root, path }) => `${root}/${path}`;
 const isTektuOwned = ({ path }) => (path.split("/")[0] ?? "").startsWith("tektu-");
 const isAsWritten = (entry, hash) => entry.contentHash === hash || entry.pendingHash === hash;
@@ -2656,7 +2749,6 @@ class FileList {
   }
 }
 class HarnessManifest {
-  folder;
   /** The files that a plan has the text of: all that a CLI older than {@link folderFiles} knows. */
   texts;
   /** The other files in skills' folders, apart: an older CLI takes away what its plan does not name. */
@@ -2666,91 +2758,59 @@ class HarnessManifest {
    * there, and knows no other lists.
    */
   former;
-  /** Held by the one CLI that changes this harness's files. */
+  /** Held by the one CLI that changes this harness's files, in whichever folder. */
   lock;
-  constructor(folder, harnessId, hasMoved = false) {
-    this.folder = folder;
-    const list = (name) => new FileList(join(folder, `${name}.json`), harnessId);
+  /** `key` names the lists of one of the harness's folders; the usual one has the harness's name. */
+  constructor(records, harnessId, { hasMoved = false, key = harnessId } = {}) {
+    const list = (name) => new FileList(join(records, `${name}.json`), harnessId);
     const [texts, folderFiles] = [list(harnessId), list(`${harnessId}.folders`)];
-    this.texts = hasMoved ? list(`${harnessId}.own`) : texts;
-    this.folderFiles = hasMoved ? list(`${harnessId}.own.folders`) : folderFiles;
+    const own = hasMoved ? `${key}.own` : key;
+    this.texts = list(own);
+    this.folderFiles = list(`${own}.folders`);
     this.former = hasMoved ? [
       { from: folderFiles, to: this.folderFiles },
       { from: texts, to: this.texts }
     ] : [];
-    this.lock = join(folder, `${harnessId}.json.lock`);
+    this.lock = join(records, `${harnessId}.json.lock`);
+  }
+  static of(records, { formerSkills, harnessId, key }) {
+    return new HarnessManifest(records, harnessId, { hasMoved: formerSkills !== void 0, key });
   }
   async read() {
-    const { inFolders, texts } = await this.#lists();
-    return [...texts, ...inFolders];
+    const { folderFiles, texts } = await this.#lists();
+    return [...texts, ...folderFiles];
   }
   /**
-   * What is in each list. A file in both is as the texts say: an older CLI knows no other list, and
-   * wrote it last.
+   * What is in each list, with each file in the one that `plan` has it in. What Tektu wrote in a
+   * skill's folder may be the skill's own file from now on, or the other way round.
    */
+  async readFor(plan) {
+    const { folderFiles, texts } = await this.#lists();
+    const [toFolders, staying] = parted(texts, plan.folderFiles ?? []);
+    const [toTexts, left] = parted(folderFiles, plan.files);
+    return { texts: [...staying, ...toTexts], folderFiles: [...left, ...toFolders] };
+  }
+  /** Keep each file in the list that `plan` has it in. */
+  async follow(plan) {
+    const [before, now] = [await this.#lists(), await this.readFor(plan)];
+    const [, arrived] = parted(now.texts, before.texts);
+    if (arrived.length === 0 && now.texts.length === before.texts.length)
+      return;
+    await this.texts.save([...before.texts, ...arrived]);
+    await this.folderFiles.save(now.folderFiles);
+    await this.texts.save(now.texts);
+  }
+  /** A file in both is as the texts say: an older CLI knows no other list, and wrote it last. */
   async #lists() {
     const texts = await this.texts.read();
-    const [, inFolders] = parted(await this.folderFiles.read(), texts);
-    return { texts, inFolders };
-  }
-  /**
-   * Have each file in the list that `plan` has it in. What Tektu wrote in a skill's folder may be
-   * the skill's own file from now on, or the other way round.
-   */
-  async follow({ files, folderFiles = [] }) {
-    const { inFolders, texts } = await this.#lists();
-    const [toFolders, staying] = parted(texts, folderFiles);
-    const [toTexts, left] = parted(inFolders, files);
-    if (toFolders.length + toTexts.length === 0)
-      return;
-    await this.texts.save([...texts, ...toTexts]);
-    await this.folderFiles.save([...left, ...toFolders]);
-    await this.texts.save([...staying, ...toTexts]);
+    const [, folderFiles] = parted(await this.folderFiles.read(), texts);
+    return { texts, folderFiles };
   }
 }
 function parted(entries, places) {
   const named = new Set(places.map(fileKey));
   const isNamed = (entry) => named.has(fileKey(entry));
   return [entries.filter(isNamed), entries.filter((entry) => !isNamed(entry))];
-}
-const recordsFolder = (tektuFolder) => join(tektuFolder, "manifests");
-async function tektuRecords(tektuFolder, homes) {
-  const wrote = /* @__PURE__ */ new Map();
-  const lists = await keptLists(recordsFolder(tektuFolder), homes);
-  const read2 = await Promise.all(lists.map(async ({ list, ...kept }) => ({ ...kept, entries: await list.read() })));
-  for (const { entries, rootOf, server } of read2) {
-    for (const entry of entries) {
-      const [name = "", ...path] = entry.path.split("/");
-      const root = rootOf(entry.root);
-      if (root === void 0)
-        continue;
-      const skill = join(await realpath(root).catch(() => root), name);
-      const files = new Map(wrote.get(skill)?.files).set(path.join("/") || SKILL_TEXT, entry);
-      wrote.set(skill, { server, itemId: entry.itemId, files });
-    }
-  }
-  return wrote;
-}
-async function keptLists(records, homes) {
-  const servers = await readdir(records).catch((error) => {
-    if (errnoOf(error)?.code === "ENOENT")
-      return [];
-    throw error;
-  });
-  const ofHarness = async (harnessId) => {
-    const env = await homes.envOf(harnessId);
-    const moved = movedSkills(harnessId, env);
-    return servers.flatMap((server) => {
-      const its = new HarnessManifest(join(records, server), harnessId, moved !== void 0);
-      const now = (root) => rootDirectory(harnessId, root, env);
-      return [
-        ...its.former.map(({ from }) => ({ server, list: from, rootOf: () => moved?.from })),
-        { server, list: its.folderFiles, rootOf: now },
-        { server, list: its.texts, rootOf: now }
-      ];
-    });
-  };
-  return (await Promise.all(HARNESS_IDS.map(ofHarness))).flat();
 }
 class SyncRecord {
   path;
@@ -2850,7 +2910,8 @@ class CliContext {
   envResolver;
   gitReader;
   syncRecord;
-  manifest;
+  /** The folder with the lists of what this Tektu wrote here. */
+  records;
   constructor(config) {
     this.server = config.server;
     this.harnessId = config.harnessId;
@@ -2870,7 +2931,7 @@ class CliContext {
     this.envResolver = new EnvironmentResolver(this);
     this.gitReader = config.gitReader ?? new GitSourceReader(this.sandbox);
     this.syncRecord = new SyncRecord(join(this.tektuFolder, "syncs", this.server.host, `${this.harnessId}.json`));
-    this.manifest = new HarnessManifest(join(recordsFolder(this.tektuFolder), this.server.host), this.harnessId, movedSkills(this.harnessId, this.env) !== void 0);
+    this.records = join(recordsFolder(this.tektuFolder), this.server.host);
   }
   /** Build a live {@link CliContext} from target server, harness, and environment. */
   static async create(server, harnessId, env, io = defaultProcessIO(), sandbox = new SandboxGuard(env)) {
@@ -3016,7 +3077,7 @@ class ErrorFormatter {
     const syncs2 = !["logout", "call", "source read"].includes(where.asked);
     const folders = [
       where.tektuFolder,
-      ...syncs2 ? where.harnesses.flatMap((id) => syncedFolders(id, where.env)) : []
+      ...syncs2 ? where.folders.flatMap(({ roots }) => [...roots.values()]) : []
     ].map((folder) => spoken(folder, where.env));
     const again = where.asked === "sync" ? `${RUN_AGAIN_OUTSIDE} A new chat syncs as well, as it starts.` : RUN_AGAIN_OUTSIDE;
     return `${again} ${sandboxSettings(`\`tektu ${where.asked}\``, { folders, domain: where.server.hostname })}`;
@@ -3026,9 +3087,9 @@ class ErrorFormatter {
     if (errno === void 0 || !refusedCall(errno) || errno.path === void 0)
       return void 0;
     const { path } = errno;
-    const synced = where.harnesses.flatMap((id) => syncedFolders(id, where.env).map((folder2) => ({
+    const synced = where.folders.flatMap(({ harnessId, roots }) => [...roots.values()].map((folder2) => ({
       folder: folder2,
-      holds: `where Tektu puts what it syncs for ${harnessName(id)}`
+      holds: `where Tektu puts what it syncs for ${harnessName(harnessId)}`
     })));
     const folder = within(where.tektuFolder, path) ? {
       folder: where.tektuFolder,
@@ -3781,6 +3842,34 @@ function pathIn(folder, path) {
 const topOf = (path) => path.split(sep)[0] ?? path;
 const whenPutAside = (key) => Date.parse(`${key.slice(0, 10)}T${key.slice(11, 19).replaceAll("-", ":")}Z`) || 0;
 const isFree$1 = (path) => lstat(path).then(() => false, (error) => ["ENOENT", "ENOTDIR"].includes(errnoOf(error)?.code ?? ""));
+function listedHere(own, others, foundAt) {
+  const entries = new Map(own.map((entry) => [fileKey(entry), entry]));
+  for (const other of others) {
+    const key = fileKey(other);
+    const [entry, was] = [entries.get(key), foundAt(key)];
+    if (was.kind !== "file" || entry && isAsWritten(entry, was.hash))
+      continue;
+    if (entry === void 0 || isAsWritten(other, was.hash))
+      entries.set(key, other);
+  }
+  return entries;
+}
+async function inTurn(all, work) {
+  const done = [];
+  for (const each of all)
+    done.push(await work(each));
+  return done;
+}
+async function respelled(manifest, plan, folders) {
+  const spelledAlike = (place) => fileKey(place).normalize("NFC").toLowerCase();
+  const planned = new Map(plan.map((file) => [spelledAlike(file), file.path]));
+  return inTurn(manifest, async (entry) => {
+    const path = planned.get(spelledAlike(entry));
+    if (path === void 0 || path === entry.path)
+      return entry;
+    return await isSameFile(folders(entry), entry.path, path) ? { ...entry, path } : entry;
+  });
+}
 const isPut = (step) => step.kind === "write" || step.kind === "replace";
 const isAsPlanned = (file, found, entry) => found.hash === file.contentHash && (file.executable === true ? found.executable !== false : found.executable !== true || entry?.executable !== true);
 const mayBeOurs = (file, found) => isAsPlanned(file, found) && (file.executable === true || found.executable !== true);
@@ -3796,7 +3885,8 @@ function reconcile(plan, manifest, foundAt, takesTektus = /* @__PURE__ */ new Se
       steps.push({ kind: "write", file, was: NOTHING$1 });
     } else {
       const entry = known.get(fileKey(file));
-      if (entry !== void 0 && !isAsWritten(entry, was.hash)) {
+      const isPlanned = was.hash === file.contentHash;
+      if (entry !== void 0 && !isPlanned && !isAsWritten(entry, was.hash)) {
         steps.push(takesTektus.has(file.itemId) ? { kind: "write", file, was: NOTHING$1, putsAside: true } : { kind: "conflict", file, reason: "edited" });
       } else if (entry === void 0 && !mayBeOurs(file, was)) {
         steps.push({ kind: "conflict", file, reason: "foreign" });
@@ -3821,18 +3911,19 @@ function reconcile(plan, manifest, foundAt, takesTektus = /* @__PURE__ */ new Se
   }
   return steps;
 }
-async function filesToFetch(plan, { manifest, rootDirectory: rootDirectory2, takesTektus }) {
-  const { steps } = await stepsToward(plan, manifest, foldersOf(rootDirectory2), takesTektus);
+async function filesToFetch(plan, files) {
+  const { steps } = await stepsToward(plan, files);
   return steps.filter(isPut).flatMap(({ file }) => file.content === void 0 ? [file.contentHash] : []);
 }
-async function applyPlan(plan, { bytes, manifest, putAside, rootDirectory: rootDirectory2, still, takesTektus }) {
+async function applyPlan(plan, { bytes, putAside, still, ...files }) {
   for (const file of plan) {
     if (file.content !== void 0 && contentHash(file.content) !== file.contentHash) {
       throw new Error(`the plan's ${fileKey(file)} does not match its hash; nothing was written`);
     }
   }
-  const folders = foldersOf(rootDirectory2);
-  const { entries, steps } = await stepsToward(plan, manifest, folders, takesTektus);
+  const { manifest } = files;
+  const folders = foldersOf(files);
+  const { entries, steps } = await stepsToward(plan, files);
   const puts = steps.filter(isPut).map((step) => {
     const content = step.file.content ?? bytes.get(step.file.contentHash);
     if (content !== void 0)
@@ -3876,60 +3967,42 @@ async function applyPlan(plan, { bytes, manifest, putAside, rootDirectory: rootD
       leave(file, kind === "write" ? "foreign" : "edited");
   }
   const left = new Map(conflicts.map((conflict) => [fileKey(conflict), conflict.reason]));
-  const files = plan.filter((file) => !left.has(fileKey(file))).map(({ root, path, contentHash: hash }) => ({ root, path, contentHash: hash }));
+  const asPlanned = plan.filter((file) => !left.has(fileKey(file))).map(({ root, path, contentHash: hash }) => ({ root, path, contentHash: hash }));
   const planned = new Map(plan.map((file) => [fileKey(file), file]));
   const kept = [...entries].flatMap(([key, entry]) => left.get(key) === "edited" || left.has(key) && !planned.has(key) ? [entry] : []);
-  const held = files.map((file) => {
+  const held = asPlanned.map((file) => {
     const { executable, itemId } = planned.get(fileKey(file));
     return { ...file, itemId, executable };
   });
   await still();
   await manifest.save([...held, ...kept]);
-  return { files, conflicts, putAside: theirs, ...counts };
+  return { files: asPlanned, conflicts, putAside: theirs, ...counts };
 }
-async function stepsToward(plan, manifest, folders, takesTektus) {
-  const before = await respelled(await manifest.read(), plan, folders);
-  const places = [...plan, ...before];
-  const found = await inTurn(places, (place) => lookAt(folders(place), place.path));
-  const foundAt = new Map(places.map((place, at) => [fileKey(place), found[at]]));
-  return {
-    entries: new Map(before.map((entry) => [fileKey(entry), entry])),
-    steps: reconcile(plan, before, (key) => foundAt.get(key) ?? NOTHING$1, takesTektus)
-  };
+async function stepsToward(plan, { manifest, rootDirectory, takesTektus, wrote = [] }) {
+  const folders = foldersOf({ rootDirectory });
+  const own = await respelled(await manifest.read(), plan, folders);
+  const others = await respelled(wrote, plan, folders);
+  const places = new Map([...plan, ...own, ...others].map((place) => [fileKey(place), place]));
+  const found = await inTurn([...places.values()], (place) => lookAt(folders(place), place.path));
+  const byKey = new Map([...places.keys()].map((key, at) => [key, found[at]]));
+  const foundAt = (key) => byKey.get(key) ?? NOTHING$1;
+  const entries = listedHere(own, others, foundAt);
+  return { entries, steps: reconcile(plan, [...entries.values()], foundAt, takesTektus) };
 }
-const foldersOf = (rootDirectory2) => ({ root }) => {
-  const folder = rootDirectory2(root);
+const foldersOf = ({ rootDirectory }) => ({ root }) => {
+  const folder = rootDirectory(root);
   if (folder === void 0)
     throw new Error(`this harness has no folder named ${root}`);
   return folder;
 };
-async function inTurn(all, work) {
-  const done = [];
-  for (const each of all)
-    done.push(await work(each));
-  return done;
-}
-async function respelled(manifest, plan, folders) {
-  const spelledAlike = (place) => fileKey(place).normalize("NFC").toLowerCase();
-  const planned = new Map(plan.map((file) => [spelledAlike(file), file.path]));
-  return inTurn(manifest, async (entry) => {
-    const path = planned.get(spelledAlike(entry));
-    if (path === void 0 || path === entry.path)
-      return entry;
-    return await isSameFile(folders(entry), entry.path, path) ? { ...entry, path } : entry;
-  });
-}
 const chosenAs = ({ edits = [] }, which) => new Set(edits.filter(({ choice }) => choice === which).map(({ itemId }) => itemId));
-function pathOnDisk(machine, { path, root }) {
-  const folder = rootDirectory(machine.harnessId, root, machine.env);
-  return join(folder ?? root, ...path.split("/"));
-}
-function conflictLine(machine, plan, conflict) {
-  const file = pathOnDisk(machine, conflict);
+const pathOnDisk = ({ roots }, { path, root }) => join(roots.get(root) ?? root, ...path.split("/"));
+function conflictLine({ command }, folder, plan, conflict) {
+  const file = pathOnDisk(folder, conflict);
   if (conflict.reason === "foreign")
     return `Left ${file} alone: Tektu did not write it.`;
   const planned = [...plan.files, ...plan.folderFiles ?? []].some(({ itemId }) => itemId === conflict.itemId);
-  return `Kept your edit to ${file}; Tektu will not change it. ` + (planned ? `Which stays, yours or Tektu's? \`${machine.command} open --item ${conflict.itemId}\` asks.` : "Your Profile no longer has its item, so the file is yours to keep or delete.");
+  return `Kept your edit to ${file}; Tektu will not change it. ` + (planned ? `Which stays, yours or Tektu's? \`${command} open --item ${conflict.itemId}\` asks.` : "Your Profile no longer has its item, so the file is yours to keep or delete.");
 }
 async function moveFiles(lists, folders, still) {
   const former = await lists.from.read();
@@ -3952,6 +4025,127 @@ async function moveFiles(lists, folders, still) {
   }
   await still();
   await lists.from.save([]);
+}
+class FolderSync {
+  context;
+  folder;
+  #manifest;
+  constructor(context, folder) {
+    this.context = context;
+    this.folder = folder;
+    this.#manifest = HarnessManifest.of(context.records, folder);
+  }
+  /** Each file that Tektu holds here. */
+  held() {
+    return this.#manifest.read();
+  }
+  /** What Tektu's lists say of this folder, with each file in the one that `plan` has it in. */
+  wrote(plan) {
+    return this.#manifest.readFor(plan);
+  }
+  /** Have the files and the lists of an earlier Tektu where this one has them. */
+  async makeReady(plan, still) {
+    const { formerSkills: from, skills } = this.folder;
+    if (from !== void 0) {
+      for (const lists of this.#manifest.former) {
+        await moveFiles(lists, { from, to: skills[0] }, still);
+      }
+    }
+    await this.#manifest.follow(plan);
+  }
+  /** The hashes of the files that are to be here and are not. Tektu `wrote` some in other folders. */
+  lacks(plan, wrote) {
+    return filesToFetch(plan.folderFiles ?? [], this.#where("folderFiles", plan, wrote));
+  }
+  /** A skill's own files first: once a harness finds its SKILL.md, what that names is there. */
+  async bringTo(plan, { bytes, still, wrote }) {
+    const originals = new Originals(this.context);
+    const how = { bytes, still, putAside: (paths) => originals.putAside(paths) };
+    const inFolders = await applyPlan(plan.folderFiles ?? [], {
+      ...this.#where("folderFiles", plan, wrote),
+      ...how
+    });
+    const texts = await applyPlan(this.context.layout.withThisMachinesLauncher(plan.files), {
+      ...this.#where("texts", plan, wrote),
+      ...how
+    });
+    return {
+      files: [...inFolders.files, ...texts.files],
+      conflicts: [...inFolders.conflicts, ...texts.conflicts],
+      putAside: [...inFolders.putAside, ...texts.putAside],
+      written: inFolders.written + texts.written,
+      deleted: inFolders.deleted + texts.deleted
+    };
+  }
+  #where(list, plan, wrote) {
+    return {
+      manifest: this.#manifest[list],
+      wrote: wrote[list],
+      rootDirectory: (rootId) => this.folder.roots.get(rootId),
+      takesTektus: chosenAs(plan, "tektu")
+    };
+  }
+}
+function inEveryFolder({ outcomes }) {
+  const left = /* @__PURE__ */ new Map();
+  for (const conflict of outcomes.flatMap(([, { conflicts }]) => conflicts)) {
+    left.set(fileKey(conflict), conflict);
+  }
+  const [, first] = outcomes[0];
+  const files = first.files.filter((file) => !left.has(fileKey(file)));
+  return { files, conflicts: [...left.values()] };
+}
+class EveryFolder {
+  context;
+  folders;
+  /** Those that nothing stopped it in yet. */
+  #going;
+  #stopped;
+  constructor(context, folders) {
+    this.context = context;
+    this.folders = folders;
+    this.#going = folders.map((folder) => new FolderSync(context, folder));
+  }
+  /** It changes no file of the plan where the bytes of some are still `lacking`. */
+  async bringTo(plan, bytes, still) {
+    await this.#each((folder) => folder.makeReady(plan, still));
+    const wrote = await this.#wrote(plan);
+    const needed = await this.#each((folder) => folder.lacks(plan, wrote));
+    const lacking = new Set(needed.flatMap(([, hashes]) => hashes.filter((h) => !bytes.has(h))));
+    if (lacking.size > 0)
+      return { lacking: [...lacking] };
+    const outcomes = await this.#each((folder) => folder.bringTo(plan, { bytes, still, wrote }));
+    return { outcomes, stopped: this.#stopped };
+  }
+  /** Do `work` in each, one after the other. */
+  async #each(work) {
+    const [going, done] = [[], []];
+    for (const its of this.#going) {
+      try {
+        done.push([its.folder, await work(its)]);
+        going.push(its);
+      } catch (error) {
+        this.#stopped ??= error;
+      }
+    }
+    if (going.length === 0)
+      throw this.#stopped;
+    this.#going = going;
+    return done;
+  }
+  /**
+   * What Tektu wrote for this harness in whichever folder. The usual one's list is an earlier CLI's
+   * too, of the one folder that this knows.
+   */
+  async #wrote(plan) {
+    const { env, harnessId } = this.context;
+    const all = [HarnessFolder.usual(harnessId, env), ...this.folders];
+    const lists = await Promise.all(all.map((folder) => new FolderSync(this.context, folder).wrote(plan)));
+    return {
+      texts: lists.flatMap(({ texts }) => texts),
+      folderFiles: lists.flatMap(({ folderFiles }) => folderFiles)
+    };
+  }
 }
 const TURNS = 5;
 function wholeItems({ files, folderFiles = [] }, { conflicts }) {
@@ -3990,22 +4184,28 @@ class SyncEngine {
     const plan = SyncPlanSchema.safeParse(reply);
     if (!plan.success)
       throw new UnreadableReply("plan", { cause: plan.error });
-    const known = (root) => this.context.layout.rootDirectory(root) !== void 0;
+    const { env, harnessId } = this.context;
+    const { roots } = HarnessFolder.usual(harnessId, env);
     const { files, folderFiles = [] } = plan.data;
-    if (![...files, ...folderFiles].every((file) => known(file.root))) {
+    if (![...files, ...folderFiles].every((file) => roots.has(file.root))) {
       throw new UnreadableReply("plan");
     }
     return plan.data;
   }
   /** Execute one complete sync cycle for this harness. */
-  async sync({ effects, folderFiles, hook, skills, syncedBy }) {
+  async sync(run2) {
+    const { effects, hook, skills, syncedBy } = run2;
     await this.context.syncRecord.tried();
-    const { plan, files } = await this.#bring(folderFiles);
+    const { plan, ...done } = await this.#bring(run2);
+    const { outcomes, stopped } = done;
+    const files = inEveryFolder(done);
     const secrets = await keptSecrets(this.context);
     const applied = EnvironmentResolver.applying(plan.variables ?? [], secrets);
     const checks = plan.checks ?? [];
     const results = await EnvironmentResolver.runChecks(checks, effects, await this.context.envResolver.suppliedFor(checks, applied));
     const inChat = hook !== void 0 && await this.context.layout.deliverToChat(hook.envFile, applied);
+    if (stopped !== void 0)
+      throw stopped;
     const ran = { plan, files, results, secrets };
     const report = {
       ...await this.#reportOf(ran),
@@ -4015,13 +4215,14 @@ class SyncEngine {
     const { outdatedPluginSince } = await this.context.signIn.use((access2) => this.context.api.syncReport(access2, report));
     await this.context.syncRecord.synced(files.conflicts.length, outdatedPluginSince);
     const kept = chosenAs(plan, "mine");
+    const total2 = (count) => outcomes.reduce((sum, [, outcome]) => sum + outcome[count], 0);
     return {
       harnessId: this.context.harnessId,
-      written: files.written,
-      deleted: files.deleted,
+      written: total2("written"),
+      deleted: total2("deleted"),
       whole: wholeItems(plan, files),
-      conflicts: files.conflicts.filter(({ itemId, reason }) => reason === "foreign" || !kept.has(itemId)).map((conflict) => conflictLine(this.context, plan, conflict)),
-      putAside: files.putAside.map((file) => pathOnDisk(this.context, file)),
+      conflicts: outcomes.flatMap(([folder, { conflicts }]) => conflicts.filter(({ itemId, reason }) => reason === "foreign" || !kept.has(itemId)).map((conflict) => conflictLine(this.context, folder, plan, conflict))),
+      putAside: outcomes.flatMap(([folder, { putAside }]) => putAside.map((file) => pathOnDisk(folder, file))),
       delivered: this.context.layout.deliveryLines(applied, inChat),
       hints: EnvironmentResolver.checkLines(checks, results, this.context.command)
     };
@@ -4030,9 +4231,9 @@ class SyncEngine {
    * Take away what was synced for this harness, and what is kept here to sync it. The files that
    * stay are named: a person changed them.
    */
-  async clean() {
-    const { envResolver, layout, manifest, syncRecord } = this.context;
-    const isNew = await stat(manifest.folder).then(() => false, (error) => {
+  async clean(folders) {
+    const { envResolver, layout, records, syncRecord } = this.context;
+    const isNew = await stat(records).then(() => false, (error) => {
       if (errnoOf(error)?.code === "ENOENT")
         return true;
       throw error;
@@ -4041,21 +4242,29 @@ class SyncEngine {
       await rm(layout.launcherPath(), { force: true });
       return [];
     }
-    return alone(manifest.lock, async (still) => {
-      await this.#leaveFormerFolder(still);
-      const { conflicts } = await this.#apply({ files: [] }, /* @__PURE__ */ new Map(), still);
+    return alone(this.#lock, async (still) => {
+      const its = new EveryFolder(this.context, folders);
+      const cleared = await its.bringTo({ files: [] }, /* @__PURE__ */ new Map(), still);
+      if (cleared.lacking !== void 0)
+        throw new Error("nothing is to be fetched for no files");
+      if (cleared.stopped !== void 0)
+        throw cleared.stopped;
       const kept = [layout.launcherPath(), envResolver.variablesPath(), envResolver.checksPath()];
       for (const path of kept)
         await rm(path, { force: true });
       await syncRecord.forget();
-      return conflicts.map((conflict) => pathOnDisk(this.context, conflict));
+      return cleared.outcomes.flatMap(([folder, { conflicts }]) => conflicts.map((conflict) => pathOnDisk(folder, conflict)));
     });
   }
+  /** Held by the one CLI that changes this harness's files, in whichever folder. */
+  get #lock() {
+    return new HarnessManifest(this.context.records, this.context.harnessId).lock;
+  }
   /** Bring this harness to its plan, with what its chats need of it, while no other CLI does. */
-  async #bring(folderFiles) {
+  async #bring({ folderFiles, folders }) {
     let bytes = /* @__PURE__ */ new Map();
     for (let turns = 1; turns <= TURNS; turns += 1) {
-      const turn = await alone(this.context.manifest.lock, (still) => this.#turn(bytes, still));
+      const turn = await alone(this.#lock, (still) => this.#turn(folders, bytes, still));
       if (turn.lacking === void 0)
         return turn;
       bytes = await folderFiles.bytesOf(turn.lacking);
@@ -4066,54 +4275,16 @@ class SyncEngine {
    * One try, which changes nothing where the bytes of files are still `lacking`. It asks for the
    * plan itself, so that no older one takes the place of a newer one, nor comes after a sign-out.
    */
-  async #turn(bytes, still) {
-    const { envResolver, layout, manifest } = this.context;
+  async #turn(folders, bytes, still) {
+    const { envResolver, layout } = this.context;
     const plan = await this.plan();
-    await this.#leaveFormerFolder(still);
-    await manifest.follow(plan);
-    const needed = await filesToFetch(plan.folderFiles ?? [], this.#where(manifest.folderFiles, plan));
-    const lacking = needed.filter((hash) => !bytes.has(hash));
-    if (lacking.length > 0)
-      return { lacking };
-    const files = await this.#apply(plan, bytes, still);
+    const done = await new EveryFolder(this.context, folders).bringTo(plan, bytes, still);
+    if (done.lacking !== void 0)
+      return done;
     await envResolver.keepVariables(plan);
     await envResolver.keepChecks(plan);
     await layout.keepLauncher();
-    return { plan, files };
-  }
-  /** Have the files of a harness whose folder was another one before in the one it has now. */
-  async #leaveFormerFolder(still) {
-    const { env, harnessId, manifest } = this.context;
-    const folders = movedSkills(harnessId, env);
-    if (folders === void 0)
-      return;
-    for (const lists of manifest.former)
-      await moveFiles(lists, folders, still);
-  }
-  /** A skill's own files first: once a harness finds its SKILL.md, what that names is there. */
-  async #apply(plan, bytes, still) {
-    const { layout, manifest } = this.context;
-    const originals = new Originals(this.context);
-    const how = { bytes, still, putAside: (paths) => originals.putAside(paths) };
-    const inFolders = await applyPlan(plan.folderFiles ?? [], {
-      ...this.#where(manifest.folderFiles, plan),
-      ...how
-    });
-    const texts = await applyPlan(layout.withThisMachinesLauncher(plan.files), {
-      ...this.#where(manifest.texts, plan),
-      ...how
-    });
-    return {
-      files: [...inFolders.files, ...texts.files],
-      conflicts: [...inFolders.conflicts, ...texts.conflicts],
-      putAside: [...inFolders.putAside, ...texts.putAside],
-      written: inFolders.written + texts.written,
-      deleted: inFolders.deleted + texts.deleted
-    };
-  }
-  #where(manifest, plan) {
-    const rootDirectory2 = (rootId) => this.context.layout.rootDirectory(rootId);
-    return { manifest, rootDirectory: rootDirectory2, takesTektus: chosenAs(plan, "tektu") };
+    return { ...done, plan };
   }
   async #reportOf(ran) {
     return {
@@ -11653,7 +11824,7 @@ const asYaml = (said) => valueOf(said) === void 0 ? `${said.key}: ${JSON.stringi
 const DESCRIPTION_LENGTH = 200;
 function foundBy(harnessId, skills, env) {
   const its = skills.flatMap((skill) => {
-    const places = skill.places.filter(({ harnesses }) => harnesses.includes(harnessId));
+    const places = skill.places.filter(({ finders }) => finders.some((folder) => folder.harnessId === harnessId));
     return places.length === 0 ? [] : [{ ...skill, places }];
   });
   return its.sort((one, other) => Number("problem" in one.holds) - Number("problem" in other.holds)).slice(0, MACHINE_SKILL_LIMIT).map((skill) => {
@@ -11697,31 +11868,62 @@ function contentFingerprint(value) {
   return `sha256:${createHash("sha256").update(canonicalJson(value), "utf8").digest("hex")}`;
 }
 const machineSkillKey = (name, { files = [], text }) => contentFingerprint({ name, text, files });
+async function tektuRecords(tektuFolder, folders) {
+  const wrote = /* @__PURE__ */ new Map();
+  for (const records of await everyRecordsFolder(tektuFolder)) {
+    const listed2 = await Promise.all(folders.map((folder) => listedIn(folder, records, folders)));
+    for (const { entries, folder } of listed2.flat()) {
+      const root = await realpath(folder).catch(() => folder);
+      for (const entry of entries) {
+        const [name = "", ...path] = entry.path.split("/");
+        const skill = join(root, name);
+        const files = new Map(wrote.get(skill)?.files).set(path.join("/") || SKILL_TEXT, entry);
+        wrote.set(skill, { server: basename(records), itemId: entry.itemId, files });
+      }
+    }
+  }
+  return wrote;
+}
+async function listedIn(folder, records, folders) {
+  const own = HarnessManifest.of(records, folder);
+  const others = folders.filter(({ harnessId, key }) => harnessId === folder.harnessId && key !== folder.key);
+  const lists = [...others.map((other) => HarnessManifest.of(records, other)), own];
+  const entries = (await Promise.all(lists.map((list) => list.read()))).flat();
+  const former = await Promise.all(own.former.map(({ from }) => from.read()));
+  return [
+    ...folder.formerSkills === void 0 ? [] : [{ folder: folder.formerSkills, entries: former.flat() }],
+    ...[...folder.roots].map(([root, path]) => ({
+      folder: path,
+      entries: entries.filter((entry) => entry.root === root)
+    }))
+  ];
+}
 class OwnSkills {
   context;
-  #homes;
+  #folders;
   constructor(context) {
     this.context = context;
-    this.#homes = new HarnessHomes(context);
+    this.#folders = new HarnessFolders(context);
   }
   /** Every one that a harness here finds, by name. */
   async list() {
-    const all = [...await this.#skills(), ...await this.#commands()];
-    const wrote = await tektuRecords(this.context.tektuFolder, this.#homes);
+    const folders = await this.#folders.list();
+    const all = [...await skillPlaces(folders), ...await commandPlaces(folders)];
+    const wrote = await tektuRecords(this.context.tektuFolder, await this.#folders.listed());
     const places = await this.#withoutSignedIn(all.map((place) => ({ ...place, wrote: wrote.get(place.real) })));
     const held = await Promise.all(places.map(({ folder }) => whatIsAt(folder)));
     const byKey = /* @__PURE__ */ new Map();
-    for (const [at, { folder, harnesses, name, wrote: wrote2, ...place }] of places.entries()) {
+    for (const [at, { finders, folder, name, wrote: wrote2, ...place }] of places.entries()) {
       const holds2 = held[at];
       if (holds2 === void 0)
         continue;
       const text = "problem" in holds2 ? "" : holds2.text;
-      const finding2 = harnesses.filter((harnessId) => !passesBy(harnessId, { folder, text }));
+      const finding2 = finders.filter(({ harnessId }) => !passesBy(harnessId, { folder, text }));
       if (finding2.length === 0)
         continue;
       const key = keyOf(name, holds2);
       const before = byKey.get(key);
-      const its = [...before?.places ?? [], { folder, harnesses: finding2 }];
+      const its = [...before?.places ?? [], { folder, finders: finding2 }];
       const leftBy = before === void 0 ? leftIn(holds2, wrote2) : before.leftBy;
       const starts = before === void 0 ? place.starts : before.starts && place.starts;
       byKey.set(key, { key, name, places: its, holds: holds2, starts, leftBy });
@@ -11733,23 +11935,8 @@ class OwnSkills {
    * under one of those names would be in the way of what Tektu writes.
    */
   async places() {
-    return (await this.#skills()).filter(({ name }) => !name.startsWith("tektu-"));
-  }
-  #skills() {
-    return this.#places(skillsFolders, skillsIn);
-  }
-  #commands() {
-    return this.#places(commandsFolders, commandsIn, "when-asked");
-  }
-  async #places(foldersOf2, those, starts) {
-    const places = [];
-    for (const [real, { folder, harnesses }] of await this.#folders(foldersOf2)) {
-      for (const { name, path } of await those(folder)) {
-        const at = { folder: join(folder, path), real: join(real, path) };
-        places.push({ ...at, name, harnesses, starts });
-      }
-    }
-    return places;
+    const places = await skillPlaces(await this.#folders.list());
+    return places.filter(({ name }) => !name.startsWith("tektu-"));
   }
   /** Without what a Tektu wrote that is signed in here, which looks after its own. */
   async #withoutSignedIn(places) {
@@ -11762,21 +11949,31 @@ class OwnSkills {
     }
     return places.filter(({ wrote }) => wrote === void 0 || !signedIn.get(wrote.server));
   }
-  /** The folders that hold skills by their real path, each once whatever links lead to it. */
-  async #folders(foldersOf2) {
-    const byRealPath = /* @__PURE__ */ new Map();
-    for (const harnessId of await this.#homes.here(this.context.harnessId)) {
-      for (const folder of foldersOf2(harnessId, await this.#homes.envOf(harnessId))) {
-        const real = await realpath(folder).catch(unlessMissing);
-        if (real === void 0)
-          continue;
-        const known = byRealPath.get(real) ?? { folder, harnesses: [] };
-        const harnesses = [.../* @__PURE__ */ new Set([...known.harnesses, harnessId])];
-        byRealPath.set(real, { ...known, harnesses });
-      }
+}
+const skillPlaces = (folders) => placesIn(folders, ({ skills }) => skills, skillsIn);
+const commandPlaces = (folders) => placesIn(folders, ({ commands }) => commands, commandsIn, "when-asked");
+async function placesIn(folders, looksIn, those, starts) {
+  const places = [];
+  for (const [real, { finders, folder }] of await byRealPath(folders, looksIn)) {
+    for (const { name, path } of await those(folder)) {
+      const at = { folder: join(folder, path), real: join(real, path) };
+      places.push({ ...at, name, finders, starts });
     }
-    return byRealPath;
   }
+  return places;
+}
+async function byRealPath(folders, looksIn) {
+  const places = /* @__PURE__ */ new Map();
+  for (const finder of folders) {
+    for (const folder of looksIn(finder)) {
+      const real = await realpath(folder).catch(unlessMissing);
+      if (real === void 0)
+        continue;
+      const known = places.get(real) ?? { folder, finders: [] };
+      places.set(real, { ...known, finders: [.../* @__PURE__ */ new Set([...known.finders, finder])] });
+    }
+  }
+  return places;
 }
 function leftIn(holds2, wrote) {
   if (wrote === void 0)
@@ -11803,28 +12000,35 @@ const keyOf = (name, holds2) => "problem" in holds2 ? contentFingerprint({ name,
 const failureOf = ({ failed }, harnessId) => failed.find((failure) => failure.harnessId === harnessId);
 class Machine {
   context;
-  #homes;
+  #folders;
   #originals;
   #own;
   #terminal;
   constructor(context) {
     this.context = context;
-    this.#homes = new HarnessHomes(context);
+    this.#folders = new HarnessFolders(context);
     this.#originals = new Originals(context);
     this.#own = new OwnSkills(context);
     this.#terminal = new TerminalCommand(context.layout);
   }
-  /** The harnesses here: each whose own folder is there, and the one this runs in. */
+  /** The folders that the harnesses here use. */
+  folders() {
+    return this.#folders.list();
+  }
+  /** The harnesses here: each that has a folder, and the one this runs in. */
   harnesses() {
-    return this.#homes.here(this.context.harnessId);
+    return this.#folders.harnesses();
+  }
+  /** Keep where the harness that this runs in has its folder: another one may not know that. */
+  note() {
+    return this.#folders.note();
   }
   /** Bring every harness here up to date, and say what stopped each that is not. */
   async sync(hook) {
     const running = this.context.harnessId;
-    if (hook !== void 0)
-      await this.#homes.keep(running);
-    const harnesses = await this.harnesses();
-    await this.#homes.keepMoved(harnesses);
+    await this.note();
+    const folders = await this.folders();
+    const harnesses = harnessesOf(folders);
     const effects = EnvironmentResolver.nodeProbeEffects(this.context.env);
     const folderFiles = new FolderFiles(this.context, hook && HOOK_FILES_MS);
     const run2 = { effects, folderFiles };
@@ -11832,8 +12036,9 @@ class Machine {
       this.#own.list().catch(() => void 0),
       this.#originals.skills().catch(() => void 0)
     ]);
-    const ended = await Promise.allSettled(harnesses.map(async (harnessId) => new SyncEngine(await this.#contextOf(harnessId)).sync({
+    const ended = await Promise.allSettled(harnesses.map((harnessId) => new SyncEngine(this.context.with({ harnessId })).sync({
       ...run2,
+      folders: folders.filter((folder) => folder.harnessId === harnessId),
       ...harnessId === running ? { hook } : { syncedBy: running },
       skills: {
         ...found && { found: foundBy(harnessId, found, this.context.env) },
@@ -11850,16 +12055,19 @@ class Machine {
   }
   /** How each harness here stands, without asking the server. */
   async state() {
-    return Promise.all((await this.harnesses()).map((harnessId) => this.#standingOf(harnessId)));
+    const folders = await this.folders();
+    return Promise.all(harnessesOf(folders).map((id) => this.#standingOf(id, folders)));
   }
   /** The items whose files are still here, in any harness. */
   async itemsLeft() {
-    const all = await Promise.all(HARNESS_IDS.map((harnessId) => this.#standingOf(harnessId)));
+    const folders = await this.#folders.listed();
+    const all = await Promise.all(HARNESS_IDS.map((id) => this.#standingOf(id, folders)));
     return new Set(all.flatMap(({ held = [] }) => held.map(({ itemId }) => itemId)));
   }
   /** Take away every file Tektu wrote here, and name the ones that stay: a person changed them. */
   async clean() {
-    const kept = await Promise.all(HARNESS_IDS.map(async (harnessId) => new SyncEngine(await this.#contextOf(harnessId)).clean()));
+    const folders = await this.#folders.listed();
+    const kept = await Promise.all(HARNESS_IDS.map((harnessId) => new SyncEngine(this.context.with({ harnessId })).clean(folders.filter((folder) => folder.harnessId === harnessId))));
     for (const its of [
       usedItemsFolder(this.context),
       runningChatsFolder(this.context.tektuFolder)
@@ -11869,30 +12077,24 @@ class Machine {
     await this.#terminal.remove();
     return kept.flat();
   }
-  /** This run for `harnessId`, with its files where it keeps them. */
-  async #contextOf(harnessId) {
-    return this.context.with({ harnessId, env: await this.#homes.envOf(harnessId) });
-  }
-  async #standingOf(harnessId) {
+  async #standingOf(harnessId, folders) {
     const its = this.context.with({ harnessId });
-    const held = its.manifest.read().catch(() => void 0);
-    return { harnessId, health: await its.syncRecord.health(), held: await held };
+    const held = Promise.all(folders.filter((folder) => folder.harnessId === harnessId).map((folder) => new FolderSync(its, folder).held())).catch(() => void 0);
+    return { harnessId, health: await its.syncRecord.health(), held: (await held)?.flat() };
   }
 }
 const NOTHING = { links: [], every: false, but: [] };
 const isShared = (name, { but, every }) => every !== but.includes(name);
 const namesOf$2 = (links) => [...new Set(links.map(({ path }) => basename(path)))].sort();
 class SharedSkills {
-  context;
-  #homes;
+  #folders;
   #own;
   /** Lists the links where every skill is shared, which an earlier Tektu reads too. */
   #every;
   /** Holds the rest: what is shared where that is not every skill. Without either, it is none. */
   #some;
   constructor(context) {
-    this.context = context;
-    this.#homes = new HarnessHomes(context);
+    this.#folders = new HarnessFolders(context);
     this.#own = new OwnSkills(context);
     this.#every = join(context.tektuFolder, "shared.json");
     this.#some = join(context.tektuFolder, "shared-some.json");
@@ -11910,10 +12112,14 @@ class SharedSkills {
   async list() {
     const sharing = await this.#read() ?? NOTHING;
     const finding2 = /* @__PURE__ */ new Map();
-    for (const { harnesses, name } of await this.#own.places()) {
-      finding2.set(name, [.../* @__PURE__ */ new Set([...finding2.get(name) ?? [], ...harnesses])]);
+    for (const { finders, name } of await this.#own.places()) {
+      finding2.set(name, [...finding2.get(name) ?? [], ...finders]);
     }
-    return [...finding2].map(([name, harnesses]) => ({ name, harnesses, shared: isShared(name, sharing) })).sort((one, other) => one.name.localeCompare(other.name));
+    return [...finding2].map(([name, finders]) => ({
+      name,
+      harnesses: harnessesOf(finders),
+      shared: isShared(name, sharing)
+    })).sort((one, other) => one.name.localeCompare(other.name));
   }
   /** Share every skill from now on, those that come later as well. */
   async start() {
@@ -11987,7 +12193,7 @@ class SharedSkills {
     if (failed !== void 0)
       throw failed.reason;
   }
-  /** A link for each shared skill that a harness here finds in none of its folders. */
+  /** A link for each shared skill that a harness here does not find with one of its folders. */
   async #missing(sharing) {
     const skills = (await this.#own.places()).map((skill) => ({
       ...skill,
@@ -11998,10 +12204,10 @@ class SharedSkills {
       if (isShared(name, sharing) && !folderOf.has(name))
         folderOf.set(name, original);
     }
-    const here = await Promise.all((await this.#homes.here(this.context.harnessId)).map(async (harnessId) => ({
-      looksIn: skillsFolders(harnessId, await this.#homes.envOf(harnessId)),
-      finds: skills.filter(({ harnesses }) => harnesses.includes(harnessId))
-    })));
+    const here = (await this.#folders.list()).map(({ key, skills: looksIn }) => ({
+      looksIn,
+      finds: skills.filter(({ finders }) => finders.some((finder) => finder.key === key))
+    }));
     const missing = [];
     for (const { finds, looksIn } of here) {
       for (const [name, to] of folderOf) {
@@ -12014,7 +12220,7 @@ class SharedSkills {
         if (!await isFree(path))
           continue;
         missing.push({ path, to });
-        const link2 = { name, folder: path, original: to, harnesses: [] };
+        const link2 = { name, folder: path, original: to, finders: [] };
         for (const other of here)
           if (other.looksIn.includes(folder))
             other.finds.push(link2);
@@ -12144,7 +12350,7 @@ class SyncCommand {
       const { synced, failed } = done;
       this.#saySynced(synced, hook);
       for (const { harnessId, error } of failed) {
-        this.context.print(`Tektu could not sync ${harnessName(harnessId)}: ${this.#why(harnessId, error, hook)}`);
+        this.context.print(`Tektu could not sync ${harnessName(harnessId)}: ${await this.#why(harnessId, error, hook)}`);
       }
       return failed.length === 0 ? 0 : 1;
     } catch (error) {
@@ -12282,11 +12488,12 @@ class SyncCommand {
     }
   }
   /** Why a harness other than this one was not synced. */
-  #why(harnessId, error, hook) {
+  async #why(harnessId, error, hook) {
     const { command, server } = this.context;
+    const folders = await this.#machine.folders();
     return this.#errors.commandRefusal(error, {
       ...this.context,
-      harnesses: [harnessId],
+      folders: folders.filter((folder) => folder.harnessId === harnessId),
       asked: "sync"
     }) ?? this.#errors.failureText(error, {
       host: server.host,
@@ -13197,10 +13404,10 @@ const leftAside = ({ original, why }) => {
   const { from, key, name = basename(from) } = original;
   return { key, name, why };
 };
-const finding = (places) => new Set(places.flatMap(({ harnesses }) => harnesses));
+const finding = (places) => harnessesOf(places.flatMap(({ finders }) => finders));
 function assertPlaced({ places }, { harnesses: wanted, itemId }, synced) {
   const has = (harness) => synced.some(({ harnessId, whole }) => harnessId === harness && whole.has(itemId));
-  const without = [...finding(places)].filter((harness) => wanted.includes(harness) && !has(harness)).map(harnessName);
+  const without = finding(places).filter((harness) => wanted.includes(harness) && !has(harness)).map(harnessName);
   if (without.length === 0)
     return;
   throw new LeftOut(`Tektu's copy is not in ${listed(without)} yet, so yours stays where it is.`);
@@ -13347,6 +13554,7 @@ class MachineWatch {
   }
   /** Go on for as long as the chat is `open`. */
   async run(open2, pause = (ms) => setTimeout$1(ms, void 0, { signal: open2 }).catch(() => void 0)) {
+    await this.machine.note().catch(() => void 0);
     let seen = (await this.#brought())?.version;
     while (!open2.aborted) {
       const pauseMs = await this.#look(open2);
@@ -13394,7 +13602,13 @@ class MachineWatch {
     if (latest.wants !== void 0)
       return;
     const { version } = latest;
-    const now = { version, harnesses: await this.machine.harnesses(), at: Date.now() };
+    const here = await this.machine.folders();
+    const now = {
+      version,
+      folders: here.map(({ key }) => key),
+      harnesses: harnessesOf(here),
+      at: Date.now()
+    };
     if (open2.aborted || before !== void 0 && holds(before, now))
       return;
     await this.#sync();
@@ -13421,7 +13635,7 @@ class MachineWatch {
 }
 function holds(before, now) {
   const age = now.at - before.at;
-  return before.version === now.version && now.harnesses.every((harnessId) => before.harnesses.includes(harnessId)) && // A clock that was set back tells nothing of how long ago it was.
+  return before.version === now.version && now.folders.every((folder) => before.folders?.includes(folder)) && // A clock that was set back tells nothing of how long ago it was.
   age >= 0 && age < SYNC_AGAIN_MS;
 }
 const TELL = "Tell the person once: ";
@@ -13528,8 +13742,8 @@ class ChatTools {
       return done;
     };
     const noting = {
-      harnesses: () => machine.harnesses(),
-      state: () => machine.state(),
+      folders: () => machine.folders(),
+      note: () => machine.note(),
       sync: () => {
         const syncing = sync();
         this.#syncing = syncing.catch(() => void 0);
@@ -13667,7 +13881,7 @@ ${this.#usage.helpText(command)}`, failed);
         server: context.server,
         tektuFolder: context.tektuFolder,
         env: context.env,
-        harnesses: await new Machine(context).harnesses(),
+        folders: await new Machine(context).folders(),
         sandbox: context.sandbox,
         asked: stopped
       });
