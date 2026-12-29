@@ -9121,6 +9121,7 @@ const SkillPutAsideSchema = object({
   /** Those that found it, and those that got Tektu's for it. An earlier CLI does not say them. */
   harnesses: array(HarnessIdSchema$1).optional()
 });
+const isDeletedThere = ({ itemId }) => itemId === void 0;
 const PLUGIN_BUILD_HEADER = "tektu-plugin-build";
 const PLUGIN_BUILD_FILE = "plugin-build";
 const PluginBuildSchema = string().regex(/^[0-9a-f]{64}$/u);
@@ -9885,11 +9886,12 @@ const MakingWaysSchema = array(MakingWaySchema).min(1).max(MACHINE_SKILL_LIMIT);
 discriminatedUnion("op", [
   object({ op: literal("bring"), skills: MakingWaysSchema }).strict(),
   object({ op: literal("put-aside"), skills: MakingWaysSchema }).strict(),
-  object({ op: literal("put-back"), keys: KeysSchema }).strict()
+  object({ op: literal("put-back"), keys: KeysSchema }).strict(),
+  object({ op: literal("purge"), keys: KeysSchema }).strict()
 ]);
 const RequestIdSchema = uuid();
 const RequestShape = {
-  op: _enum(["bring", "put-aside", "put-back"]),
+  op: _enum(["bring", "put-aside", "put-back", "purge"]),
   request: RequestIdSchema
 };
 const OutcomeShape = {
@@ -10463,8 +10465,9 @@ const VersionQuerySchema = object({
 }).strict();
 VersionQuerySchema.extend({
   /**
-   * What its person may want of it (`MachineWants`): `skills` to bring in, and `originals` to put
-   * aside and back. What a newer CLI says beside that tells this release nothing.
+   * What its person may want of it (`MachineWants`): `skills` to bring in, `originals` to put aside
+   * and back, `copies` to make way for an item that Tektu has, and `purge`. What a newer CLI says
+   * beside that tells this release nothing.
    */
   accepts: array(string().min(1).max(32)).max(8).optional()
 }).strict();
@@ -11555,12 +11558,13 @@ export {
   isProject as ba,
   lastPartOf as bb,
   harnessOf as bc,
-  offerOf as bd,
-  commandWord as be,
-  harnessOfClient as bf,
-  startedAs as bg,
-  chatIdOf as bh,
-  noteRunningChat as bi,
+  isDeletedThere as bd,
+  offerOf as be,
+  commandWord as bf,
+  harnessOfClient as bg,
+  startedAs as bh,
+  chatIdOf as bi,
+  noteRunningChat as bj,
   answerHook as c,
   _gt as d,
   _gte as e,

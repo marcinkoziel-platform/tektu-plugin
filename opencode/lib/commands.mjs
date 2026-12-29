@@ -1,4 +1,4 @@
-import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as isPlainRecord, T as pluginUpdate, U as openCommand, V as CatalogItemIdSchema, W as writeIfAbsent, X as writeAtomically, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as gitProgram, aj as SOURCE_READ_LIMITS, ak as importerManifests, al as importerEntries, am as importerSkillFiles, an as errnoOf, ao as refusedCall, ap as isMoved, aq as withHome, ar as HARNESS_IDS, h as harnessHome, as as readPluginBuild, at as PLUGIN_BUILD_FILE, au as SKILL_TEXT, av as movedSkills, aw as rootDirectory, ax as machineHealth, ay as HarnessLayout, az as SandboxGuard, t as tektuFolderOf, aA as CLI_VERSION, aB as RUN_AGAIN_OUTSIDE, a as spokenNode, aC as CLI_PROXY_NODE_FLOOR, aD as syncedFolders, aE as spoken, aF as sandboxSettings, aG as harnessName, aH as within, aI as shareCommand, aJ as HARNESS_CHOICE, aK as HOME_VARIABLES, aL as contentHash, aM as pathIn, aN as isProgram, aO as SkillFilesSchema, aP as isLeftBehind, aQ as SKILL_FILE_LIMITS, aR as mayBeSecret, aS as placeOfChat, aT as chatIn, aU as listed, aV as CHAT_TOOLS, aW as TektuError, aX as FROM_THE_ITEM, aY as SkillHeaderSchema, aZ as MACHINE_SKILL_LIMIT, a_ as passesBy, a$ as skillsFolders, b0 as commandsFolders, b1 as runningChatsFolder, b2 as addressOf, b3 as projectIn, b4 as projectOf, b5 as ensureWritable, b6 as showInBrowser, b7 as machineReadFailureSentence, b8 as placeOfCommand, b9 as COMMAND_PLACEHOLDER, ba as isProject, bb as lastPartOf, bc as harnessOf, bd as offerOf, b as hasStartHook, be as commandWord, L as LocalServer, bf as harnessOfClient, bg as startedAs, bh as chatIdOf, c as answerHook, bi as noteRunningChat } from "./shared.mjs";
+import { _ as _endsWith, d as _gt, e as _gte, f as _includes, g as _length, i as _lowercase, j as _lt, k as _lte, l as _maxLength, m as _maxSize, o as _mime, p as _minLength, q as _minSize, u as _multipleOf, v as _negative, w as _nonnegative, x as _nonpositive, y as _normalize, z as _overwrite, A as _positive, B as _properties, D as _property, E as _regex, F as _size, G as _slugify, H as _startsWith, I as _toLowerCase, J as _toUpperCase, K as _trim, M as _uppercase, N as _schemas, O as _iso, P as assignProp, Q as isPlainObject, R as globalRegistry, S as isPlainRecord, T as pluginUpdate, U as openCommand, V as CatalogItemIdSchema, W as writeIfAbsent, X as writeAtomically, Y as commandAvailable, Z as MachineIdSchema, $ as DEVICE_CODE_GRANT, a0 as TOKEN_EXCHANGE_GRANT, a1 as MACHINE_CLIENT_ID, a2 as SyncPlanSchema, a3 as FILES_ASKED_LIMIT, a4 as FilesReplySchema, a5 as VERSION_WAIT_LIMIT_MS, a6 as MachineVersionSchema, a7 as MachineSkillsReplySchema, a8 as MachineItemsReplySchema, a9 as SyncReportReplySchema, aa as SourceReadToolResponseSchema, ab as PLUGIN_BUILD_HEADER, ac as VariableNameSchema, ad as isHarnessId, ae as refusedVariableName, af as SyncPlanVariableSchema, ag as PrerequisiteProbeSchema, ah as SCOPE_RANK, ai as gitProgram, aj as SOURCE_READ_LIMITS, ak as importerManifests, al as importerEntries, am as importerSkillFiles, an as errnoOf, ao as refusedCall, ap as isMoved, aq as withHome, ar as HARNESS_IDS, h as harnessHome, as as readPluginBuild, at as PLUGIN_BUILD_FILE, au as SKILL_TEXT, av as movedSkills, aw as rootDirectory, ax as machineHealth, ay as HarnessLayout, az as SandboxGuard, t as tektuFolderOf, aA as CLI_VERSION, aB as RUN_AGAIN_OUTSIDE, a as spokenNode, aC as CLI_PROXY_NODE_FLOOR, aD as syncedFolders, aE as spoken, aF as sandboxSettings, aG as harnessName, aH as within, aI as shareCommand, aJ as HARNESS_CHOICE, aK as HOME_VARIABLES, aL as contentHash, aM as pathIn$1, aN as isProgram, aO as SkillFilesSchema, aP as isLeftBehind, aQ as SKILL_FILE_LIMITS, aR as mayBeSecret, aS as placeOfChat, aT as chatIn, aU as listed, aV as CHAT_TOOLS, aW as TektuError, aX as FROM_THE_ITEM, aY as SkillHeaderSchema, aZ as MACHINE_SKILL_LIMIT, a_ as passesBy, a$ as skillsFolders, b0 as commandsFolders, b1 as runningChatsFolder, b2 as addressOf, b3 as projectIn, b4 as projectOf, b5 as ensureWritable, b6 as showInBrowser, b7 as machineReadFailureSentence, b8 as placeOfCommand, b9 as COMMAND_PLACEHOLDER, ba as isProject, bb as lastPartOf, bc as harnessOf, bd as isDeletedThere, be as offerOf, b as hasStartHook, bf as commandWord, L as LocalServer, bg as harnessOfClient, bh as startedAs, bi as chatIdOf, c as answerHook, bj as noteRunningChat } from "./shared.mjs";
 import { homedir, hostname, constants as constants$1 } from "node:os";
 import { join, isAbsolute, dirname, resolve, delimiter, relative, basename, parse, sep } from "node:path";
 import { execFile, spawn } from "node:child_process";
@@ -1435,7 +1435,7 @@ class TektuApiClient {
    * is still `after`.
    */
   async latestVersion(accessToken, after) {
-    const accepts = ["skills", "originals", "copies"];
+    const accepts = ["skills", "originals", "copies", "purge"];
     const asked = { after, waitMs: VERSION_WAIT_LIMIT_MS, accepts };
     const timeoutMs = VERSION_WAIT_LIMIT_MS + this.defaultTimeoutMs;
     const raw = await this.#postJson("/api/cli/sync/version", accessToken, asked, timeoutMs);
@@ -3508,7 +3508,7 @@ async function commandsIn(folder) {
   const folders = [""];
   for (const below of folders) {
     for (const entry of await shownIn(join(folder, below))) {
-      const path = pathIn(below, entry.name);
+      const path = pathIn$1(below, entry.name);
       if (entry.isDirectory())
         folders.push(path);
       else if (path.endsWith(COMMAND)) {
@@ -3567,7 +3567,7 @@ async function filesUnder(top) {
   const folders = [""];
   for (const folder of folders) {
     for (const name of await readdir(join(top, folder))) {
-      const path = pathIn(folder, name);
+      const path = pathIn$1(folder, name);
       if (name === "node_modules") {
         throw new NotForTektu(`It has installed packages (${path}), which Tektu does not hold.`);
       }
@@ -3673,35 +3673,55 @@ class Originals {
    * something else is by now.
    */
   putBack(keys) {
-    return this.#alone(async () => {
-      const all = await this.all();
-      const asked = new Set(keys ?? all.map(({ key }) => key));
-      const back = [];
-      const left = [];
-      for (const key of asked) {
-        const together = all.filter((each) => each.key === key);
-        const why = await this.#whyNot(together);
-        if (why === void 0)
-          back.push(...together);
-        else
-          left.push(...together.map((original) => ({ original, why })));
+    return this.#settle(keys, async (originals) => {
+      for (const { from } of originals) {
+        if (await isFree$1(from))
+          continue;
+        throw new Error(`There is something at ${spoken(from, this.target.env)} already.`);
       }
-      await this.#save(all.filter((each) => !back.includes(each)));
-      return { back, left };
+      await moveAll(originals.map(({ from, to }) => ({ from: to, to: from })));
     });
   }
-  /** Move these back, or say why they cannot be. */
-  async #whyNot(originals) {
-    for (const { from } of originals) {
-      if (await isFree$1(from))
-        continue;
-      return `There is something at ${spoken(from, this.target.env)} already.`;
-    }
-    try {
-      await moveAll(originals.map(({ from, to }) => ({ from: to, to: from })));
-      return void 0;
-    } catch (error) {
-      return error.message.slice(0, 512);
+  /** Delete those with these `keys` for ever, and nothing that is not kept here. */
+  purge(keys) {
+    return this.#settle(keys, async (originals) => {
+      if (!originals.every(({ to }) => pathIn(this.#folder, to))) {
+        throw new Error("It is not where Tektu keeps what it put aside.");
+      }
+      for (const { to } of originals)
+        await rm(to, { recursive: true });
+    });
+  }
+  /** Do `work` for what was put aside at once, for all or those with these `keys`, and list the rest. */
+  #settle(keys, work) {
+    return this.#alone(async () => {
+      const all = await this.all();
+      const done = [];
+      const left = [];
+      for (const key of new Set(keys ?? all.map((each) => each.key))) {
+        const together = all.filter((each) => each.key === key);
+        try {
+          await work(together);
+          done.push(...together);
+          for (const { to } of together)
+            await this.#takeAwayEmpty(dirname(to));
+        } catch (error) {
+          const why = error.message.slice(0, 512);
+          left.push(...together.map((original) => ({ original, why })));
+        }
+      }
+      await this.#save(all.filter((each) => !done.includes(each)));
+      return { done, left };
+    });
+  }
+  /** Take away `folder` and those it is in, below the one of all originals, while they are empty. */
+  async #takeAwayEmpty(folder) {
+    for (let at = folder; pathIn(this.#folder, at) !== void 0; at = dirname(at)) {
+      try {
+        await rmdir(at);
+      } catch {
+        return;
+      }
     }
   }
   /** Names a folder for what is put aside now, whatever else is at the same second. */
@@ -3715,9 +3735,8 @@ class Originals {
   }
   /** Its path from the person's home, or from the top of its disk. */
   #shortened(folder) {
-    const inHome = relative(this.target.env.HOME ?? homedir(), folder);
-    const isInHome = !inHome.startsWith("..") && !isAbsolute(inHome);
-    return isInHome ? inHome : folder.slice(parse(folder).root.length);
+    const inHome = pathIn(this.target.env.HOME ?? homedir(), folder);
+    return inHome ?? folder.slice(parse(folder).root.length);
   }
   #alone(work) {
     return alone(`${this.#list}.lock`, work);
@@ -3753,6 +3772,11 @@ async function moveAll(moves) {
 async function move({ from, to }) {
   await mkdir(dirname(to), { recursive: true });
   await rename(from, to);
+}
+function pathIn(folder, path) {
+  const inside = relative(folder, path);
+  const isInside = inside !== "" && !inside.startsWith("..") && !isAbsolute(inside);
+  return isInside ? inside : void 0;
 }
 const topOf = (path) => path.split(sep)[0] ?? path;
 const whenPutAside = (key) => Date.parse(`${key.slice(0, 10)}T${key.slice(11, 19).replaceAll("-", ":")}Z`) || 0;
@@ -13050,14 +13074,20 @@ class SkillRequests {
     }
   }
   async #do(wants, still) {
-    const done = wants.op === "put-back" ? await this.#putBack(wants) : await this.#makeWay(wants, still);
+    const done = await this.#settle(wants, still);
     if (done === void 0)
       return void 0;
-    if (wants.op === "put-back" || done.putAside.length > 0)
+    const isOfOriginals = wants.op === "put-back" || wants.op === "purge";
+    if (isOfOriginals || done.putAside.length > 0)
       await this.machine.sync();
     const leftOut = done.leftOut.map(({ key, why }) => ({ key, why }));
     await this.#tell(wants, { op: "done", leftOut, putAside: [...done.putAside] });
-    return { op: wants.op, ...done };
+    return done;
+  }
+  #settle(wants, still) {
+    if (wants.op === "put-back")
+      return this.#putBack(wants);
+    return wants.op === "purge" ? this.#purge(wants, still) : this.#makeWay(wants, still);
   }
   /** Put the skills aside, those that make way for Tektu's once that is here. */
   async #makeWay(wants, still) {
@@ -13106,16 +13136,20 @@ class SkillRequests {
   }
   /** Put these back where they were, and have Tektu's go. */
   async #putBack(wants) {
-    const { back, left } = await this.#originals.putBack(wants.keys);
-    const keys = [...new Set(back.map(({ key }) => key))];
+    const { done, left } = await this.#originals.putBack(wants.keys);
+    const keys = [...new Set(done.map(({ key }) => key))];
     if (keys.length > 0)
       await this.#tell(wants, { op: "back", keys });
-    const leftOut = left.map(({ original: { from, key, name = basename(from) }, why }) => ({
-      key,
-      name,
-      why
-    }));
-    return { skills: keys.length, putAside: [], leftOut };
+    return { skills: keys.length, putAside: [], leftOut: left.map(leftAside) };
+  }
+  /** Delete these for good, as long as the person still wants that: nothing brings one back. */
+  async #purge(wants, still) {
+    await still();
+    if (!await this.#isWanted(wants))
+      return void 0;
+    const { done, left } = await this.#originals.purge(wants.keys);
+    const skills = new Set(done.map(({ key }) => key)).size;
+    return { skills, putAside: [], leftOut: left.map(leftAside) };
   }
   /** Send a skill with the files that the server does not have of an earlier one. */
   async #send(wants, { holds: holds2, key, places }, kept) {
@@ -13159,6 +13193,10 @@ class SkillRequests {
     return wants?.request === request;
   }
 }
+const leftAside = ({ original, why }) => {
+  const { from, key, name = basename(from) } = original;
+  return { key, name, why };
+};
 const finding = (places) => new Set(places.flatMap(({ harnesses }) => harnesses));
 function assertPlaced({ places }, { harnesses: wanted, itemId }, synced) {
   const has = (harness) => synced.some(({ harnessId, whole }) => harnessId === harness && whole.has(itemId));
@@ -13187,8 +13225,10 @@ function lastWordOf(error) {
 const DONE = {
   bring: (skills) => `Brought in ${skills}.`,
   "put-aside": (skills) => `Put ${skills} aside.`,
-  "put-back": (skills) => `Put ${skills} back.`
+  "put-back": (skills) => `Put ${skills} back.`,
+  purge: (skills) => `Deleted ${skills} for good.`
 };
+const isDeleted = ({ itemId, name }) => name !== void 0 && isDeletedThere({ itemId });
 class SkillsCommand {
   context;
   constructor(context) {
@@ -13230,10 +13270,12 @@ class SkillsCommand {
     const requests = new SkillRequests(this.context, new Machine(this.context));
     for (; ; ) {
       const { wants } = await signIn.use((access2) => api.latestVersion(access2));
-      const done = wants && await requests.answer(wants);
+      if (wants === void 0)
+        return;
+      const done = await requests.answer(wants);
       if (done === void 0)
         return;
-      this.#say(done);
+      this.#say(wants, done);
     }
   }
   /** `tektu originals [restore]`: name the folders that are put aside, or put them back. */
@@ -13246,28 +13288,38 @@ class SkillsCommand {
       return 0;
     }
     if (!restore) {
-      print("These skills of yours are put aside, with Tektu's in their place:");
-      for (const { from, to } of all)
-        print(`- ${this.#spoken(from)}, now in ${this.#spoken(to)}`);
+      print("These skills and files of yours are put aside:");
+      for (const original of all) {
+        const { from, to } = original;
+        const deleted = isDeleted(original) ? ", deleted in the catalog" : "";
+        print(`- ${this.#spoken(from)}, now in ${this.#spoken(to)}${deleted}`);
+      }
       print(`\`${command} originals restore\` puts them back.`);
       return 0;
     }
-    const { back, left } = await originals.putBack();
-    for (const { from } of back)
+    const { done, left } = await originals.putBack();
+    for (const { from } of done)
       print(`${this.#spoken(from)} is back.`);
     for (const { original, why } of left)
       print(`Left ${this.#spoken(original.to)}. ${why}`);
-    if (back.length > 0) {
+    if (!done.every(isDeleted)) {
       print("Tektu's copies stay beside them until you switch those skills off in the catalog.");
     }
     return left.length === 0 ? 0 : 1;
   }
-  #say({ leftOut, op, putAside, skills }) {
+  #say({ instead, op }, { leftOut, putAside, skills }) {
     const { command, print } = this.context;
-    if (skills > 0)
-      print(DONE[op](counted(skills, "skill")));
-    if (putAside.length > 0) {
-      print(`The originals are put aside, not deleted: \`${command} originals\` says where.`);
+    const all = counted(skills, "skill");
+    if (op === "put-aside" && instead === void 0) {
+      const them = skills === 1 ? "it" : "them";
+      if (skills > 0)
+        print(`Deleted ${all}. You can restore ${them} from Deleted in the catalog.`);
+    } else {
+      if (skills > 0)
+        print(DONE[op](all));
+      if (putAside.length > 0) {
+        print(`The originals are put aside, not deleted: \`${command} originals\` says where.`);
+      }
     }
     for (const { name, why } of leftOut)
       print(`- ${name} stays as it is. ${why}`);
