@@ -9581,6 +9581,330 @@ function stateOf(facts, since, now) {
     return "not-synced-yet";
   return facts.holdsLatest ? "up-to-date" : "sync-pending";
 }
+const ITEMS_PER_LIST_LIMIT = 256;
+const LISTS_PER_CHANGE_LIMIT = 64;
+const HARNESS = `(?:${HARNESS_IDS.join("|")})`;
+const OWN_PLACE = new RegExp(`^(?:harness:${HARNESS}|project:\\P{Cc}{1,512}|chat:${HARNESS}/\\P{Cc}{1,128})$`, "u");
+const OwnPlaceIdSchema = custom((value) => typeof value === "string" && OWN_PLACE.test(value), "that is no place");
+const PlaceIdSchema = union([literal("everywhere"), OwnPlaceIdSchema]);
+const PlaceNameSchema = string().trim().min(1).max(64);
+const ChangedListShape = {
+  /** What the list was at when it was read; a place that nothing was on in is at 0. */
+  expectedRevision: number().int().nonnegative(),
+  /** All that is on there from now on, in this order. */
+  items: array(CatalogProfileRootSelectionSchema).max(ITEMS_PER_LIST_LIMIT).superRefine((items, context) => addDuplicateIssues(context, items, {
+    key: ({ itemId }) => itemId,
+    message: "an item may be listed only once",
+    path: (index) => [index, "itemId"]
+  })).readonly()
+};
+const ItemListChangeSchema = union([
+  object({ profileId: StableResourceIdSchema, ...ChangedListShape }).strict(),
+  object({ place: OwnPlaceIdSchema, ...ChangedListShape }).strict()
+]);
+object({
+  lists: array(ItemListChangeSchema).min(1).max(LISTS_PER_CHANGE_LIMIT).superRefine((lists, context) => addDuplicateIssues(context, lists, {
+    key: (list) => "place" in list ? list.place : list.profileId,
+    message: "a list may be named only once",
+    path: (index) => [index]
+  })).readonly()
+}).strict();
+const KeySchema = SkillPutAsideSchema.shape.key;
+const KeysSchema = array(KeySchema).min(1).max(MACHINE_SKILL_LIMIT);
+const MakingWaySchema = object({
+  key: KeySchema,
+  /** Where Tektu's is to be on. */
+  on: array(PlaceIdSchema).max(64),
+  /** The item that is Tektu's. A skill that is brought in is a new one without it, else its text. */
+  itemId: CatalogItemIdSchema.optional()
+}).strict();
+const MakingWaysSchema = array(MakingWaySchema).min(1).max(MACHINE_SKILL_LIMIT);
+const RequestIdSchema = uuid();
+discriminatedUnion("op", [
+  object({ op: literal("bring"), skills: MakingWaysSchema }).strict(),
+  object({ op: literal("put-aside"), skills: MakingWaysSchema }).strict(),
+  object({ op: literal("put-back"), keys: KeysSchema }).strict(),
+  object({ op: literal("purge"), keys: KeysSchema }).strict(),
+  /** Put back what made way in that request, and have its items as they were before it. */
+  object({ op: literal("undo"), request: RequestIdSchema }).strict()
+]);
+const RequestShape = {
+  op: _enum(["bring", "put-aside", "put-back", "purge"]),
+  request: RequestIdSchema
+};
+const OutcomeShape = {
+  /** Those that stay as they were. */
+  leftOut: array(object({ key: KeySchema, why: WhySchema }).strict()).max(MACHINE_SKILL_LIMIT),
+  /** What each skill that made way can be put back by. */
+  putAside: array(KeySchema).max(MACHINE_SKILL_LIMIT)
+};
+const AskedOfMachineSchema = object({
+  ...RequestShape,
+  /** What it was asked for. */
+  skills: array(object({ key: KeySchema, name: FolderNameSchema }).strict()).min(1).max(MACHINE_SKILL_LIMIT),
+  /** What came of it, once the machine is done. */
+  outcome: object({
+    /** What came in, or was turned off for what went back. */
+    itemIds: array(CatalogItemIdSchema).max(MACHINE_SKILL_LIMIT),
+    ...OutcomeShape
+  }).strict().optional()
+}).strict();
+const InTektuSchema = object({
+  itemId: CatalogItemIdSchema,
+  harnesses: array(HarnessIdSchema$1).max(HARNESS_IDS.length)
+});
+const MachineWantsSchema = object({
+  ...RequestShape,
+  keys: KeysSchema,
+  /** What some of them make way for, where that is in Tektu already. Only for a CLI that accepts `copies`. */
+  instead: array(InTektuSchema.extend({ key: KeySchema })).max(MACHINE_SKILL_LIMIT).optional()
+});
+const MachineVersionSchema = object({
+  /** One version of all that the machine is to hold: another one says that it is to sync. */
+  version: Sha256ContentHashSchema,
+  wants: MachineWantsSchema.optional(),
+  /** What its person wants of folders there, and is not so yet. Only for a CLI that accepts `folders`. */
+  folders: array(ChosenFolderSchema).optional()
+});
+const MachineSkillsCallSchema = discriminatedUnion("op", [
+  /** A file of a skill that is about to be sent. Answered with its hash. */
+  object({ op: literal("file"), base64: KeptFileSchema.shape.base64 }).strict(),
+  /** One skill whose files are there: what its key was made of. Answered with the item it became. */
+  object({
+    op: literal("skill"),
+    key: Sha256ContentHashSchema,
+    text: string().max(SYNC_FILE_CONTENT_LIMIT),
+    files: SkillFilesSchema.optional()
+  }).strict(),
+  /** All are sent: each is turned on where its person wants it. */
+  object({ op: literal("sent") }).strict(),
+  /** These are where they were: Tektu's go off, so that no harness has one twice. */
+  object({ op: literal("back"), keys: KeysSchema }).strict(),
+  /** All is as the person asked, but for those that are left out. */
+  object({ op: literal("done"), ...OutcomeShape }).strict(),
+  object({ op: literal("failed"), why: WhySchema }).strict()
+]);
+object({ request: RequestIdSchema, call: MachineSkillsCallSchema }).strict();
+const MachineSkillsReplySchema = InTektuSchema.partial();
+const MACHINE_LIST_LIMIT = 100;
+const MachineCheckSchema = object({
+  prerequisiteItemId: CatalogItemIdSchema,
+  prerequisiteName: string().min(1).max(256),
+  checkId: string().min(1).max(128),
+  probe: PrerequisiteProbeSchema,
+  result: discriminatedUnion("state", [
+    object({ state: literal("passed") }).strict(),
+    object({
+      state: literal("failed"),
+      reasonCode: PrerequisiteReasonCodeSchema.exclude(["satisfied"]),
+      httpStatus: number().int().min(100).max(599).optional()
+    }).strict(),
+    object({ state: literal("not-checked") }).strict()
+  ])
+}).strict();
+const TimeSchema$1 = number().int().nonnegative();
+const MachineHarnessSchema = object({
+  /** The token family it syncs with: not a credential. */
+  installationId: OpaqueIdSchema,
+  harness: HarnessIdSchema$1,
+  health: MachineHealthSchema,
+  /** Absent when it never synced. */
+  lastSyncAt: TimeSchema$1.optional(),
+  lastSeenAt: TimeSchema$1,
+  /** Whether its last sync brought all that it is to hold now. */
+  holdsLatest: boolean(),
+  /** Whether a newer plugin was out at its last sync. */
+  olderPlugin: boolean(),
+  checks: array(MachineCheckSchema).max(SYNC_CHECK_LIMIT),
+  /** The items whose files the person changed there. */
+  edited: array(EditedItemSchema).max(EDITED_ITEM_LIMIT),
+  /** How many skills it finds that are not of this Tektu. Absent until its plugin has said so. */
+  ownSkills: number().int().nonnegative().optional(),
+  /** The folders that it uses there, the usual one first. Absent until its plugin has said so. */
+  folders: array(FolderShownSchema).max(MACHINE_FOLDER_LIMIT).optional()
+}).strict();
+const MachineRefSchema = OpaqueIdSchema;
+const MachineSchema = object({
+  ref: MachineRefSchema,
+  /** Present once its CLI has sent one: only then can a tool be stopped or a value be set there. */
+  machineId: MachineIdSchema.optional(),
+  label: string().min(1).max(120),
+  harnesses: array(MachineHarnessSchema).min(1),
+  /** The tools the person stopped there. */
+  stoppedTools: array(CatalogItemIdSchema).max(PLAN_TOOL_LIMIT),
+  /** The skills there that are not of this Tektu, as many as the server had room for. */
+  found: array(FoundOnMachineSchema),
+  /** Those that were put aside there. Absent until its plugin has said so. */
+  putAside: array(SkillPutAsideSchema).optional(),
+  /** What its person asked of it for those, the first one first. */
+  asked: array(AskedOfMachineSchema)
+}).strict();
+const HarnessFileListSchema = object({
+  harness: HarnessIdSchema$1,
+  files: array(object({
+    itemId: string().min(1).max(256),
+    /** Where it goes by default, as a person types it: `~/.claude/skills/…/SKILL.md`. */
+    path: string().min(1).max(1024)
+  }).strict()).max(2048)
+}).strict();
+const MachineListSchema = object({
+  /** The one that needs a person most comes first. */
+  machines: array(MachineSchema).max(MACHINE_LIST_LIMIT),
+  omitted: number().int().nonnegative(),
+  /** What the active Profile puts on every machine, for each harness set up on one. */
+  files: array(HarnessFileListSchema).max(HARNESS_IDS.length)
+}).strict();
+const SignInIdSchema = OpaqueIdSchema;
+const AppNameSchema = string().min(1).max(200);
+const TimeSchema = number().int().nonnegative();
+const SIGN_IN_LIST_LIMIT = 100;
+const SignInSchema = object({
+  signInId: SignInIdSchema,
+  app: AppNameSchema,
+  lastUsedAt: TimeSchema,
+  /** It has no machine and was not used for `UNUSED_SIGN_IN_DAYS`. */
+  unused: boolean(),
+  /** The machines this sign-in set up, newest first; one, as a rule. */
+  machines: array(object({ ref: MachineRefSchema, label: string().min(1).max(120) }).strict()).max(8)
+}).strict();
+const SignInListSchema = object({
+  signIns: array(SignInSchema).max(SIGN_IN_LIST_LIMIT).refine((rows) => new Set(rows.map((row) => row.signInId)).size === rows.length, "each sign-in appears once"),
+  omitted: number().int().nonnegative()
+}).strict();
+discriminatedUnion("scope", [
+  object({ scope: literal("this-app") }).strict(),
+  object({
+    scope: literal("these"),
+    signInIds: array(SignInIdSchema).min(1).max(SIGN_IN_LIST_LIMIT)
+  }).strict(),
+  object({ scope: literal("everywhere") }).strict()
+]);
+object({ signedOut: boolean() }).strict();
+const ThisSignInSchema = object({
+  /** The Tektu it is signed in to, by host. */
+  host: string().min(1).max(253),
+  app: AppNameSchema,
+  harness: HarnessIdSchema$1.optional(),
+  /** The machine, when this app's sign-in set one up. */
+  machineLabel: string().min(1).max(120).optional()
+}).strict();
+const { partBytes, maxParts, maxFiles, maxFileBytes } = SOURCE_READ_LIMITS;
+const SourceReadActionSchema = _enum(["source.register", "source.rescan", "source.update"]);
+const NonNegativeIntSchema = number().int().nonnegative();
+discriminatedUnion("action", [
+  object({
+    action: literal("source.register"),
+    operationId: OpaqueIdSchema.optional(),
+    expectedRecordRevision: _null().optional(),
+    url: SourceAddressSchema,
+    ref: SourceRefSchema.optional(),
+    displayName: string().trim().min(1).max(128).optional(),
+    readOn: literal("machine").optional()
+  }).strict(),
+  object({
+    action: literal("source.rescan"),
+    operationId: OpaqueIdSchema.optional(),
+    sourceId: StableResourceIdSchema,
+    expectedRecordRevision: NonNegativeIntSchema
+  }).strict(),
+  object({
+    action: literal("source.update"),
+    operationId: OpaqueIdSchema.optional(),
+    sourceId: StableResourceIdSchema,
+    expectedRecordRevision: NonNegativeIntSchema,
+    displayName: string().trim().min(1).max(128).optional(),
+    ref: SourceRefSchema.nullable().optional()
+  }).strict()
+]);
+const GitCommitSchema = string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u);
+const HostSchema = string().min(1).max(253);
+const DisplayNameSchema = string().min(1).max(256);
+const SourceReadRefSchema = uuid();
+const SourceReadRequestSchema = object({
+  requestId: SourceReadRequestIdSchema,
+  readRef: SourceReadRefSchema,
+  url: CredentialFreeSourceUrlSchema,
+  host: HostSchema,
+  ref: SourceRefSchema.optional(),
+  displayName: DisplayNameSchema,
+  expiresAt: number().int().nonnegative()
+}).strict();
+object({
+  operationId: OpaqueIdSchema,
+  action: SourceReadActionSchema,
+  persisted: literal(false),
+  readRequest: SourceReadRequestSchema
+}).strict();
+const SourceReadStateSchema = object({
+  readRef: SourceReadRefSchema,
+  action: SourceReadActionSchema,
+  url: CredentialFreeSourceUrlSchema,
+  ref: SourceRefSchema.optional(),
+  displayName: DisplayNameSchema,
+  state: _enum(["waiting", "reading", "failed", "done"]),
+  failure: string().min(1).max(2048).optional(),
+  machineLabel: string().min(1).max(120).optional(),
+  sourceId: string().min(1).max(256).optional(),
+  expiresAt: number().int().nonnegative()
+}).strict();
+const SourceReadStateListSchema = array(SourceReadStateSchema).max(64);
+const SourceReadSliceSchema = object({
+  path: string().min(1).max(512),
+  size: number().int().nonnegative().max(maxFileBytes),
+  offset: number().int().nonnegative().max(maxFileBytes),
+  /** base64 of the slice's bytes. */
+  data: string().max(Math.ceil(partBytes / 3) * 4).regex(/^[A-Za-z0-9+/]*={0,2}$/u)
+}).strict();
+const PartIndexSchema = number().int().min(0).max(maxParts - 1);
+discriminatedUnion("op", [
+  /** Ask what to read, and mark the request "reading". */
+  object({ op: literal("start"), requestId: SourceReadRequestIdSchema }).strict(),
+  /** Send one part's slices. */
+  object({
+    op: literal("put"),
+    requestId: SourceReadRequestIdSchema,
+    part: PartIndexSchema,
+    slices: array(SourceReadSliceSchema).min(1).max(maxFiles)
+  }).strict(),
+  /** Every part is sent: run the request's command with them. */
+  object({
+    op: literal("done"),
+    requestId: SourceReadRequestIdSchema,
+    parts: number().int().min(0).max(maxParts),
+    revision: GitCommitSchema
+  }).strict(),
+  /** The machine could not read it: end the request with why. */
+  object({
+    op: literal("failed"),
+    requestId: SourceReadRequestIdSchema,
+    failure: MachineReadFailureSchema
+  }).strict()
+]);
+const SourceReadToolResponseSchema = discriminatedUnion("op", [
+  object({
+    op: literal("start"),
+    action: SourceReadActionSchema,
+    url: CredentialFreeSourceUrlSchema,
+    /** The SSH spelling the CLI tries after HTTPS (`sourceSshAddress`). */
+    sshUrl: string().min(1).max(600),
+    host: HostSchema,
+    ref: SourceRefSchema.optional(),
+    displayName: DisplayNameSchema,
+    /** When the server stops waiting for this read's parts. */
+    deadlineAt: number().int().nonnegative()
+  }).strict(),
+  object({ op: literal("put"), part: PartIndexSchema }).strict(),
+  object({
+    op: literal("done"),
+    mutation: _enum(["applied", "no-change"]),
+    sourceId: string().min(1).max(256),
+    itemCount: number().int().nonnegative(),
+    revision: GitCommitSchema,
+    /** `machineReadSentence`, for the CLI to print. */
+    sentence: string().min(1).max(1024)
+  }).strict(),
+  object({ op: literal("failed"), sentence: string().min(1).max(1024) }).strict()
+]);
 const BECAME = { prompt: "skill", package: "plugin" };
 const isHeld = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 function asToday(written) {
@@ -9884,330 +10208,6 @@ const CatalogSnapshotSchema = array(CatalogItemSchema).superRefine((items, ctx) 
     seen.set(item.id, index);
   }
 });
-const ITEMS_PER_LIST_LIMIT = 256;
-const LISTS_PER_CHANGE_LIMIT = 64;
-const HARNESS = `(?:${HARNESS_IDS.join("|")})`;
-const OWN_PLACE = new RegExp(`^(?:harness:${HARNESS}|project:\\P{Cc}{1,512}|chat:${HARNESS}/\\P{Cc}{1,128})$`, "u");
-const OwnPlaceIdSchema = custom((value) => typeof value === "string" && OWN_PLACE.test(value), "that is no place");
-const PlaceIdSchema = union([literal("everywhere"), OwnPlaceIdSchema]);
-const PlaceNameSchema = string().trim().min(1).max(64);
-const ChangedListShape = {
-  /** What the list was at when it was read; a place that nothing was on in is at 0. */
-  expectedRevision: number().int().nonnegative(),
-  /** All that is on there from now on, in this order. */
-  items: array(CatalogProfileRootSelectionSchema).max(ITEMS_PER_LIST_LIMIT).superRefine((items, context) => addDuplicateIssues(context, items, {
-    key: ({ itemId }) => itemId,
-    message: "an item may be listed only once",
-    path: (index) => [index, "itemId"]
-  })).readonly()
-};
-const ItemListChangeSchema = union([
-  object({ profileId: StableResourceIdSchema, ...ChangedListShape }).strict(),
-  object({ place: OwnPlaceIdSchema, ...ChangedListShape }).strict()
-]);
-object({
-  lists: array(ItemListChangeSchema).min(1).max(LISTS_PER_CHANGE_LIMIT).superRefine((lists, context) => addDuplicateIssues(context, lists, {
-    key: (list) => "place" in list ? list.place : list.profileId,
-    message: "a list may be named only once",
-    path: (index) => [index]
-  })).readonly()
-}).strict();
-const KeySchema = SkillPutAsideSchema.shape.key;
-const KeysSchema = array(KeySchema).min(1).max(MACHINE_SKILL_LIMIT);
-const MakingWaySchema = object({
-  key: KeySchema,
-  /** Where Tektu's is to be on. */
-  on: array(PlaceIdSchema).max(64),
-  /** The item that is Tektu's. A skill that is brought in is a new one without it, else its text. */
-  itemId: CatalogItemIdSchema.optional()
-}).strict();
-const MakingWaysSchema = array(MakingWaySchema).min(1).max(MACHINE_SKILL_LIMIT);
-discriminatedUnion("op", [
-  object({ op: literal("bring"), skills: MakingWaysSchema }).strict(),
-  object({ op: literal("put-aside"), skills: MakingWaysSchema }).strict(),
-  object({ op: literal("put-back"), keys: KeysSchema }).strict(),
-  object({ op: literal("purge"), keys: KeysSchema }).strict()
-]);
-const RequestIdSchema = uuid();
-const RequestShape = {
-  op: _enum(["bring", "put-aside", "put-back", "purge"]),
-  request: RequestIdSchema
-};
-const OutcomeShape = {
-  /** Those that stay as they were. */
-  leftOut: array(object({ key: KeySchema, why: WhySchema }).strict()).max(MACHINE_SKILL_LIMIT),
-  /** What each skill that made way can be put back by. */
-  putAside: array(KeySchema).max(MACHINE_SKILL_LIMIT)
-};
-const AskedOfMachineSchema = object({
-  ...RequestShape,
-  /** What it was asked for. */
-  skills: array(object({ key: KeySchema, name: FolderNameSchema }).strict()).min(1).max(MACHINE_SKILL_LIMIT),
-  /** What came of it, once the machine is done. */
-  outcome: object({
-    /** What came in, or was turned off for what went back. */
-    itemIds: array(CatalogItemIdSchema).max(MACHINE_SKILL_LIMIT),
-    /** What the items said before that have the text of a skill now. */
-    before: array(AuthoredCatalogItemSchema).max(MACHINE_SKILL_LIMIT).optional(),
-    ...OutcomeShape
-  }).strict().optional()
-}).strict();
-const InTektuSchema = object({
-  itemId: CatalogItemIdSchema,
-  harnesses: array(HarnessIdSchema$1).max(HARNESS_IDS.length)
-});
-const MachineWantsSchema = object({
-  ...RequestShape,
-  keys: KeysSchema,
-  /** What some of them make way for, where that is in Tektu already. Only for a CLI that accepts `copies`. */
-  instead: array(InTektuSchema.extend({ key: KeySchema })).max(MACHINE_SKILL_LIMIT).optional()
-});
-const MachineVersionSchema = object({
-  /** One version of all that the machine is to hold: another one says that it is to sync. */
-  version: Sha256ContentHashSchema,
-  wants: MachineWantsSchema.optional(),
-  /** What its person wants of folders there, and is not so yet. Only for a CLI that accepts `folders`. */
-  folders: array(ChosenFolderSchema).optional()
-});
-const MachineSkillsCallSchema = discriminatedUnion("op", [
-  /** A file of a skill that is about to be sent. Answered with its hash. */
-  object({ op: literal("file"), base64: KeptFileSchema.shape.base64 }).strict(),
-  /** One skill whose files are there: what its key was made of. Answered with the item it became. */
-  object({
-    op: literal("skill"),
-    key: Sha256ContentHashSchema,
-    text: string().max(SYNC_FILE_CONTENT_LIMIT),
-    files: SkillFilesSchema.optional()
-  }).strict(),
-  /** All are sent: each is turned on where its person wants it. */
-  object({ op: literal("sent") }).strict(),
-  /** These are where they were: Tektu's go off, so that no harness has one twice. */
-  object({ op: literal("back"), keys: KeysSchema }).strict(),
-  /** All is as the person asked, but for those that are left out. */
-  object({ op: literal("done"), ...OutcomeShape }).strict(),
-  object({ op: literal("failed"), why: WhySchema }).strict()
-]);
-object({ request: RequestIdSchema, call: MachineSkillsCallSchema }).strict();
-const MachineSkillsReplySchema = InTektuSchema.partial();
-const MACHINE_LIST_LIMIT = 100;
-const MachineCheckSchema = object({
-  prerequisiteItemId: CatalogItemIdSchema,
-  prerequisiteName: string().min(1).max(256),
-  checkId: string().min(1).max(128),
-  probe: PrerequisiteProbeSchema,
-  result: discriminatedUnion("state", [
-    object({ state: literal("passed") }).strict(),
-    object({
-      state: literal("failed"),
-      reasonCode: PrerequisiteReasonCodeSchema.exclude(["satisfied"]),
-      httpStatus: number().int().min(100).max(599).optional()
-    }).strict(),
-    object({ state: literal("not-checked") }).strict()
-  ])
-}).strict();
-const TimeSchema$1 = number().int().nonnegative();
-const MachineHarnessSchema = object({
-  /** The token family it syncs with: not a credential. */
-  installationId: OpaqueIdSchema,
-  harness: HarnessIdSchema$1,
-  health: MachineHealthSchema,
-  /** Absent when it never synced. */
-  lastSyncAt: TimeSchema$1.optional(),
-  lastSeenAt: TimeSchema$1,
-  /** Whether its last sync brought all that it is to hold now. */
-  holdsLatest: boolean(),
-  /** Whether a newer plugin was out at its last sync. */
-  olderPlugin: boolean(),
-  checks: array(MachineCheckSchema).max(SYNC_CHECK_LIMIT),
-  /** The items whose files the person changed there. */
-  edited: array(EditedItemSchema).max(EDITED_ITEM_LIMIT),
-  /** How many skills it finds that are not of this Tektu. Absent until its plugin has said so. */
-  ownSkills: number().int().nonnegative().optional(),
-  /** The folders that it uses there, the usual one first. Absent until its plugin has said so. */
-  folders: array(FolderShownSchema).max(MACHINE_FOLDER_LIMIT).optional()
-}).strict();
-const MachineRefSchema = OpaqueIdSchema;
-const MachineSchema = object({
-  ref: MachineRefSchema,
-  /** Present once its CLI has sent one: only then can a tool be stopped or a value be set there. */
-  machineId: MachineIdSchema.optional(),
-  label: string().min(1).max(120),
-  harnesses: array(MachineHarnessSchema).min(1),
-  /** The tools the person stopped there. */
-  stoppedTools: array(CatalogItemIdSchema).max(PLAN_TOOL_LIMIT),
-  /** The skills there that are not of this Tektu, as many as the server had room for. */
-  found: array(FoundOnMachineSchema),
-  /** Those that were put aside there. Absent until its plugin has said so. */
-  putAside: array(SkillPutAsideSchema).optional(),
-  /** What its person asked of it for those, the first one first. */
-  asked: array(AskedOfMachineSchema)
-}).strict();
-const HarnessFileListSchema = object({
-  harness: HarnessIdSchema$1,
-  files: array(object({
-    itemId: string().min(1).max(256),
-    /** Where it goes by default, as a person types it: `~/.claude/skills/…/SKILL.md`. */
-    path: string().min(1).max(1024)
-  }).strict()).max(2048)
-}).strict();
-const MachineListSchema = object({
-  /** The one that needs a person most comes first. */
-  machines: array(MachineSchema).max(MACHINE_LIST_LIMIT),
-  omitted: number().int().nonnegative(),
-  /** What the active Profile puts on every machine, for each harness set up on one. */
-  files: array(HarnessFileListSchema).max(HARNESS_IDS.length)
-}).strict();
-const SignInIdSchema = OpaqueIdSchema;
-const AppNameSchema = string().min(1).max(200);
-const TimeSchema = number().int().nonnegative();
-const SIGN_IN_LIST_LIMIT = 100;
-const SignInSchema = object({
-  signInId: SignInIdSchema,
-  app: AppNameSchema,
-  lastUsedAt: TimeSchema,
-  /** It has no machine and was not used for `UNUSED_SIGN_IN_DAYS`. */
-  unused: boolean(),
-  /** The machines this sign-in set up, newest first; one, as a rule. */
-  machines: array(object({ ref: MachineRefSchema, label: string().min(1).max(120) }).strict()).max(8)
-}).strict();
-const SignInListSchema = object({
-  signIns: array(SignInSchema).max(SIGN_IN_LIST_LIMIT).refine((rows) => new Set(rows.map((row) => row.signInId)).size === rows.length, "each sign-in appears once"),
-  omitted: number().int().nonnegative()
-}).strict();
-discriminatedUnion("scope", [
-  object({ scope: literal("this-app") }).strict(),
-  object({
-    scope: literal("these"),
-    signInIds: array(SignInIdSchema).min(1).max(SIGN_IN_LIST_LIMIT)
-  }).strict(),
-  object({ scope: literal("everywhere") }).strict()
-]);
-object({ signedOut: boolean() }).strict();
-const ThisSignInSchema = object({
-  /** The Tektu it is signed in to, by host. */
-  host: string().min(1).max(253),
-  app: AppNameSchema,
-  harness: HarnessIdSchema$1.optional(),
-  /** The machine, when this app's sign-in set one up. */
-  machineLabel: string().min(1).max(120).optional()
-}).strict();
-const { partBytes, maxParts, maxFiles, maxFileBytes } = SOURCE_READ_LIMITS;
-const SourceReadActionSchema = _enum(["source.register", "source.rescan", "source.update"]);
-const NonNegativeIntSchema = number().int().nonnegative();
-discriminatedUnion("action", [
-  object({
-    action: literal("source.register"),
-    operationId: OpaqueIdSchema.optional(),
-    expectedRecordRevision: _null().optional(),
-    url: SourceAddressSchema,
-    ref: SourceRefSchema.optional(),
-    displayName: string().trim().min(1).max(128).optional(),
-    readOn: literal("machine").optional()
-  }).strict(),
-  object({
-    action: literal("source.rescan"),
-    operationId: OpaqueIdSchema.optional(),
-    sourceId: StableResourceIdSchema,
-    expectedRecordRevision: NonNegativeIntSchema
-  }).strict(),
-  object({
-    action: literal("source.update"),
-    operationId: OpaqueIdSchema.optional(),
-    sourceId: StableResourceIdSchema,
-    expectedRecordRevision: NonNegativeIntSchema,
-    displayName: string().trim().min(1).max(128).optional(),
-    ref: SourceRefSchema.nullable().optional()
-  }).strict()
-]);
-const GitCommitSchema = string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u);
-const HostSchema = string().min(1).max(253);
-const DisplayNameSchema = string().min(1).max(256);
-const SourceReadRefSchema = uuid();
-const SourceReadRequestSchema = object({
-  requestId: SourceReadRequestIdSchema,
-  readRef: SourceReadRefSchema,
-  url: CredentialFreeSourceUrlSchema,
-  host: HostSchema,
-  ref: SourceRefSchema.optional(),
-  displayName: DisplayNameSchema,
-  expiresAt: number().int().nonnegative()
-}).strict();
-object({
-  operationId: OpaqueIdSchema,
-  action: SourceReadActionSchema,
-  persisted: literal(false),
-  readRequest: SourceReadRequestSchema
-}).strict();
-const SourceReadStateSchema = object({
-  readRef: SourceReadRefSchema,
-  action: SourceReadActionSchema,
-  url: CredentialFreeSourceUrlSchema,
-  ref: SourceRefSchema.optional(),
-  displayName: DisplayNameSchema,
-  state: _enum(["waiting", "reading", "failed", "done"]),
-  failure: string().min(1).max(2048).optional(),
-  machineLabel: string().min(1).max(120).optional(),
-  sourceId: string().min(1).max(256).optional(),
-  expiresAt: number().int().nonnegative()
-}).strict();
-const SourceReadStateListSchema = array(SourceReadStateSchema).max(64);
-const SourceReadSliceSchema = object({
-  path: string().min(1).max(512),
-  size: number().int().nonnegative().max(maxFileBytes),
-  offset: number().int().nonnegative().max(maxFileBytes),
-  /** base64 of the slice's bytes. */
-  data: string().max(Math.ceil(partBytes / 3) * 4).regex(/^[A-Za-z0-9+/]*={0,2}$/u)
-}).strict();
-const PartIndexSchema = number().int().min(0).max(maxParts - 1);
-discriminatedUnion("op", [
-  /** Ask what to read, and mark the request "reading". */
-  object({ op: literal("start"), requestId: SourceReadRequestIdSchema }).strict(),
-  /** Send one part's slices. */
-  object({
-    op: literal("put"),
-    requestId: SourceReadRequestIdSchema,
-    part: PartIndexSchema,
-    slices: array(SourceReadSliceSchema).min(1).max(maxFiles)
-  }).strict(),
-  /** Every part is sent: run the request's command with them. */
-  object({
-    op: literal("done"),
-    requestId: SourceReadRequestIdSchema,
-    parts: number().int().min(0).max(maxParts),
-    revision: GitCommitSchema
-  }).strict(),
-  /** The machine could not read it: end the request with why. */
-  object({
-    op: literal("failed"),
-    requestId: SourceReadRequestIdSchema,
-    failure: MachineReadFailureSchema
-  }).strict()
-]);
-const SourceReadToolResponseSchema = discriminatedUnion("op", [
-  object({
-    op: literal("start"),
-    action: SourceReadActionSchema,
-    url: CredentialFreeSourceUrlSchema,
-    /** The SSH spelling the CLI tries after HTTPS (`sourceSshAddress`). */
-    sshUrl: string().min(1).max(600),
-    host: HostSchema,
-    ref: SourceRefSchema.optional(),
-    displayName: DisplayNameSchema,
-    /** When the server stops waiting for this read's parts. */
-    deadlineAt: number().int().nonnegative()
-  }).strict(),
-  object({ op: literal("put"), part: PartIndexSchema }).strict(),
-  object({
-    op: literal("done"),
-    mutation: _enum(["applied", "no-change"]),
-    sourceId: string().min(1).max(256),
-    itemCount: number().int().nonnegative(),
-    revision: GitCommitSchema,
-    /** `machineReadSentence`, for the CLI to print. */
-    sentence: string().min(1).max(1024)
-  }).strict(),
-  object({ op: literal("failed"), sentence: string().min(1).max(1024) }).strict()
-]);
 const CatalogBlockerSchema = object({
   code: ErrorCodeSchema,
   message: string().min(1).max(2048),
