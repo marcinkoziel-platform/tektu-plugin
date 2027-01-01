@@ -9988,7 +9988,7 @@ const PluginPayloadSchema = object({
 });
 const WorkflowAssignedItemSchema = object({
   itemId: CatalogItemIdSchema,
-  purpose: string().min(1).max(1024),
+  purpose: string().min(1).max(1024).optional(),
   disclosure: string().max(2048).optional()
 }).strict();
 const WorkflowStageSchema = object({
