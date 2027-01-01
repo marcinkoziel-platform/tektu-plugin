@@ -9756,6 +9756,18 @@ const MachineSchema = object({
   /** What its person asked of it for those, the first one first. */
   asked: array(AskedOfMachineSchema)
 }).strict();
+const SignedOutMachineSchema = MachineSchema.pick({
+  ref: true,
+  label: true,
+  found: true,
+  servers: true
+}).extend({
+  machineId: MachineIdSchema,
+  signedOutAt: TimeSchema$1,
+  /** Absent when it never synced. */
+  lastSyncAt: TimeSchema$1.optional(),
+  harnesses: array(MachineHarnessSchema.pick({ harness: true, folders: true }).strict()).min(1)
+}).strict();
 const HarnessFileListSchema = object({
   harness: HarnessIdSchema$1,
   files: array(object({
@@ -9768,6 +9780,11 @@ const MachineListSchema = object({
   /** The one that needs a person most comes first. */
   machines: array(MachineSchema).max(MACHINE_LIST_LIMIT),
   omitted: number().int().nonnegative(),
+  /** Those whose sign-in ended, the last one first, until their person removes them. */
+  signedOut: object({
+    machines: array(SignedOutMachineSchema).max(MACHINE_LIST_LIMIT),
+    omitted: number().int().nonnegative()
+  }).strict(),
   /** What the active Profile puts on every machine, for each harness set up on one. */
   files: array(HarnessFileListSchema).max(HARNESS_IDS.length)
 }).strict();
