@@ -1,4 +1,4 @@
-import { _ as _endsWith, c as _gt, d as _gte, e as _includes, f as _length, g as _lowercase, i as _lt, j as _lte, k as _maxLength, l as _maxSize, o as _mime, p as _minLength, q as _minSize, v as _multipleOf, w as _negative, x as _nonnegative, y as _nonpositive, z as _normalize, A as _overwrite, B as _positive, D as _properties, E as _property, F as _regex, G as _size, H as _slugify, I as _startsWith, J as _toLowerCase, K as _toUpperCase, M as _trim, N as _uppercase, O as _schemas, P as _iso, Q as assignProp, R as isPlainObject, S as globalRegistry, T as isPlainRecord, U as pluginUpdate, V as openCommand, W as CatalogItemIdSchema, X as writeIfAbsent, Y as writeAtomically, Z as commandAvailable, $ as MachineIdSchema, a0 as DEVICE_CODE_GRANT, a1 as TOKEN_EXCHANGE_GRANT, a2 as MACHINE_CLIENT_ID, a3 as SyncPlanSchema, a4 as FILES_ASKED_LIMIT, a5 as FilesReplySchema, a6 as VERSION_WAIT_LIMIT_MS, a7 as MachineVersionSchema, a8 as MachineSkillsReplySchema, a9 as MachineItemsReplySchema, aa as SyncReportReplySchema, ab as SourceReadToolResponseSchema, ac as PLUGIN_BUILD_HEADER, ad as VariableNameSchema, ae as isHarnessId, af as refusedVariableName, ag as SyncPlanVariableSchema, ah as PrerequisiteProbeSchema, ai as SCOPE_RANK, aj as gitProgram, ak as SOURCE_READ_LIMITS, al as importerManifests, am as importerEntries, an as importerSkillFiles, ao as errnoOf, ap as refusedCall, aq as placesOf, u as usualHome, ar as userHome, as as HARNESS_IDS, at as FolderUseSchema, au as SKILL_TEXT, av as isProgram, aw as contentHash, ax as SkillFilesSchema, ay as isLeftBehind, az as SKILL_FILE_LIMITS, aA as mayBeSecret, aB as pathIn$1, aC as namesFoldersIn, aD as absolute, aE as marksOf, aF as goesBefore, aG as within, aH as spoken, aI as harnessName, m as movedHome, aJ as homeOfPlugin, aK as readPluginBuild, aL as PLUGIN_BUILD_FILE, aM as machineHealth, aN as HarnessLayout, aO as SandboxGuard, t as tektuFolderOf, aP as CLI_VERSION, aQ as RUN_AGAIN_OUTSIDE, a as spokenNode, aR as CLI_PROXY_NODE_FLOOR, aS as sandboxSettings, aT as shareCommand, aU as HARNESS_CHOICE, aV as HOME_VARIABLES, aW as MACHINE_FOLDER_LIMIT, aX as placeOfChat, aY as chatIn, aZ as listed, a_ as CHAT_TOOLS, a$ as TektuError, b0 as FROM_THE_ITEM, b1 as SkillHeaderSchema, b2 as MACHINE_SKILL_LIMIT, b3 as passesBy, b4 as runningChatsFolder, b5 as addressOf, b6 as projectIn, b7 as projectOf, b8 as ensureWritable, b9 as showInBrowser, ba as machineReadFailureSentence, bb as placeOfCommand, bc as COMMAND_PLACEHOLDER, bd as isProject, be as lastPartOf, bf as harnessOf, bg as isDeletedThere, bh as offerOf, h as hasStartHook, bi as commandWord, L as LocalServer, bj as harnessOfClient, bk as startedAs, bl as chatIdOf, b as answerHook, bm as noteRunningChat } from "./shared.mjs";
+import { _ as _endsWith, c as _gt, d as _gte, e as _includes, f as _length, g as _lowercase, i as _lt, j as _lte, k as _maxLength, l as _maxSize, o as _mime, p as _minLength, q as _minSize, v as _multipleOf, w as _negative, x as _nonnegative, y as _nonpositive, z as _normalize, A as _overwrite, B as _positive, D as _properties, E as _property, F as _regex, G as _size, H as _slugify, I as _startsWith, J as _toLowerCase, K as _toUpperCase, M as _trim, N as _uppercase, O as _schemas, P as _iso, Q as assignProp, R as isPlainObject, S as globalRegistry, T as isPlainRecord, U as pluginUpdate, V as openCommand, W as CatalogItemIdSchema, X as writeIfAbsent, Y as writeAtomically, Z as commandAvailable, $ as MachineIdSchema, a0 as DEVICE_CODE_GRANT, a1 as TOKEN_EXCHANGE_GRANT, a2 as MACHINE_CLIENT_ID, a3 as SyncPlanSchema, a4 as FILES_ASKED_LIMIT, a5 as FilesReplySchema, a6 as VERSION_WAIT_LIMIT_MS, a7 as MachineVersionSchema, a8 as MachineSkillsReplySchema, a9 as MachineItemsReplySchema, aa as SyncReportReplySchema, ab as SourceReadToolResponseSchema, ac as PLUGIN_BUILD_HEADER, ad as VariableNameSchema, ae as isHarnessId, af as refusedVariableName, ag as SyncPlanVariableSchema, ah as PrerequisiteProbeSchema, ai as SCOPE_RANK, aj as gitProgram, ak as SOURCE_READ_LIMITS, al as importerManifests, am as importerEntries, an as importerSkillFiles, ao as errnoOf, ap as refusedCall, aq as placesOf, u as usualHome, ar as userHome, as as HARNESS_IDS, at as FolderUseSchema, au as SKILL_TEXT, av as isProgram, aw as contentHash, ax as SkillFilesSchema, ay as isLeftBehind, az as SKILL_FILE_LIMITS, aA as mayBeSecret, aB as pathIn$1, aC as namesFoldersIn, aD as settingsAt, aE as absolute, aF as marksOf, aG as goesBefore, aH as within, aI as spoken, aJ as harnessName, m as movedHome, aK as homeOfPlugin, aL as readPluginBuild, aM as PLUGIN_BUILD_FILE, aN as machineHealth, aO as HarnessLayout, aP as SandboxGuard, t as tektuFolderOf, aQ as CLI_VERSION, aR as RUN_AGAIN_OUTSIDE, a as spokenNode, aS as CLI_PROXY_NODE_FLOOR, aT as sandboxSettings, aU as shareCommand, aV as HARNESS_CHOICE, aW as HOME_VARIABLES, aX as MACHINE_FOLDER_LIMIT, aY as placeOfChat, aZ as chatIn, a_ as listed, a$ as CHAT_TOOLS, b0 as TektuError, b1 as FROM_THE_ITEM, b2 as SkillHeaderSchema, b3 as MACHINE_SKILL_LIMIT, b4 as MACHINE_SERVER_LIMIT, b5 as keepsServersIn, b6 as tableOf, b7 as isTable, b8 as FoundServerSchema, b9 as looksLikeCredentialValue, ba as passesBy, bb as runningChatsFolder, bc as addressOf, bd as projectIn, be as projectOf, bf as ensureWritable, bg as showInBrowser, bh as machineReadFailureSentence, bi as placeOfCommand, bj as COMMAND_PLACEHOLDER, bk as isProject, bl as lastPartOf, bm as harnessOf, bn as isDeletedThere, bo as offerOf, h as hasStartHook, bp as commandWord, L as LocalServer, bq as harnessOfClient, br as startedAs, bs as chatIdOf, b as answerHook, bt as noteRunningChat } from "./shared.mjs";
 import { homedir, hostname, constants as constants$1 } from "node:os";
 import { join, isAbsolute, dirname, basename, resolve, delimiter, relative, parse, sep } from "node:path";
 import { execFile, spawn } from "node:child_process";
@@ -2679,24 +2679,13 @@ const pathsOf = (named, env, from) => named.flatMap((path) => {
   return from === void 0 ? [] : [resolve(from, path)];
 });
 const stringsOf = (value) => Array.isArray(value) ? value.filter((each) => typeof each === "string") : [];
-async function settingsAt(path) {
-  try {
-    const settings = JSON.parse(plainJson(await readFile(path, "utf8")));
-    return typeof settings === "object" && settings !== null ? { ...settings } : {};
-  } catch {
-    return {};
-  }
-}
-const COMMENT = /("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//gu;
-const LAST_COMMA = /("(?:\\.|[^"\\])*")|,(?=\s*[\]}])/gu;
-const plainJson = (text) => [COMMENT, LAST_COMMA].reduce((json, left) => json.replace(left, (_all, kept) => kept ?? ""), text);
 const isUsable = ({ problem, real }) => real !== void 0 && problem === void 0;
 const isWorkedIn = (known) => isUsable(known) && known.origin !== "alike";
 const isForItems = (known) => isUsable(known) && known.folder.use === "items";
 async function knownFolders(candidates, here) {
   const { env } = here;
   const all = [];
-  const own = { homes: await namesOf$3(userHome(env)), tektus: await namesOf$3(here.tektuFolder) };
+  const own = { homes: await namesOf$4(userHome(env)), tektus: await namesOf$4(here.tektuFolder) };
   const meet = (candidate) => met(all, candidate, { env, ...own });
   for (const candidate of candidates)
     await meet(candidate);
@@ -2793,7 +2782,7 @@ function inTurns(harnesses, all) {
     ...others.map((id) => [id])
   ];
 }
-const namesOf$3 = async (path) => [
+const namesOf$4 = async (path) => [
   path,
   await folderAt(path) ?? path
 ];
@@ -4642,7 +4631,7 @@ class SyncEngine {
   }
   /** Execute one complete sync cycle for this harness. */
   async sync(run2) {
-    const { chosen = [], effects, hook, looksIn, skills, syncedBy } = run2;
+    const { chosen = [], effects, hook, looksIn, own, syncedBy } = run2;
     await this.context.syncRecord.tried();
     const { folders, plan, ...done } = await this.#bring(run2);
     const { outcomes, stopped } = done;
@@ -4656,7 +4645,7 @@ class SyncEngine {
     const report = {
       ...await this.#reportOf(ran),
       ...syncedBy && { syncedBy },
-      ...skills,
+      ...own,
       folders: foldersSaid(folders, done, { env: this.context.env, looksIn }),
       ...chosen.length > 0 && { chosen: [...chosen] }
     };
@@ -12321,6 +12310,36 @@ function whatItSays({ holds: holds2, name, starts }) {
     return { starts };
   }
 }
+async function serversIn(folders, env) {
+  const byName = /* @__PURE__ */ new Map();
+  for (const folder of folders) {
+    const path = spoken(folder.path, env);
+    for (const [name, isInProjects] of await namesIn(folder)) {
+      const before = byName.get(name);
+      const inProjects = isInProjects && (before === void 0 || before.inProjects === true);
+      const its = [...before?.folders ?? [], path];
+      byName.set(name, { name, folders: its, ...inProjects && { inProjects } });
+    }
+  }
+  return [...byName.values()].sort((one, other) => one.name.localeCompare(other.name)).slice(0, MACHINE_SERVER_LIMIT);
+}
+async function namesIn({ harnessId, isUsual, path }) {
+  const { besideUsual, files, inProjects, inSettings } = keepsServersIn(harnessId);
+  const homes = besideUsual && isUsual ? [dirname(path), path] : [path];
+  const names = /* @__PURE__ */ new Map();
+  for (const file of homes.flatMap((home) => files.map((each) => join(home, each)))) {
+    const settings = await settingsAt(file);
+    for (const its of inProjects?.(settings) ?? []) {
+      for (const name of namesOf$3(its))
+        names.set(name, names.get(name) ?? true);
+    }
+    for (const name of namesOf$3(inSettings(settings)))
+      names.set(name, false);
+  }
+  return names;
+}
+const namesOf$3 = (servers) => Object.entries(tableOf(servers)).flatMap(([name, its]) => isTable(its) && mayBeSaid(name) ? [name] : []);
+const mayBeSaid = (name) => FoundServerSchema.shape.name.safeParse(name).success && !looksLikeCredentialValue(name);
 function canonicalJson(value) {
   if (value === null || typeof value !== "object")
     return JSON.stringify(value) ?? "null";
@@ -12537,24 +12556,29 @@ class Machine {
     const effects = EnvironmentResolver.nodeProbeEffects(this.context.env);
     const folderFiles = new FolderFiles(this.context, hook && HOOK_FILES_MS);
     const run2 = { effects, folderFiles };
-    const [found, looksIn, putAside] = await Promise.all([
+    const [found, looksIn, putAside, withItems] = await Promise.all([
       this.#own.list().catch(() => void 0),
       this.#own.looksIn().catch(() => /* @__PURE__ */ new Map()),
-      this.#originals.skills().catch(() => void 0)
+      this.#originals.skills().catch(() => void 0),
+      this.#folders.list()
     ]);
     const synced = /* @__PURE__ */ new Map();
     const errors2 = /* @__PURE__ */ new Map();
-    const syncOf = (harnessId) => new SyncEngine(this.context.with({ harnessId })).sync({
-      ...run2,
-      folders: () => this.#folders.known(),
-      chosen: chosen.filter(({ harness }) => harness === harnessId).map(({ path, use }) => ({ path, use })),
-      looksIn,
-      ...harnessId === running ? { hook } : { syncedBy: running },
-      skills: {
-        ...found && { found: foundBy(harnessId, found, this.context.env) },
-        ...putAside && { putAside: putAside.slice(0, MACHINE_SKILL_LIMIT) }
-      }
-    });
+    const syncOf = async (harnessId) => {
+      const its = withItems.filter((folder) => folder.harnessId === harnessId);
+      return new SyncEngine(this.context.with({ harnessId })).sync({
+        ...run2,
+        folders: () => this.#folders.known(),
+        chosen: chosen.filter(({ harness }) => harness === harnessId).map(({ path, use }) => ({ path, use })),
+        looksIn,
+        ...harnessId === running ? { hook } : { syncedBy: running },
+        own: {
+          servers: await serversIn(its, this.context.env),
+          ...found && { found: foundBy(harnessId, found, this.context.env) },
+          ...putAside && { putAside: putAside.slice(0, MACHINE_SKILL_LIMIT) }
+        }
+      });
+    };
     await Promise.all(inTurns(harnesses, inWork).map(async (turns) => {
       for (const id of turns) {
         await syncOf(id).then((its) => synced.set(id, its), (error) => errors2.set(id, error));
