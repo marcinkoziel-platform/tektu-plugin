@@ -10719,6 +10719,15 @@ const CATALOG_SCOPES = [
   "account:manage:self"
 ];
 new Set(CATALOG_SCOPES);
+new RegExp([
+  /(?<between>\s+)/,
+  /(?<nothing>\\\r?\n)/,
+  /\\(?<escaped>[^])/,
+  /\$'(?<written>(?:\\[^]|[^'\\])*)(?<writtenEnd>'?)/,
+  /'(?<single>[^']*)(?<singleEnd>'?)/,
+  /"(?<double>(?:\\[^]|[^"\\])*)(?<doubleEnd>"?)/,
+  /(?<plain>[^])/
+].map(({ source }) => source).join("|"), "gu");
 const ENTRY_KINDS = CATALOG_ITEM_KINDS.filter((kind) => KINDS[kind].isEntry);
 const NEEDS_PREREQUISITE = "requires-prerequisite";
 CATALOG_ITEM_KINDS.flatMap((from) => [
